@@ -1,6 +1,6 @@
 # Claude Usage Monitor
 
-See how much of your Claude plan you've used, on your computer and your Android phone. It shows the **5-hour session limit**, the **weekly limits**, when each one resets, whether you're on pace to run out early, and whether Claude's services are up. The page refreshes every minute.
+See how much of your Claude plan you've used: in an **Android app** with a home-screen widget and limit alerts, as an **iPhone home-screen app**, or in your computer's browser. It shows the **5-hour session limit**, the **weekly limits**, when each one resets, whether you're on pace to run out early, and whether Claude's services are up. The page refreshes every minute.
 
 <img src="docs/screenshot.png" alt="Dashboard showing 28% of the 5-hour session used, resetting in 44 minutes; 13% of the weekly limit used; all Claude services operational" width="380">
 
@@ -16,8 +16,11 @@ See how much of your Claude plan you've used, on your computer and your Android 
 - [Before you start: who can use this](#before-you-start-who-can-use-this)
 - [Setup on Windows](#setup-on-windows)
 - [Setup on macOS or Linux](#setup-on-macos-or-linux)
-- [Put it on your Android phone](#put-it-on-your-android-phone)
+- [Android app](#android-app)
+- [iPhone and iPad](#iphone-and-ipad)
+- [Other ways to open it on a phone](#other-ways-to-open-it-on-a-phone)
 - [Reading the dashboard](#reading-the-dashboard)
+- [Get the most out of it](#get-the-most-out-of-it)
 - [Optional: Anthropic API spend](#optional-anthropic-api-spend)
 - [Settings](#settings)
 - [Privacy and security](#privacy-and-security)
@@ -33,8 +36,17 @@ See how much of your Claude plan you've used, on your computer and your Android 
 |---|---|
 | **5-hour session** | The share of your current 5-hour limit you've used, the time until it resets, and a pace check |
 | **Weekly limits** | Your weekly limit across all models, plus the Opus or Sonnet weekly limits and extra usage if your plan has them |
+| **History** | A chart of your 5-hour and weekly usage over the last 24 hours or 7 days |
 | **Anthropic API** | What you've spent on the API this month (optional, see [below](#optional-anthropic-api-spend)) |
 | **Claude services** | Status of claude.ai, Claude Code, the API, the Console and more, with any open incidents, from [status.claude.com](https://status.claude.com) |
+
+**Ways to view it:**
+
+| | Updates | Extras |
+|---|---|---|
+| **Android app** | Every minute while open; every 15 minutes in the background | Home-screen widget, notifications when you near a limit or it resets |
+| **iPhone / iPad** (home-screen web app) | Every minute while open | Full-screen app icon, works offline with your last numbers |
+| **Computer browser** (http://localhost:8765) | Every minute | Works with no internet except to Anthropic |
 
 These are the same numbers you see with `/usage` in Claude Code or under **Settings → Usage** on claude.ai. Your plan limits are shared across the Claude apps, so it doesn't matter whether you used up your allowance on the website, the Android app or Claude Code.
 
@@ -136,28 +148,60 @@ To start it at boot on Linux, add this line with `crontab -e`:
 
 ---
 
-## Put it on your Android phone
+## Android app
 
-### Option A: from anywhere (recommended)
+The app shows the full dashboard, plus two things a web page can't do:
 
-1. On your computer, open **http://localhost:8765** and scroll to **Open on your phone**.
-2. Tap **Copy** and get the link to your phone, for example by emailing it to yourself or using Chrome tab sync.
-3. Open the link in **Chrome** on your phone.
-4. Tap **⋮ → Add to Home screen**. You now have an app icon that opens straight to your dashboard.
+- **Home-screen widget:** your 5-hour and weekly usage, bars and reset times at a glance.
+- **Limit alerts:** a notification when a limit passes **80%** and again at **95%**, and when a limit you'd used heavily **resets**.
 
-This works on mobile data and any Wi‑Fi, as long as your computer is on and the monitor is running. Needs step 3 of the setup (GitHub CLI).
+### Install
 
-### Option B: home Wi‑Fi only (no GitHub needed)
+1. Finish the computer setup above, including **step 3 (GitHub CLI)**. The app reads what your computer publishes.
+2. On your phone, open the **[latest release](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** and tap **ClaudeUsage.apk** to download it.
+3. Open the downloaded file. If Android asks, allow your browser to **install unknown apps**, then tap **Install**.
+   The app isn't on the Play Store, which is why Android asks. If Play Protect warns about an unknown developer, tap **More details → Install anyway**.
+4. Open **Claude Usage** and allow notifications when asked.
 
-1. Find your computer's address: it's printed when you run `python monitor.py` in a terminal, for example `http://192.168.1.20:8765`.
-2. Open that address in Chrome on your phone while connected to the **same Wi‑Fi**.
-3. If it doesn't load on Windows, allow Python through the firewall: when Windows asks, tick **Private networks**. Or go to **Windows Security → Firewall → Allow an app through firewall**.
+### Connect it to your computer
 
-> Your computer's local address can change after a restart. Option A doesn't have this problem.
+1. On your computer, open **http://localhost:8765** and scroll to **Open on your phone**. Tap **Copy**.
+2. Get the link to your phone, for example by emailing it to yourself.
+3. In the app, paste the link into the **Connect to your PC** box and tap **Connect**.
 
-### iPhone
+You only do this once. The app, widget and alerts all use the same connection.
 
-The same links work in Safari. Use **Share → Add to Home Screen**.
+### Add the widget
+
+Long-press an empty spot on your home screen → **Widgets** → **Claude Usage**, then drag it onto the home screen. Tap the widget to open the app.
+
+### Updates
+
+New versions appear on the [releases page](https://github.com/prateeekphukar/claude-usage-monitor/releases). Download and install the new APK over the old one; your connection is kept.
+
+> **Good to know**
+> - Android limits background work, so the widget and alerts refresh **every 15 minutes**, not every minute. Open the app to see the latest numbers right away.
+> - Some phones (Xiaomi, Oppo, Vivo, OnePlus, Samsung) stop background apps to save battery. If the widget stops updating, set **Claude Usage → Battery** to **Unrestricted** in your phone's settings.
+
+---
+
+## iPhone and iPad
+
+Apple only allows apps from the App Store, which needs a paid developer account. Instead, the dashboard installs as a **home-screen web app**: it gets its own icon, opens full-screen without Safari's toolbars, and shows your last numbers when you're offline.
+
+1. Do the computer setup above, including **step 3 (GitHub CLI)**.
+2. On your computer, open **http://localhost:8765**, scroll to **Open on your phone** and copy the link. Send it to your iPhone.
+3. Open the link in **Safari**. Other browsers can't add web apps on older iOS versions.
+4. Tap **Share** (the square with an arrow) → **Add to Home Screen** → **Add**.
+
+The iPhone version updates every minute while it's open. It has no widget or alerts: iOS only allows those for App Store apps or with a push server, which this project doesn't have.
+
+---
+
+## Other ways to open it on a phone
+
+- **Android without the app:** open the phone link in Chrome and tap **⋮ → Add to Home screen**. You get the dashboard as an app icon, without the widget or alerts.
+- **Home Wi‑Fi only, no GitHub:** open the `http://<computer-address>:8765` address that `python monitor.py` prints, with your phone on the **same Wi‑Fi**. On Windows, allow Python through the firewall on **Private networks** when asked. The address can change after a restart.
 
 ---
 
@@ -169,8 +213,27 @@ The same links work in Safari. Use **Share → Add to Home Screen**.
 - **The pace line** under each bar says what that means:
   - ✓ **On pace:** at your current rate you won't run out before the reset.
   - **! At this pace you'll hit the limit in ~1h 10m:** you'll run out before the reset if you keep going at the same rate.
+- **History** shows the last 24 hours or 7 days; switch with the **24h / 7d** buttons. Drag a finger or the mouse across the chart to read exact values, or tap **Show as table**. Gaps in the lines are times your computer was off. The history fills in as the monitor runs, one reading every 5 minutes.
 - **The badge at the top right** says **Live** when the numbers are fresh. If it shows **Updated 12m ago**, your computer has stopped sending updates; check that it's on and the monitor is running.
 - **Claude services** collapses to one line when everything is up. It opens automatically during an outage. Tap it to see each service.
+
+---
+
+## Get the most out of it
+
+**Set it up once, then forget it**
+- Run `install-startup.ps1` on Windows so the monitor starts with your computer. Nothing to remember.
+- Set your computer **not to sleep while plugged in** (Windows: **Settings → System → Power**). The phone can only show what the computer fetches.
+- Put the **widget** on your main home screen. A glance replaces opening Claude to check `/usage`.
+
+**Plan your work around the limits**
+- **Before a big task**, check the 5-hour figure. If it's above about 70% and resets within the hour, wait for the reset and start fresh rather than running out halfway.
+- **Watch the pace line, not just the number.** 60% with ✓ *On pace* is fine; 40% with **! hit the limit in ~1h** means slow down or switch to a lighter model now.
+- **Your first message starts the 5-hour window.** If you know a long session is coming at 2 pm, sending a quick message around 11 am means the window resets at 4 pm, in the middle of your session, giving you a second allowance.
+- **Use the 7-day history** to learn your patterns: which days you hit limits, and whether the weekly limit or the 5-hour one stops you first. If the weekly limit is the one that runs out, spread heavy work across the week; if it's the 5-hour one, split long sessions in two.
+- **Leave alerts on.** The 80% alert is your cue to wrap up or save context. The *limit has reset* alert tells you when you can start again without checking.
+
+**Before blaming your limits**, check **Claude services** at the bottom. If Claude is slow or failing during an incident, it's the service, not your usage.
 
 ---
 
@@ -208,6 +271,8 @@ All settings are optional environment variables.
 - **Your Claude login never leaves your computer.** The monitor uses it to ask Anthropic for your usage, the same way Claude Code's `/usage` does. It is never uploaded or shown.
 - **For the phone link, only these numbers are uploaded:** usage percentages, reset times, API spend (if enabled), service status and the time of the last update. They go to a **secret gist** in *your own* GitHub account.
 - **A secret gist is unlisted, not private.** Anyone who has your link can see those numbers, so share it only with people you'd show your usage to. To cut off an old link, delete the gist (see [Stop or uninstall](#stop-or-uninstall)); a new one with a new link is created on the next run.
+- **The Android app** only reads your gist from GitHub. It has no account, no tracking and no access to your Claude login.
+- **History** (one reading every 5 minutes for 7 days) is saved in `history.json` on your computer and included in the gist upload.
 - **The local dashboard is visible to your network.** Anyone on the same Wi‑Fi can open `http://<your-computer>:8765`. It shows only usage numbers.
 - The hosted dashboard is a plain static page with no tracking. It reads your gist directly from GitHub in your browser.
 
@@ -224,6 +289,10 @@ All settings are optional environment variables.
 | **Phone shows "Updated 20m ago"** | The computer is asleep or off, or the monitor stopped. Wake the computer; on Windows, rerun `install-startup.ps1` if needed. To keep it fresh, stop the computer from sleeping while plugged in. |
 | **Phone says "GitHub rate limit reached"** | GitHub allows 60 checks per hour from each network, and the page checks once a minute while it's open. Several devices using the phone link on the same Wi‑Fi can go over that. On the computer, use http://localhost:8765 instead, which doesn't count. The page resumes by itself at the time it shows. |
 | **Phone link says "Not connected"** | Open the full link from your computer's dashboard; it ends in `?gist=...`. Or paste it into the box on that screen. |
+| **Android widget shows "Tap to connect to your PC"** | Open the app and connect it (see [Connect it to your computer](#connect-it-to-your-computer)). The widget fills in within a minute. |
+| **Widget or alerts stopped updating** | Set the app's battery usage to **Unrestricted** in Android settings. Check that notifications are allowed for Claude Usage. |
+| **Android says "App not installed" when updating** | The new APK was signed differently from the one you have. Uninstall Claude Usage, then install the new APK, and connect it again. |
+| **History chart is empty** | It fills in as the monitor runs, one reading every 5 minutes. Update to the latest `monitor.py` if the chart doesn't appear at all. |
 | **`localhost:8765` won't open** | The monitor isn't running. Start it with `python monitor.py` and read any error it prints. If another program uses port 8765, set `PORT` to another number. |
 | **Usage numbers stop working after a Claude update** | The monitor uses the same usage service as Claude Code's `/usage`. Anthropic doesn't document it, so it can change without notice. Please open an issue. |
 
@@ -240,6 +309,8 @@ Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object Comman
 **Stop it starting at login (Windows):** press `Win+R`, type `shell:startup`, and delete **Claude Usage Monitor**.
 
 **macOS/Linux:** `pkill -f monitor.py`, and remove the `crontab` line if you added one.
+
+**Android app:** long-press **Claude Usage → App info → Uninstall**.
 
 **Delete the uploaded data:** the project folder's `gist.txt` file contains `your-username/<gist id>`. Run `gh gist delete <gist id>`, or delete **Claude usage monitor data** at [gist.github.com](https://gist.github.com). Then delete `gist.txt`.
 
@@ -261,5 +332,7 @@ Then delete the project folder.
 ```
 
 - `monitor.py` uses Python's standard library only, so there's nothing to `pip install`. It fetches your data every 60 seconds, serves the dashboard on port 8765 and uploads the numbers to your gist.
+- `android/` is the Android app: it shows the hosted dashboard, and a background job checks the gist every 15 minutes to update the widget and send alerts. GitHub Actions builds it and publishes `ClaudeUsage.apk` to Releases on every change (`.github/workflows/android.yml`).
+- `sw.js` caches the dashboard so it opens offline; the page keeps your last numbers in the browser.
 - `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly. When it's opened from GitHub Pages it reads the gist named in the link through the GitHub API.
 - **Hosting your own copy:** fork this repo, enable **Settings → Pages → Deploy from branch → main / (root)**, and set `PAGES_URL=https://<you>.github.io/claude-usage-monitor/` so your phone link points to your copy.

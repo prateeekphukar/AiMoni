@@ -117,7 +117,13 @@ Open **http://localhost:8765** in your browser. You should see your usage within
 powershell -ExecutionPolicy Bypass -File install-startup.ps1
 ```
 
-This starts the monitor in the background now, with no window, and again every time you log in to Windows. It also opens the dashboard.
+This installs **Claude Usage** as a Windows app:
+
+- The monitor runs in the background with no console window, now and every time you log in to Windows.
+- **Claude Usage** appears in the **Start menu** and on the **desktop**. It opens the dashboard in its own window, without tabs or an address bar, and starts the monitor first if it isn't running. Pin it to the taskbar: right-click the open window's taskbar icon → **Pin to taskbar**.
+- **Windows notifications** tell you when a limit passes **80%** and **95%**, and when a limit you'd used heavily resets. They come from **Windows PowerShell**; to mute them, open **Settings → System → Notifications → Windows PowerShell**.
+
+Run it again any time, for example after updating the project, to restart the monitor on the new code.
 
 ### 6. Sign in to sync (for your phone and history)
 
@@ -394,6 +400,8 @@ All settings are optional environment variables.
 | **"Unsupported provider: provider is not enabled"** | That sign-in option is turned off in Supabase. Use another option, or ask the project owner (see [Project owner: turn on…](#project-owner-turn-on-google-apple-and-github-sign-in)). |
 | **After Google, Apple or GitHub you land on `localhost:3000` or an error page** | The return address isn't allowed in Supabase. Project owner: add it under **Redirect URLs** (step 1 of [Project owner: turn on…](#project-owner-turn-on-google-apple-and-github-sign-in)). |
 | **Android: after signing in, Chrome stays open instead of returning to the app** | Tap **Open in app**, or switch back to Claude Usage. If it keeps happening, update the app to the latest version. |
+| **"Anthropic is limiting how often usage can be checked"** | Usually after restarting the monitor several times in a row. It waits and tries again at the time shown, and keeps showing your last numbers meanwhile. |
+| **No Windows notifications** | Check **Settings → System → Notifications**: notifications on, **Windows PowerShell** allowed, and Do not disturb off. |
 | **The confirmation link opens an error page** | Your account is still confirmed. Go back to the app or dashboard and sign in. (Project owner: set **Authentication → URL Configuration → Site URL** to the dashboard address to fix this.) |
 | **Android widget shows "Tap to sign in"** | Open the app and sign in. The widget fills in within a minute. |
 | **Widget or alerts stopped updating** | Set the app's battery usage to **Unrestricted** in Android settings. Check that notifications are allowed for Claude Usage. |
@@ -407,13 +415,13 @@ All settings are optional environment variables.
 
 ## Stop or uninstall
 
-**Stop the background monitor (Windows, PowerShell):**
+**Windows:** in the project folder, run:
 
 ```powershell
-Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object CommandLine -like '*monitor.py*' | ForEach-Object { Stop-Process -Id $_.ProcessId }
+powershell -ExecutionPolicy Bypass -File install-startup.ps1 -Uninstall
 ```
 
-**Stop it starting at login (Windows):** press `Win+R`, type `shell:startup`, and delete **Claude Usage Monitor**.
+This stops the monitor and removes it from startup, the Start menu and the desktop.
 
 **macOS/Linux:** `pkill -f monitor.py`, and remove the `crontab` line if you added one.
 

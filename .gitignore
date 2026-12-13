@@ -8,3 +8,4 @@ android/app/build/
 signing/
 supabase_session.json
 last_usage.json
+alerts.json

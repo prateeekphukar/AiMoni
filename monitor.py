@@ -204,6 +204,11 @@ def refresh_usage():
         state["subscription_at"] = datetime.now(timezone.utc).isoformat()
         state.pop("subscription_error", None)
         LAST_FILE.write_text(json.dumps({"subscription": state["subscription"], "at": state["subscription_at"]}))
+        if sys.platform == "win32":
+            try:
+                check_alerts(state["subscription"])
+            except Exception as e:  # a notification problem must never stop the monitor
+                state["alerts_error"] = f"{type(e).__name__}: {e}"
     except urllib.error.HTTPError as e:
         if e.code == 429:
             wait = int(e.headers.get("Retry-After") or 0) or 300
@@ -234,6 +239,65 @@ def refresh():
 
 
 _refresh_lock = threading.Lock()
+
+
+# ---------- Windows notifications: once per window at 80% and 95%, and when a heavily used limit resets ----------
+ALERTS_FILE = HERE / "alerts.json"  # {limit: {"reset": unix seconds, "level": 0/80/95}} (gitignored)
+THRESHOLDS = (80, 95)
+LABELS = {"five_hour": "5-hour session", "seven_day": "Weekly · all models", "seven_day_opus": "Weekly · Opus",
+          "seven_day_sonnet": "Weekly · Sonnet", "seven_day_oauth_apps": "Weekly · apps"}
+
+
+def label(key):
+    return LABELS.get(key) or ("Weekly · " + key[10:].replace("_", " ") if key.startswith("seven_day_") else "Other limit")
+
+
+def fmt_dur(seconds):
+    m = max(0, round(seconds / 60))
+    h, d = m // 60, m // 1440
+    return f"{d}d {h % 24}h" if d else f"{h}h {m % 60}m" if h else f"{m}m"
+
+
+def toast(title, text):
+    """Show a Windows notification, through PowerShell's built-in notifier (no extra packages)."""
+    ps = ("[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null;"
+          "$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent("
+          "[Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
+          "$t = $x.GetElementsByTagName('text');"
+          "$t.Item(0).AppendChild($x.CreateTextNode($env:TOAST_TITLE)) > $null;"
+          "$t.Item(1).AppendChild($x.CreateTextNode($env:TOAST_TEXT)) > $null;"
+          "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("
+          "'{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe')"
+          ".Show([Windows.UI.Notifications.ToastNotification]::new($x))")
+    subprocess.Popen(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                     env={**os.environ, "TOAST_TITLE": title, "TOAST_TEXT": text},
+                     creationflags=0x08000000)  # CREATE_NO_WINDOW: no console flash
+
+
+def check_alerts(sub):
+    try:
+        seen = json.loads(ALERTS_FILE.read_text())
+    except (OSError, ValueError):
+        seen = {}
+    for key, u in sub.items():
+        if not isinstance(u, dict) or key == "extra_usage" or not u.get("resets_at") or u.get("utilization") is None:
+            continue
+        reset = datetime.fromisoformat(u["resets_at"]).timestamp()
+        pct = u["utilization"]
+        old = seen.get(key, {"reset": 0, "level": 0})
+        level = old["level"]
+        if not old["reset"] or reset - old["reset"] > 600:  # a new window has started
+            if old["reset"] and level >= THRESHOLDS[0]:
+                toast(f"{label(key)} limit has reset", f"Your full {label(key).lower()} allowance is back.")
+            level = 0
+            old["reset"] = reset
+        crossed = max([t for t in THRESHOLDS if pct >= t], default=0)
+        if crossed > level:
+            at = datetime.fromtimestamp(reset).strftime("%a %H:%M")
+            toast(f"{label(key)} usage at {round(pct)}%", f"Resets in {fmt_dur(reset - time.time())}, at {at}")
+            level = crossed
+        seen[key] = {"reset": old["reset"], "level": level}
+    ALERTS_FILE.write_text(json.dumps(seen))
 
 
 def refresh_now():
@@ -305,9 +369,40 @@ def lan_ip():
         s.close()
 
 
+def running():
+    try:
+        with socket.create_connection(("127.0.0.1", PORT), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def open_app():
+    """The Start-menu shortcut: start the monitor if it isn't running, then open the dashboard in its own window."""
+    if not running():
+        pythonw = Path(sys.executable).with_name("pythonw.exe")
+        subprocess.Popen([str(pythonw if pythonw.exists() else sys.executable), str(Path(__file__).resolve())],
+                         cwd=HERE, creationflags=0x00000008 | 0x08000000)  # detached, no console
+        for _ in range(40):
+            if running():
+                break
+            time.sleep(0.25)
+    url = f"http://localhost:{PORT}/"
+    for exe in (Path(os.environ.get(v, "")) / p for v in ("ProgramFiles(x86)", "ProgramFiles", "LocalAppData")
+                for p in (r"Microsoft\Edge\Application\msedge.exe", r"Google\Chrome\Application\chrome.exe")):
+        if exe.is_file():  # an app window: no tabs or address bar
+            subprocess.Popen([str(exe), f"--app={url}", "--window-size=460,900"])
+            return
+    import webbrowser
+    webbrowser.open(url)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["login"]:
         login()
+        sys.exit()
+    if sys.argv[1:] == ["open"]:
+        open_app()
         sys.exit()
     threading.Thread(target=loop, daemon=True).start()
     print(f"PC:      http://localhost:{PORT}")

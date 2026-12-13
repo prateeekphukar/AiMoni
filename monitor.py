@@ -104,10 +104,11 @@ def sb(method, path, body=None, token=None, prefer=None):
 
 
 def save_session(s):
+    user = s["user"]
     SESSION_FILE.write_text(json.dumps({
         "access_token": s["access_token"], "refresh_token": s["refresh_token"],
         "expires_at": s.get("expires_at") or time.time() + s["expires_in"],
-        "user_id": s["user"]["id"], "email": s["user"]["email"]}))
+        "user_id": user["id"], "email": user.get("email") or user.get("user_metadata", {}).get("user_name") or user["id"]}))
 
 
 def session():
@@ -201,9 +202,17 @@ def refresh():
         state["sync_error"] = str(e)
 
 
+_refresh_lock = threading.Lock()
+
+
+def refresh_now():
+    with _refresh_lock:
+        refresh()
+
+
 def loop():
     while True:
-        refresh()
+        refresh_now()
         time.sleep(INTERVAL)
 
 
@@ -227,6 +236,28 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
+
+    def do_POST(self):
+        """Sign the monitor in with a Google, Apple or GitHub sign-in finished on this computer's dashboard."""
+        if self.path != "/api/session":
+            self.send_error(404)
+            return
+        # Only the dashboard open on this computer may do this: not other devices, and not other websites.
+        own = (f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}")
+        if self.client_address[0] not in ("127.0.0.1", "::1") or self.headers.get("Origin") not in own:
+            self.send_error(403)
+            return
+        try:
+            token = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))["refresh_token"]
+            save_session(sb("POST", "/auth/v1/token?grant_type=refresh_token", {"refresh_token": token}))
+            threading.Thread(target=refresh_now, daemon=True).start()   # start syncing straight away
+            status, body = 200, json.dumps({"email": json.loads(SESSION_FILE.read_text())["email"]})
+        except Exception as e:
+            status, body = 400, str(e)
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json" if status == 200 else "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(body.encode())
 
     def log_message(self, *args):
         pass

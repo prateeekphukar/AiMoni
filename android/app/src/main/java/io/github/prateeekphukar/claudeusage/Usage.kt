@@ -20,7 +20,7 @@ class SignedOutException : IOException("Signed out")
 /** Reads the usage that the PC monitor saves to Supabase, using the app's own sign-in, and keeps the last copy. */
 object UsageRepo {
     const val SITE = "https://prateeekphukar.github.io/claude-usage-monitor/"
-    private const val SB_URL = "https://txrfeuamdnpwnerwbvxk.supabase.co"
+    const val SB_URL = "https://txrfeuamdnpwnerwbvxk.supabase.co"
     private const val SB_KEY = "sb_publishable_bxI7pkqh6zHMkxrZWdBFhA_PLPYag7D"
     private val lock = Any()
     const val STALE_MS = 30 * 60_000L
@@ -55,7 +55,7 @@ object UsageRepo {
     }
 
     /** A valid access token, refreshed when needed. Refreshes one at a time: Supabase refresh tokens are single-use. */
-    private fun accessToken(ctx: Context): String {
+    fun accessToken(ctx: Context): String {
         synchronized(lock) {
             val p = prefs(ctx)
             val refresh = p.getString("refresh_token", null) ?: throw SignedOutException()

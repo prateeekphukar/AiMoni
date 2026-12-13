@@ -6,6 +6,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -13,6 +14,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -102,10 +104,20 @@ class MainActivity : Activity() {
         if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
     }
 
-    /** Opens links to the site (such as the email confirmation link, with its sign-in fragment) inside the app. */
+    /**
+     * Opens links to the site (such as an email confirmation link) inside the app. A sign-in coming back from
+     * Google, Apple or GitHub (claudeusage://auth#access_token=...) is handed to the page, which keeps it.
+     */
     private fun startUrl(i: Intent?): String {
-        val u = i?.data
-        return if (u != null && u.host == "prateeekphukar.github.io") u.toString() else UsageRepo.SITE
+        val u = i?.data ?: return UsageRepo.SITE
+        // A new query value makes the WebView load the page afresh, even if only the #fragment differs.
+        val fresh = "?t=" + System.currentTimeMillis()
+        return when {
+            u.scheme == "claudeusage" -> UsageRepo.SITE + fresh + "#" + (u.encodedFragment ?: u.encodedQuery ?: "")
+            u.host == "prateeekphukar.github.io" ->
+                u.buildUpon().appendQueryParameter("t", System.currentTimeMillis().toString()).build().toString()
+            else -> UsageRepo.SITE
+        }
     }
 
     /** Called by the page. The app keeps its own Supabase session for the widget and alerts. */
@@ -118,6 +130,25 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun hasSession(): Boolean = UsageRepo.signedIn(this@MainActivity)
+
+        /** A short-lived token for the page: "" when signed out, "!" when Supabase can't be reached. */
+        @JavascriptInterface
+        fun accessToken(): String = try {
+            UsageRepo.accessToken(this@MainActivity)
+        } catch (e: SignedOutException) {
+            ""
+        } catch (e: Exception) {
+            "!"
+        }
+
+        /** Google doesn't allow sign-in inside an app's web view, so sign-in opens in a Chrome tab. */
+        @JavascriptInterface
+        fun oauth(provider: String) {
+            if (provider !in setOf("google", "apple", "github")) return
+            val url = Uri.parse("${UsageRepo.SB_URL}/auth/v1/authorize?provider=$provider&redirect_to=" +
+                Uri.encode("claudeusage://auth"))
+            runOnUiThread { CustomTabsIntent.Builder().build().launchUrl(this@MainActivity, url) }
+        }
 
         @JavascriptInterface
         fun signOut() {

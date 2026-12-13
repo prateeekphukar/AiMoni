@@ -19,6 +19,7 @@ Every reading is also **saved to Supabase**, so your full usage history is kept 
 - [Setup on Windows](#setup-on-windows)
 - [Setup on macOS or Linux](#setup-on-macos-or-linux)
 - [Sign in and sync](#sign-in-and-sync)
+- [Project owner: turn on Google, Apple and GitHub sign-in](#project-owner-turn-on-google-apple-and-github-sign-in)
 - [Android app](#android-app)
 - [iPhone and iPad](#iphone-and-ipad)
 - [Other ways to open it on a phone](#other-ways-to-open-it-on-a-phone)
@@ -63,7 +64,7 @@ You need **all** of these:
 1. **A Claude Pro or Max subscription.** Free plans and API-only accounts don't have 5-hour or weekly limits to show. API users can still see their spend; see [Optional: Anthropic API spend](#optional-anthropic-api-spend).
 2. **A Windows, macOS or Linux computer that you leave switched on.** A small program runs on it and fetches your usage every minute. Your phone only displays what the computer fetches.
 3. **Claude Code installed on that computer and logged in to your Claude account.** The monitor reads your usage with Claude Code's saved login. You don't need to use Claude Code for anything else.
-4. **An email address** for the dashboard account you sign in with on your computer and phones.
+4. **A Google, Apple or GitHub account, or an email address,** to sign in to the dashboard on your computer and phones.
 
 > **Why can't I just sign in with my Claude account on my phone?** Anthropic doesn't offer a way for other apps to sign in with a Claude account or read its usage. The only ways would be to copy Claude Code's login or scrape claude.ai, which break Anthropic's terms and could get your Claude account suspended. So the computer reads your usage with Claude Code's official login, and your phone signs in to this dashboard's own account to see it. The phone is the screen; the computer fetches the numbers.
 
@@ -151,7 +152,15 @@ To start it at boot on Linux, add this line with `crontab -e`:
 
 ## Sign in and sync
 
-To see your usage on your phone and keep your history, sign in on your computer once. In a terminal in the project folder, run:
+Each person signs in, so every reading is saved to **their own account** and only they can see it. Use **the same sign-in on your computer and your phones**, so your phone shows the usage your computer records.
+
+**Ways to sign in:** **Continue with Google**, **Continue with Apple**, **Continue with GitHub**, or email and password. Only the options the project owner has turned on are shown.
+
+### On your computer (once)
+
+Open **http://localhost:8765**. Under **Sync to your phone**, tap **Continue with Google**, **Apple** or **GitHub** and sign in. You come back to the dashboard, which says **Signed in as you@example.com. Syncing has started.**
+
+To use email and password instead, run this in the project folder:
 
 ```
 python monitor.py login
@@ -159,13 +168,50 @@ python monitor.py login
 
 Enter an email and a password (6+ characters). If you don't have an account yet, answer **y** to create one, click the confirmation link that arrives by email, then run `python monitor.py login` again.
 
-The monitor, including the one already running in the background, starts syncing within a minute. Your computer's dashboard then shows **On your phone · Syncing to you@example.com**.
+### On your phone
 
-On your phone, sign in with **the same email and password**, in the Android app or at https://prateeekphukar.github.io/claude-usage-monitor/ on any device.
+Sign in with the same account in the Android app, or at https://prateeekphukar.github.io/claude-usage-monitor/ on any device.
 
-- You can also create the account first in the app or on the dashboard (**Create account**), then use it for `python monitor.py login`.
-- To sign out on a phone or browser, tap **Sign out** at the bottom of the dashboard.
-- Each account sees only its own data. Use the same account everywhere, or your phone shows **No usage yet**.
+- Each account only sees its own data. If your phone says **No usage yet**, you signed in with a different account than your computer.
+- Signing in with Google and then with GitHub creates two separate accounts, unless both use the same email address.
+- To sign out on a phone or browser, tap **Sign out** at the bottom of the dashboard. To sign the computer out, delete `supabase_session.json` from the project folder.
+
+---
+
+## Project owner: turn on Google, Apple and GitHub sign-in
+
+Only the owner of the Supabase project needs to do this, once. Each button appears on the login page by itself as soon as its provider is turned on. Your Supabase callback URL, which all three need, is:
+
+```
+https://txrfeuamdnpwnerwbvxk.supabase.co/auth/v1/callback
+```
+
+**1. Allow the return addresses.** In the [Supabase dashboard](https://supabase.com/dashboard), open the project → **Authentication → URL Configuration**:
+- **Site URL:** `https://prateeekphukar.github.io/claude-usage-monitor/`
+- **Redirect URLs:** add all three:
+  - `https://prateeekphukar.github.io/claude-usage-monitor/` (web and iPhone)
+  - `http://localhost:8765/` (signing in the computer)
+  - `claudeusage://auth` (the Android app)
+
+**2. GitHub** (free, about 2 minutes)
+1. Go to [github.com/settings/developers](https://github.com/settings/developers) → **OAuth Apps → New OAuth App**.
+2. **Homepage URL:** the dashboard address. **Authorization callback URL:** the Supabase callback URL above. Register it.
+3. Copy the **Client ID**, then **Generate a new client secret** and copy it.
+4. In Supabase: **Authentication → Sign In / Providers → GitHub**: turn it on, paste both, and save.
+
+**3. Google** (free, about 10 minutes)
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project (or pick one).
+2. **APIs & Services → OAuth consent screen**: choose **External**, enter the app name and your email, and publish it.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID** → **Web application**. Under **Authorized redirect URIs**, add the Supabase callback URL.
+4. Copy the **Client ID** and **Client secret** into Supabase: **Authentication → Sign In / Providers → Google**, turn it on, and save.
+
+**4. Apple** (needs the [Apple Developer Program](https://developer.apple.com/programs/), $99/year)
+1. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list), create an **App ID** with **Sign in with Apple** turned on.
+2. Create a **Services ID**. Its identifier is your client ID. Turn on **Sign in with Apple** for it; set the domain to `txrfeuamdnpwnerwbvxk.supabase.co` and the return URL to the Supabase callback URL.
+3. Create a **Key** with **Sign in with Apple**, and download the `.p8` file.
+4. In Supabase: **Authentication → Sign In / Providers → Apple**: turn it on, and enter the Services ID and the secret made from your key, following [Supabase's Apple guide](https://supabase.com/docs/guides/auth/social-login/auth-apple). Apple's secret expires every 6 months; make a new one before then.
+
+> Supabase's own guides, with screenshots: [GitHub](https://supabase.com/docs/guides/auth/social-login/auth-github), [Google](https://supabase.com/docs/guides/auth/social-login/auth-google), [Apple](https://supabase.com/docs/guides/auth/social-login/auth-apple).
 
 ---
 
@@ -186,7 +232,7 @@ The app shows the full dashboard, plus two things a web page can't do:
 
 ### Sign in
 
-Open the app and sign in with the **same email and password** you used for `python monitor.py login`. That's all: the dashboard, widget and alerts all use that sign-in, and you stay signed in.
+Open the app and sign in with **the same account as your computer**. **Continue with Google**, **Apple** or **GitHub** opens a Chrome tab to sign in, then returns you to the app. (Google doesn't allow signing in inside an app's built-in browser, which is why it uses Chrome.) That's all: the dashboard, widget and alerts all use that sign-in, and you stay signed in.
 
 ### Add the widget
 
@@ -209,7 +255,7 @@ Apple only allows apps from the App Store, which needs a paid developer account.
 1. Do the computer setup above, including [Sign in and sync](#sign-in-and-sync).
 2. On your iPhone, open https://prateeekphukar.github.io/claude-usage-monitor/ in **Safari**. Other browsers can't add web apps on older iOS versions.
 3. Tap **Share** (the square with an arrow) → **Add to Home Screen** → **Add**.
-4. Open it from the home screen and sign in with the same email and password.
+4. Open it from the home screen and sign in with the same account as your computer.
 
 The iPhone version updates every minute while it's open. It has no widget or alerts: iOS only allows those for App Store apps or with a push server, which this project doesn't have.
 
@@ -279,7 +325,24 @@ Each reading is stored in Supabase, a hosted Postgres database:
 
 `usage_readings` is never trimmed, so your history grows forever: about 300 rows, roughly 100 KB, a day. The chart shows the last 24 hours or 7 days.
 
-**Who can see it:** row-level security limits every account to its own rows. Nobody else who signs in can read or change your data.
+**Who can see it:** row-level security limits every account to its own rows. Nobody else who signs in can read or change your data. The project owner can see everything in the Supabase dashboard.
+
+**Usage per person (project owner):** every row has the `user_id` of the account that recorded it. In the **SQL Editor**:
+
+```sql
+-- Everyone's latest numbers, with how they signed in
+select u.email, u.raw_app_meta_data->>'provider' as signed_in_with, l.updated_at,
+       l.data->'subscription'->'five_hour'->>'utilization' as five_hour_pct,
+       l.data->'subscription'->'seven_day'->>'utilization' as weekly_pct
+from usage_latest l join auth.users u on u.id = l.user_id
+order by l.updated_at desc;
+
+-- One person's full history
+select r.recorded_at, r.five_hour, r.seven_day
+from usage_readings r join auth.users u on u.id = r.user_id
+where u.email = 'someone@example.com'
+order by r.recorded_at desc;
+```
 
 **Looking at or exporting your data:**
 - *Project owner:* in the [Supabase dashboard](https://supabase.com/dashboard), open the project → **Table Editor** → `usage_readings`, then **Export → CSV**. Or run SQL in the **SQL Editor**, for example: `select recorded_at, five_hour, seven_day from usage_readings order by recorded_at desc;`
@@ -308,7 +371,7 @@ All settings are optional environment variables.
 
 - **Your Claude login never leaves your computer.** The monitor uses it to ask Anthropic for your usage, the same way Claude Code's `/usage` does. It is never uploaded or shown.
 - **Only these numbers are synced to Supabase:** usage percentages, reset times, the raw usage response from Anthropic (percentages and reset times only), API spend if enabled, service status, and the time of each reading. Never a token.
-- **Your dashboard account is separate from your Claude account.** Its password is stored by Supabase, never by this project. Your computer keeps its sign-in in `supabase_session.json`, which git ignores.
+- **Your dashboard account is separate from your Claude account.** With Google, Apple or GitHub, Supabase receives your email address and name from that service; it never sees that service's password. With email and password, the password is stored by Supabase, never by this project. Your computer keeps its sign-in in `supabase_session.json`, which git ignores.
 - **Row-level security** means each account can only read and write its own rows.
 - **The Android app** signs in to the same dashboard account and keeps its own session for the widget and alerts. It has no tracking and no access to your Claude login.
 - **History** is also kept on your computer in `history.json` (7 days), so the local dashboard works without signing in.
@@ -328,6 +391,9 @@ All settings are optional environment variables.
 | **"Signed out of Supabase"** | Your computer's sign-in expired or was revoked. Run `python monitor.py login` again. |
 | **Phone says "No usage yet for you@example.com"** | Your computer isn't signed in with that account. Run `python monitor.py login` and use the same email as on your phone. |
 | **"Email not confirmed"** | Click the confirmation link Supabase sent when you created the account. Check spam. Then sign in again. |
+| **"Unsupported provider: provider is not enabled"** | That sign-in option is turned off in Supabase. Use another option, or ask the project owner (see [Project owner: turn on…](#project-owner-turn-on-google-apple-and-github-sign-in)). |
+| **After Google, Apple or GitHub you land on `localhost:3000` or an error page** | The return address isn't allowed in Supabase. Project owner: add it under **Redirect URLs** (step 1 of [Project owner: turn on…](#project-owner-turn-on-google-apple-and-github-sign-in)). |
+| **Android: after signing in, Chrome stays open instead of returning to the app** | Tap **Open in app**, or switch back to Claude Usage. If it keeps happening, update the app to the latest version. |
 | **The confirmation link opens an error page** | Your account is still confirmed. Go back to the app or dashboard and sign in. (Project owner: set **Authentication → URL Configuration → Site URL** to the dashboard address to fix this.) |
 | **Android widget shows "Tap to sign in"** | Open the app and sign in. The widget fills in within a minute. |
 | **Widget or alerts stopped updating** | Set the app's battery usage to **Unrestricted** in Android settings. Check that notifications are allowed for Claude Usage. |
@@ -378,10 +444,10 @@ Then delete the project folder.
 - `monitor.py` uses Python's standard library only, so there's nothing to `pip install`. Every 60 seconds it fetches your usage, serves the dashboard on port 8765, and saves the numbers to Supabase with your dashboard sign-in.
 - `android/` is the Android app. It shows the hosted dashboard; a background job reads Supabase every 15 minutes to update the widget and send alerts. GitHub Actions builds it and publishes `ClaudeUsage.apk` to Releases on every change (`.github/workflows/android.yml`).
 - `sw.js` caches the dashboard so it opens offline; the page keeps your last numbers in the browser.
-- `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly. Anywhere else, you sign in and it reads your rows from Supabase.
+- `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly, and its **Sync to your phone** buttons sign the monitor in. Anywhere else, you sign in and it reads your rows from Supabase. Google, Apple and GitHub sign-in go through Supabase Auth.
 - `supabase/schema.sql` creates the tables, security rules and history function.
 - **Hosting your own copy, with your own database:**
   1. Create a free project at [supabase.com](https://supabase.com) and run `supabase/schema.sql` in its **SQL Editor**.
   2. Fork this repo. Put your project's URL and **publishable** key in `index.html` (`SB_URL`, `SB_KEY`), `monitor.py` (or the `SUPABASE_URL` / `SUPABASE_KEY` settings) and `android/.../Usage.kt`. Replace `prateeekphukar.github.io` with your own address.
   3. Enable **Settings → Pages → Deploy from branch → main / (root)**, and set `PAGES_URL=https://<you>.github.io/claude-usage-monitor/`.
-  4. In Supabase, set **Authentication → URL Configuration → Site URL** to that address.
+  4. In Supabase, set **Authentication → URL Configuration → Site URL** to that address, and follow [Project owner: turn on…](#project-owner-turn-on-google-apple-and-github-sign-in) with your own project's callback URL.

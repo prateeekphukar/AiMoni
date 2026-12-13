@@ -32,13 +32,17 @@
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink);
+  body { margin: 0; background: var(--page); color: var(--ink); overscroll-behavior-y: contain;
     font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased; }
   main { max-width: 560px; margin: 0 auto;
     padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
              max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-  header { display: flex; align-items: center; gap: 10px; margin: 4px 0 16px; }
+  /* Header stays in view, so the freshness badge and refresh button are always reachable */
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+    margin: 0 -16px 8px; padding: 10px 16px; transition: box-shadow .2s, background-color .2s; }
+  header.scrolled { background: color-mix(in srgb, var(--page) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--hair); }
   h1 { font-size: 20px; margin: 0; flex: 1; letter-spacing: -.01em; }
   h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
     color: var(--ink-2); margin: 24px 2px 8px; }
@@ -48,7 +52,13 @@
   .num { font-variant-numeric: tabular-nums; }
   button, .btn { font: inherit; font-size: 13px; color: var(--ink); background: transparent;
     border: 1px solid var(--hair); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  button { transition: background-color .15s, transform .1s, opacity .15s; -webkit-tap-highlight-color: transparent; }
   button:hover { background: var(--hair); }
+  button:active:not(:disabled) { transform: scale(.96); }
+  button:disabled { opacity: .55; cursor: default; }
+  #refresh { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; font-size: 16px; }
+  #refresh.spin span { display: inline-block; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* Freshness pill */
@@ -69,7 +79,8 @@
   .meter { position: relative; height: 10px; border-radius: 999px; margin: 14px 0 10px;
     background: color-mix(in srgb, var(--c) 20%, var(--surface)); }
   .meter .fill { height: 100%; border-radius: 999px; background: var(--c); min-width: 4px;
-    transition: width .6s ease; }
+    transition: width .8s cubic-bezier(.22, 1, .36, 1), background-color .4s; }
+  .meter, .meter .tick { transition: background-color .4s, left .8s cubic-bezier(.22, 1, .36, 1); }
   .meter .tick { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px;
     background: var(--ink); border-radius: 1px; }
   .lvl-ok { --c: var(--accent); } .lvl-warn { --c: var(--warning); } .lvl-crit { --c: var(--critical); }
@@ -112,9 +123,22 @@
     font-size: 12px; background: var(--page); padding: 6px 8px; border-radius: 8px; }
   input { font: inherit; font-size: 16px; /* 16px stops iPhone zooming in on focus */ width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hair);
     background: var(--page); color: var(--ink); margin: 10px 0; }
-  .skeleton { height: 120px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring);
-    animation: pulse 1.2s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: .5; } }
+  /* Loading placeholders shaped like the real cards, so nothing jumps when the numbers arrive */
+  .skeleton { border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring); padding: 16px;
+    animation: pulse 1.4s ease-in-out infinite; }
+  .skeleton i { display: block; border-radius: 6px; background: var(--hair); }
+  @keyframes pulse { 50% { opacity: .55; } }
+
+  /* Sections ease in when they first appear */
+  .sec.enter { animation: rise .45s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+  /* Pull to refresh (phones and installed apps have no browser refresh) */
+  #ptr { position: fixed; left: 50%; top: 0; z-index: 10; width: 36px; height: 36px; margin-left: -18px;
+    border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1px var(--ring), 0 4px 14px rgba(0,0,0,.2);
+    display: grid; place-items: center; color: var(--ink-2); opacity: 0; transform: translateY(-40px); pointer-events: none; }
+  #ptr.ready { color: var(--accent); }
+  #ptr.back { transition: transform .3s, opacity .3s; }
   /* History chart */
   .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
   .legend { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); }
@@ -125,7 +149,10 @@
   .seg button { border: 0; padding: 3px 10px; }
   .seg button[aria-pressed="true"] { background: var(--hair); font-weight: 600; }
   .plot { position: relative; }
-  .plot svg { display: block; width: 100%; touch-action: pan-y; }
+  .plot svg { display: block; width: 100%; touch-action: pan-y; transition: opacity .25s; }
+  .plot.loading svg { opacity: .35; }
+  .line.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s cubic-bezier(.22, 1, .36, 1) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
   .grid { stroke: var(--hair); stroke-width: 1; }
   .ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
   .ax { fill: var(--ink-2); font-size: 11px; }
@@ -147,6 +174,7 @@
   .prov { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
     padding: 11px 14px; border-radius: 10px; font-size: 15px; font-weight: 500; background: var(--surface); }
   .prov svg { flex: none; }
+  .prov:hover { background: var(--hair); }
   .or { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 12px; margin: 4px 0 -2px; }
   .or[hidden] { display: none; }
   .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--hair); }
@@ -156,7 +184,9 @@
   .primary:hover { background: var(--accent); filter: brightness(1.1); }
   footer { margin-top: 28px; text-align: center; }
   footer a { color: var(--ink-2); }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, .line.draw { transition: none !important; animation: none !important; stroke-dashoffset: 0 !important; }
+  }
 </style>
 </head>
 <body>
@@ -164,9 +194,13 @@
   <header>
     <h1>Claude usage</h1>
     <span class="pill" id="fresh" role="status"><span class="dot"></span><span id="fresh-text">Loading…</span></span>
-    <button id="refresh" aria-label="Refresh now" title="Refresh now">↻</button>
+    <button id="refresh" aria-label="Refresh now" title="Refresh now"><span aria-hidden="true">↻</span></button>
   </header>
-  <div id="app"><div class="skeleton"></div></div>
+  <div id="ptr" aria-hidden="true">↻</div>
+  <div id="app" aria-busy="true">
+    <div class="skeleton" style="margin-top:32px"><i style="width:40%;height:46px"></i><i style="height:10px;margin-top:22px"></i><i style="width:70%;height:12px;margin-top:12px"></i></div>
+    <div class="skeleton" style="margin-top:40px"><i style="width:50%;height:14px"></i><i style="height:8px;margin-top:14px"></i><i style="width:50%;height:14px;margin-top:22px"></i><i style="height:8px;margin-top:14px"></i></div>
+  </div>
   <footer class="muted"><a href="https://github.com/prateeekphukar/claude-usage-monitor">claude-usage-monitor</a> · refreshes every minute<span id="acct" hidden> · <span id="who"></span> · <a href="#" id="so">Sign out</a></span><span id="getapp" hidden> · <a href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest">Android app</a></span></footer>
 </main>
 <script>
@@ -309,15 +343,21 @@ async function load() {
   return d;
 }
 
-async function tick() {
+let loading = null;
+function tick() {
   if (!local && !sess) return renderSignIn();
-  $("refresh").disabled = true;
-  try {
-    data = await load(); fetchError = null;
-    localStorage.setItem("lastData", JSON.stringify(data));
-  }
-  catch (e) { fetchError = e.message; }
-  $("refresh").disabled = false;
+  return loading ??= (async () => {   // one refresh at a time: taps, timers and coming back online share it
+    $("refresh").disabled = true; $("refresh").classList.add("spin");
+    try {
+      data = await load(); fetchError = null;
+      localStorage.setItem("lastData", JSON.stringify(data));
+    }
+    catch (e) { fetchError = navigator.onLine === false ? "You're offline." : e.message; }
+    finally { loading = null; $("refresh").disabled = false; $("refresh").classList.remove("spin"); }
+    after();
+  })();
+}
+function after() {
   if (!local && !sess) return;   // signed out while refreshing
   render();
 }
@@ -348,11 +388,35 @@ function pace(key, u) {
   return { elapsed, cls: "good", icon: "✓", text: `On pace. ${Math.round(elapsed * 100)}% of the window has passed.` };
 }
 
+// Bars and figures start from what was on screen and glide to the new value.
+const shownPct = new Map(), shownNum = new Map();
 function meter(key, u) {
   const p = Math.max(0, Math.min(100, u.utilization ?? 0)), pc = pace(key, u);
   const tick = pc ? `<div class="tick" style="left:${pc.elapsed * 100}%" title="${Math.round(pc.elapsed * 100)}% of time window elapsed"></div>` : "";
   return `<div class="meter lvl-${level(p)}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"
-    aria-label="${esc(label(key))}" title="${p.toFixed(1)}% used"><div class="fill" style="width:${p}%"></div>${tick}</div>`;
+    aria-label="${esc(label(key))}" title="${p.toFixed(1)}% used"><div class="fill" data-k="${key}" data-to="${p}"
+    style="width:${shownPct.get(key) ?? 0}%"></div>${tick}</div>`;
+}
+const count = (key, v) => `<span data-n="${key}" data-to="${v}">${shownNum.get(key) ?? 0}</span>`;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function animate() {
+  requestAnimationFrame(() => requestAnimationFrame(() => {   // two frames: the start width is painted first
+    document.querySelectorAll(".fill[data-to]").forEach(f => {
+      f.style.width = f.dataset.to + "%"; shownPct.set(f.dataset.k, +f.dataset.to);
+    });
+  }));
+  document.querySelectorAll("[data-n]").forEach(el => {
+    const to = +el.dataset.to, from = shownNum.get(el.dataset.n) ?? 0;
+    shownNum.set(el.dataset.n, to);
+    if (from === to || calm.matches) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 700;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
 }
 const paceLine = pc => pc ? `<div class="pace ${pc.cls}"><span class="ic" aria-hidden="true">${pc.icon}</span><span>${esc(pc.text)}</span></div>` : "";
 const resetText = u => u.resets_at ? `Resets in ${fmtDur(new Date(u.resets_at) - Date.now())} · ${fmtTime(new Date(u.resets_at))}` : "";
@@ -370,37 +434,43 @@ function render() {
   const sub = s.subscription || {};
   const limits = Object.entries(sub).filter(([k, v]) => v && typeof v === "object" && "utilization" in v && k !== "extra_usage");
   const hero = limits.find(([k]) => k === "five_hour") || limits[0];
-  let html = "";
+  const secs = [];   // [key, html]: each section is only touched when its html changes
+  const add = (k, html) => html && secs.push([k, html]);
 
-  if (fetchError) html += `<div class="note crit">${esc(fetchError)}${data ? " Showing the last numbers received." : ""}</div>`;
-  if (s.updated && stale) html += `<div class="note">No update from your PC for ${fmtDur(age)}. Numbers may be out of date. Is the PC on and the monitor running?</div>`;
+  if (local && pcNote) add("pcnote", `<div class="note">${esc(pcNote)}</div>`);
+  add("err", fetchError ? `<div class="note crit">${esc(fetchError)}${data ? " Showing the last numbers received." : ""}</div>` : "");
+  add("stale", s.updated && stale ? `<div class="note">No update from your PC for ${fmtDur(age)}. Numbers may be out of date. Is the PC on and the monitor running?</div>` : "");
+  if (s.subscription_error) {
+    const from = s.subscription_at ? Date.now() - new Date(s.subscription_at) : 0;
+    add("suberr", `<div class="note crit">Couldn't read plan usage: ${esc(s.subscription_error)}${
+      /401/.test(s.subscription_error) ? "<br>Run any <code>claude</code> command on your PC to refresh the login." : ""}${
+      from > STALE_MS && limits.length ? ` Showing numbers from ${fmtDur(from)} ago.` : ""}</div>`);
+  }
 
   if (hero) {
     const [k, u] = hero, pc = pace(k, u);
-    html += `<h2>${esc(label(k))}</h2><section class="card">
-      <div class="hero-top"><div class="hero-fig num">${Math.round(u.utilization ?? 0)}<small>%</small></div>
+    add("hero", `<h2>${esc(label(k))}</h2><section class="card">
+      <div class="hero-top"><div class="hero-fig num">${count("hero", Math.round(u.utilization ?? 0))}<small>%</small></div>
       <div class="hero-reset muted">${u.resets_at ? `Resets in<b class="num" style="color:var(--ink)">${fmtDur(new Date(u.resets_at) - Date.now())}</b>at ${fmtTime(new Date(u.resets_at))}` : ""}</div></div>
-      ${meter(k, u)}${paceLine(pc)}</section>`;
+      ${meter(k, u)}${paceLine(pc)}</section>`);
   }
   const rest = limits.filter(l => l !== hero);
   const ex = sub.extra_usage;
   if (rest.length || ex?.is_enabled) {
-    html += `<h2>${rest.every(([k]) => k.startsWith("seven_day")) ? "Weekly limits" : "More limits"}</h2><section class="card">`;
+    let html = `<h2>${rest.every(([k]) => k.startsWith("seven_day")) ? "Weekly limits" : "More limits"}</h2><section class="card">`;
     for (const [k, u] of rest) html += `<div class="row"><div class="row-top"><span>${esc(label(k))}</span>
-      <span class="val num">${Math.round(u.utilization ?? 0)}%</span></div>${meter(k, u)}
+      <span class="val num">${count(k, Math.round(u.utilization ?? 0))}%</span></div>${meter(k, u)}
       <div class="muted num">${resetText(u)}</div>${paceLine(pace(k, u))}</div>`;
     if (ex?.is_enabled) html += `<div class="row"><div class="row-top"><span>Extra usage · this month</span>
-      <span class="val num">${Math.round(ex.utilization ?? 0)}%</span></div>${meter("extra_usage", { utilization: ex.utilization })}
+      <span class="val num">${count("extra", Math.round(ex.utilization ?? 0))}%</span></div>${meter("extra_usage", { utilization: ex.utilization })}
       <div class="muted num">${esc(ex.used_credits ?? "?")} of ${esc(ex.monthly_limit ?? "?")} credits used</div></div>`;
-    html += `</section>`;
+    add("limits", html + `</section>`);
   }
-  if (Array.isArray(s.history)) html += `<div id="chart-slot"></div>`;
-  if (s.subscription_error) html += `<div class="note crit">Couldn't read plan usage: ${esc(s.subscription_error)}${
-    /401/.test(s.subscription_error) ? "<br>Run any <code>claude</code> command on your PC to refresh the login." : ""}</div>`;
+  if (Array.isArray(s.history)) add("chart", "chart");
 
-  if (s.api) html += `<h2>Anthropic API</h2><section class="card stat"><span>Spend this month</span>
-    <span class="val num">$${s.api.month_usd.toFixed(2)}</span></section>`;
-  else if (s.api_error) html += `<h2>Anthropic API</h2><div class="note crit">${esc(s.api_error)}</div>`;
+  if (s.api) add("api", `<h2>Anthropic API</h2><section class="card stat"><span>Spend this month</span>
+    <span class="val num">$${s.api.month_usd.toFixed(2)}</span></section>`);
+  else if (s.api_error) add("api", `<h2>Anthropic API</h2><div class="note crit">${esc(s.api_error)}</div>`);
 
   const st = s.status;
   if (st) {
@@ -411,27 +481,53 @@ function render() {
     };
     const down = st.components.filter(c => c.status !== "operational");
     const allOk = !down.length && !st.incidents.length;
-    html += `<h2>Claude services</h2><section class="card"><details id="svc" ${(svcOpen ?? !allOk) ? "open" : ""}>
+    add("svc", `<h2>Claude services</h2><section class="card"><details id="svc" ${(svcOpen ?? !allOk) ? "open" : ""}>
       <summary><span class="badge ${allOk ? "s-good" : "s-warn"}"><span class="ic" aria-hidden="true">${allOk ? "✓" : "!"}</span></span>
       <span>${esc(st.overall)}</span></summary>
       ${st.incidents.map(i => `<div class="incident">${esc(i)}</div>`).join("")}
       ${[...down, ...st.components.filter(c => c.status === "operational")].map(c =>
         `<div class="svc"><span>${esc(c.name)}</span>${badge(c.status)}</div>`).join("")}
-    </details></section>`;
+    </details></section>`);
   }
 
-  if (local && s.sync) html += `<h2>On your phone</h2><section class="card"><div class="muted">
+  if (local && s.sync) add("sync", `<h2>On your phone</h2><section class="card"><div class="muted">
     Syncing to <b style="color:var(--ink)">${esc(s.sync)}</b>. Open the Android app, or <a href="${PAGES}">${PAGES.replace("https://", "")}</a>
-    on any phone, and sign in with the same account.</div></section>`;
-  else if (local && /Not signed in|Signed out/.test(s.sync_error || "")) html += `<h2>Sync to your phone</h2><section class="card">
+    on any phone, and sign in with the same account.</div></section>`);
+  else if (local && /Not signed in|Signed out/.test(s.sync_error || "")) add("sync", `<h2>Sync to your phone</h2><section class="card">
     <div class="muted">Sign in to see your usage on your phone and keep your full history.</div>${providerButtons()}
-    <div class="muted">${enabledProviders.length ? "Or with" : "With"} email and password: run <code>python monitor.py login</code> in the project folder.</div></section>`;
-  else if (local && s.sync_error) html += `<div class="note">Not syncing to your phone: ${esc(s.sync_error)}</div>`;
-  if (local && pcNote) html = `<div class="note">${esc(pcNote)}</div>` + html;
+    <div class="muted">${enabledProviders.length ? "Or with" : "With"} email and password: run <code>python monitor.py login</code> in the project folder.</div></section>`);
+  else if (local && s.sync_error) add("sync", `<div class="note">Not syncing to your phone: ${esc(s.sync_error)}</div>`);
 
-  $("app").innerHTML = html;
-  const slot = $("chart-slot");
-  if (slot) { slot.replaceWith(chartEl); drawChart(); }   // chart node persists, so hover survives re-renders
+  patch(secs);
+  animate();
+  if (secs.some(([k]) => k === "chart")) drawChart();
+}
+
+// Update the page section by section: unchanged sections stay exactly as they are (no flicker,
+// hover and scroll kept), new ones ease in, and sections that are no longer needed go away.
+let firstPaint = true;
+function patch(secs) {
+  const app = $("app");
+  app.removeAttribute("aria-busy");
+  const want = new Set(secs.map(([k]) => k));
+  [...app.children].forEach(c => { if (!want.has(c.dataset.k)) c.remove(); });
+  let prev = null;
+  secs.forEach(([k, html], i) => {
+    let el = [...app.children].find(c => c.dataset.k === k);
+    if (!el) {
+      el = document.createElement("div");
+      el.dataset.k = k; el.className = "sec enter";
+      if (firstPaint) el.style.animationDelay = i * 45 + "ms";
+      el.addEventListener("animationend", () => el.classList.remove("enter"), { once: true });
+      if (k === "chart") el.append(chartEl); else el.innerHTML = html;
+      el._html = html;
+    } else if (el._html !== html) {
+      el.innerHTML = html; el._html = html;
+    }
+    if ((prev ? prev.nextElementSibling : app.firstElementChild) !== el) prev ? prev.after(el) : app.prepend(el);
+    prev = el;
+  });
+  firstPaint = false;
 }
 
 // ---------- history chart: 5-hour and weekly % over the last 24 h or 7 days ----------
@@ -447,11 +543,15 @@ chartEl.innerHTML = `<h2>History</h2><section class="card">
 chartEl.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
   range = +b.dataset.r;
   chartEl.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  drawIn = true;
   if (local || !data) return drawChart(true);
-  loadHistory(data).then(() => drawChart(true), e => { fetchError = e.message; render(); });
+  const plot = chartEl.querySelector(".plot");
+  plot.classList.add("loading");
+  loadHistory(data).then(() => drawChart(true), e => { fetchError = e.message; render(); })
+    .finally(() => plot.classList.remove("loading"));
 });
 const H = 190, M = { l: 36, r: 80, t: 18, b: 22 };
-let geo = null;
+let geo = null, drawIn = true;   // drawIn: animate the lines on the first draw and after switching range
 
 function drawChart(force) {
   const svg = chartEl.querySelector("svg"), W = chartEl.querySelector(".plot").clientWidth || 340;
@@ -489,7 +589,7 @@ function drawChart(force) {
       path += (prev == null || p[0] - prev > 20 ? "M" : "L") + x(p[0]).toFixed(1) + "," + y(v).toFixed(1);
       prev = p[0]; last = p;
     }
-    g += `<path class="line ${s.cls}" d="${path}"/>`;
+    g += `<path class="line ${s.cls}${drawIn ? " draw" : ""}" pathLength="1" d="${path}"/>`;
     if (last) ends.push({ s, x: x(last[0]), y: y(last[s.i]), v: last[s.i] });
   }
   // direct labels at line ends, nudged apart if they'd overlap
@@ -504,6 +604,7 @@ function drawChart(force) {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("height", H);
   svg.innerHTML = g;
+  if (shown.length) drawIn = false;
 
   // table view: one row per hour (24h) or per 6 hours (7d), newest first
   const tb = chartEl.querySelector("tbody"), every = range <= 1440 ? 60 : 360;
@@ -572,20 +673,22 @@ function renderSignIn() {
   const msg = t => { $("msg").textContent = t; };
   if (urlError) { msg(urlError); urlError = ""; }
   const creds = () => ({ email: $("em").value.trim(), password: $("pw").value });
+  const busy = on => $("f").querySelectorAll("button").forEach(b => { b.disabled = on; });
   $("f").onsubmit = async e => {
     e.preventDefault();
-    msg("Signing in…");
+    msg("Signing in…"); busy(true);
     try { await signIn(creds()); }
-    catch (err) { msg(/confirm/i.test(err.message) ? "Confirm your email first: click the link we sent you, then sign in." : err.message); }
+    catch (err) { busy(false); msg(/confirm/i.test(err.message) ? "Confirm your email first: click the link we sent you, then sign in." : err.message); }
   };
   $("su").onclick = async () => {
     if (!$("f").reportValidity()) return;
-    msg("Creating account…");
+    msg("Creating account…"); busy(true);
     try {
       const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(PAGES), { method: "POST", body: creds(), auth: false });
       if (s.access_token) { keepSession(s); afterSignIn(); }
       else msg("Account created. Click the confirmation link in your email, then sign in here.");
     } catch (err) { msg(err.message); }
+    busy(false);
   };
   $("fp").onclick = async () => {
     const email = $("em").value.trim();
@@ -647,7 +750,32 @@ async function sessionFromUrl() {
   return h.get("type");
 }
 
-$("refresh").onclick = tick;
+$("refresh").onclick = () => tick();
+
+// Pull down at the top of the page to refresh.
+let pullFrom = null;
+const ptr = $("ptr");
+addEventListener("touchstart", e => { pullFrom = scrollY <= 0 && !loading ? e.touches[0].clientY : null; }, { passive: true });
+addEventListener("touchmove", e => {
+  if (pullFrom == null) return;
+  const d = Math.max(0, e.touches[0].clientY - pullFrom);
+  ptr.classList.remove("back");
+  ptr.style.transform = `translateY(${Math.min(d * .5, 70) - 40}px) rotate(${d * 2}deg)`;
+  ptr.style.opacity = Math.min(d / 90, 1);
+  ptr.classList.toggle("ready", d > 110);
+}, { passive: true });
+addEventListener("touchend", () => {
+  if (pullFrom == null) return;
+  pullFrom = null;
+  const go = ptr.classList.contains("ready");
+  ptr.classList.add("back"); ptr.classList.remove("ready");
+  ptr.style.transform = ""; ptr.style.opacity = "";
+  if (go) tick();
+}, { passive: true });
+
+addEventListener("scroll", () => document.querySelector("header").classList.toggle("scrolled", scrollY > 4), { passive: true });
+addEventListener("online", () => tick());
+addEventListener("offline", () => { fetchError = "You're offline."; if (data) render(); });
 $("so").onclick = e => { e.preventDefault(); signOut(); };
 document.addEventListener("toggle", e => { if (e.target.id === "svc") svcOpen = e.target.open; }, true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });

@@ -36,12 +36,19 @@ READING_EVERY = 300  # save a history row at least this often (seconds), and whe
 PAGES = os.environ.get("PAGES_URL", "https://prateeekphukar.github.io/claude-usage-monitor/")
 HISTORY_FILE = HERE / "history.json"  # [[unix minute, 5-hour %, weekly %], ...] (gitignored)
 HISTORY_STEP_MIN, HISTORY_DAYS = 5, 7
+LAST_FILE = HERE / "last_usage.json"  # last good plan usage, shown straight away after a restart (gitignored)
 
 state = {"updated": None}
 try:
     state["history"] = json.loads(HISTORY_FILE.read_text())
 except (OSError, ValueError):
     state["history"] = []
+try:
+    _last = json.loads(LAST_FILE.read_text())
+    state["subscription"], state["subscription_at"] = _last["subscription"], _last["at"]
+except (OSError, ValueError, KeyError):
+    pass
+_usage_retry_at = 0.0  # when Anthropic says "too many requests", don't ask again before this time
 
 
 def get_json(url, headers=None):
@@ -131,7 +138,8 @@ def sync():
     if not SESSION_FILE.exists():
         raise RuntimeError("Not signed in to Supabase. Run: python monitor.py login")
     s = session()
-    snapshot = {k: state[k] for k in ("updated", "subscription", "api", "status", "subscription_error", "api_error")
+    snapshot = {k: state[k] for k in ("updated", "subscription", "subscription_at", "api", "status",
+                                      "subscription_error", "api_error")
                 if k in state}
     sb("POST", "/rest/v1/usage_latest?on_conflict=user_id",
        {"user_id": s["user_id"], "updated_at": state["updated"], "data": snapshot},
@@ -186,8 +194,31 @@ def record_history():
     HISTORY_FILE.write_text(json.dumps(state["history"], separators=(",", ":")))
 
 
+def refresh_usage():
+    """Plan usage, keeping the last good numbers (also across restarts) and backing off when rate-limited."""
+    global _usage_retry_at
+    if time.time() < _usage_retry_at:
+        return  # still waiting out a rate limit; the error from then stays on show
+    try:
+        state["subscription"] = fetch_subscription()
+        state["subscription_at"] = datetime.now(timezone.utc).isoformat()
+        state.pop("subscription_error", None)
+        LAST_FILE.write_text(json.dumps({"subscription": state["subscription"], "at": state["subscription_at"]}))
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            wait = int(e.headers.get("Retry-After") or 0) or 300
+            _usage_retry_at = time.time() + wait
+            at = datetime.fromtimestamp(_usage_retry_at).strftime("%H:%M")
+            state["subscription_error"] = f"Anthropic is limiting how often usage can be checked. Trying again at {at}."
+        else:
+            state["subscription_error"] = f"HTTP {e.code}: {e.reason}"
+    except Exception as e:
+        state["subscription_error"] = f"{type(e).__name__}: {e}"
+
+
 def refresh():
-    for name, fn in (("subscription", fetch_subscription), ("api", fetch_api_cost), ("status", fetch_status)):
+    refresh_usage()
+    for name, fn in (("api", fetch_api_cost), ("status", fetch_status)):
         try:
             state[name] = fn()
             state.pop(name + "_error", None)

@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Claude Usage">
 <title>Claude Usage</title>
 <style>
   :root {
@@ -14,6 +20,7 @@
     --hair: #e7e7e7; --ring: rgba(11,11,11,.10);
     --accent: #257de0; --good: #0aac23; --good-text: #006c10;
     --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+    --s1: #257de0; --s2: #f47230;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -21,6 +28,7 @@
       --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
       --hair: #303030; --ring: rgba(255,255,255,.10);
       --accent: #338ced; --good-text: #53c556;
+      --s1: #338ced; --s2: #e76624;
     }
   }
   * { box-sizing: border-box; }
@@ -105,6 +113,33 @@
   .skeleton { height: 120px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring);
     animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .5; } }
+  /* History chart */
+  .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .key { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+  .s1.key, .tip .s1 { background: var(--s1); } .s2.key, .tip .s2 { background: var(--s2); }
+  .seg { display: inline-flex; border: 1px solid var(--hair); border-radius: 999px; padding: 2px; }
+  .seg button { border: 0; padding: 3px 10px; }
+  .seg button[aria-pressed="true"] { background: var(--hair); font-weight: 600; }
+  .plot { position: relative; }
+  .plot svg { display: block; width: 100%; touch-action: pan-y; }
+  .grid { stroke: var(--hair); stroke-width: 1; }
+  .ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .ax { fill: var(--ink-2); font-size: 11px; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .line.s1 { stroke: var(--s1); } .line.s2 { stroke: var(--s2); }
+  .lbl { fill: var(--ink); font-size: 12px; }
+  .xh { stroke: var(--ink-2); stroke-width: 1; }
+  .dotm { stroke: var(--surface); stroke-width: 2; } .dotm.s1 { fill: var(--s1); } .dotm.s2 { fill: var(--s2); }
+  .tip { position: absolute; top: 0; pointer-events: none; background: var(--surface); border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--ring), 0 4px 14px rgba(0,0,0,.25); padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+  .tip .r { display: flex; align-items: center; gap: 6px; } .tip .r b { min-width: 34px; }
+  .tip .key { width: 10px; }
+  .tbl summary { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 5px 0; border-top: 1px solid var(--hair); font-weight: normal; }
+  th { color: var(--ink-2); } th:first-child, td:first-child { text-align: left; }
   footer { margin-top: 28px; text-align: center; }
   footer a { color: var(--ink-2); }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -118,7 +153,7 @@
     <button id="refresh" aria-label="Refresh now" title="Refresh now">↻</button>
   </header>
   <div id="app"><div class="skeleton"></div></div>
-  <footer class="muted"><a href="https://github.com/prateeekphukar/claude-usage-monitor">claude-usage-monitor</a> · refreshes every minute</footer>
+  <footer class="muted"><a href="https://github.com/prateeekphukar/claude-usage-monitor">claude-usage-monitor</a> · refreshes every minute<span id="getapp" hidden> · <a href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest">Android app</a></span></footer>
 </main>
 <script>
 const WINDOW_MS = { five_hour: 5 * 3600e3 };          // everything else is a 7-day window
@@ -134,6 +169,8 @@ let gist = new URLSearchParams(location.search).get("gist") || localStorage.getI
 if (gist) localStorage.setItem("gist", gist);
 let svcOpen = null; // user's choice for the services list, kept across re-renders
 let data = null, etag = null, fetchError = null, rateLimitedUntil = 0;
+try { data = JSON.parse(localStorage.getItem("lastData")); } catch {}   // show last numbers instantly / offline
+const inApp = !!window.AndroidApp;
 
 async function load() {
   if (local) {
@@ -158,7 +195,11 @@ async function load() {
 async function tick() {
   if (!local && !gist) return renderSetup();
   $("refresh").disabled = true;
-  try { data = await load(); fetchError = null; }
+  try {
+    data = await load(); fetchError = null;
+    if (data) localStorage.setItem("lastData", JSON.stringify(data));
+    if (inApp && gist) window.AndroidApp.setGist(gist.split("/").pop());
+  }
   catch (e) { fetchError = e.message; }
   $("refresh").disabled = false;
   render();
@@ -213,7 +254,7 @@ function render() {
   const hero = limits.find(([k]) => k === "five_hour") || limits[0];
   let html = "";
 
-  if (fetchError) html += `<div class="note crit">${esc(fetchError)}</div>`;
+  if (fetchError) html += `<div class="note crit">${esc(fetchError)}${data ? " Showing the last numbers received." : ""}</div>`;
   if (s.updated && stale) html += `<div class="note">No update from your PC for ${fmtDur(age)}. Numbers may be out of date. Is the PC on and the monitor running?</div>`;
 
   if (hero) {
@@ -235,6 +276,7 @@ function render() {
       <div class="muted num">${esc(ex.used_credits ?? "?")} of ${esc(ex.monthly_limit ?? "?")} credits used</div></div>`;
     html += `</section>`;
   }
+  if (Array.isArray(s.history)) html += `<div id="chart-slot"></div>`;
   if (s.subscription_error) html += `<div class="note crit">Couldn't read plan usage: ${esc(s.subscription_error)}${
     /401/.test(s.subscription_error) ? "<br>Run any <code>claude</code> command on your PC to refresh the login." : ""}</div>`;
 
@@ -266,7 +308,129 @@ function render() {
   if (local && s.publish_error) html += `<div class="note">Not publishing for the phone: ${esc(s.publish_error)}</div>`;
 
   $("app").innerHTML = html;
+  const slot = $("chart-slot");
+  if (slot) { slot.replaceWith(chartEl); drawChart(); }   // chart node persists, so hover survives re-renders
 }
+
+// ---------- history chart: 5-hour and weekly % over the last 24 h or 7 days ----------
+const SERIES = [{ i: 1, name: "5-hour", cls: "s1" }, { i: 2, name: "Weekly", cls: "s2" }];
+let range = 1440, chartKey = "", shown = [];   // range in minutes
+const chartEl = document.createElement("div");
+chartEl.innerHTML = `<h2>History</h2><section class="card">
+  <div class="chart-head"><div class="legend">${SERIES.map(s => `<span><i class="key ${s.cls}"></i>${s.name}</span>`).join("")}</div>
+  <div class="seg" role="group" aria-label="Time range"><button data-r="1440" aria-pressed="true">24h</button><button data-r="10080" aria-pressed="false">7d</button></div></div>
+  <div class="plot"><svg role="img" aria-label="Usage history chart"></svg><div class="tip" hidden></div></div>
+  <details class="tbl"><summary>Show as table</summary><table><thead><tr><th>Time</th><th>5-hour</th><th>Weekly</th></tr></thead><tbody></tbody></table></details>
+</section>`;
+chartEl.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  range = +b.dataset.r;
+  chartEl.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  drawChart(true);
+});
+const H = 190, M = { l: 36, r: 80, t: 18, b: 22 };
+let geo = null;
+
+function drawChart(force) {
+  const svg = chartEl.querySelector("svg"), W = chartEl.querySelector(".plot").clientWidth || 340;
+  const h = data?.history || [];
+  const key = [h.length, h.at(-1)?.[0], range, W].join();
+  if (!force && key === chartKey) return;
+  chartKey = key;
+  const now = Math.floor(Date.now() / 6e4), t0 = now - range, iw = W - M.l - M.r, ih = H - M.t - M.b;
+  const x = t => M.l + (t - t0) / range * iw, y = v => M.t + ih - Math.min(v, 100) / 100 * ih;
+  geo = { x, y, t0, iw };
+  shown = h.filter(p => p[0] >= t0);
+  let g = "";
+  for (const v of [0, 25, 50, 75]) g += `<line class="grid" x1="${M.l}" x2="${M.l + iw}" y1="${y(v)}" y2="${y(v)}"/>
+    <text class="ax" x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  g += `<line class="ref" x1="${M.l}" x2="${M.l + iw}" y1="${y(100)}" y2="${y(100)}"/>
+    <text class="ax" x="${M.l - 6}" y="${y(100) + 4}" text-anchor="end">100%</text>
+    <text class="ax" x="${M.l + iw}" y="${y(100) - 3}" text-anchor="end">Limit</text>`;
+  // x ticks at local 6-hour marks (24h) or local midnights (7d)
+  const step = range <= 1440 ? 360 : 1440, d = new Date(t0 * 6e4);
+  d.setMinutes(0, 0, 0);
+  if (step === 1440) d.setHours(24); else d.setHours(Math.ceil(d.getHours() / 6) * 6);
+  for (let t = d.getTime() / 6e4; t <= now; t += step) {
+    const lbl = step === 1440 ? new Date(t * 6e4).toLocaleDateString([], { weekday: "short" })
+      : new Date(t * 6e4).toLocaleTimeString([], { hour: "numeric" });
+    g += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${M.t + ih}" y2="${M.t + ih + 4}"/>
+      <text class="ax" x="${x(t)}" y="${H - 4}" text-anchor="middle">${esc(lbl)}</text>`;
+  }
+  // lines, broken where the PC was off (gap > 20 min) or a value is missing
+  const ends = [];
+  for (const s of SERIES) {
+    let path = "", prev = null, last = null;
+    for (const p of shown) {
+      const v = p[s.i];
+      if (v == null) { prev = null; continue; }
+      path += (prev == null || p[0] - prev > 20 ? "M" : "L") + x(p[0]).toFixed(1) + "," + y(v).toFixed(1);
+      prev = p[0]; last = p;
+    }
+    g += `<path class="line ${s.cls}" d="${path}"/>`;
+    if (last) ends.push({ s, x: x(last[0]), y: y(last[s.i]), v: last[s.i] });
+  }
+  // direct labels at line ends, nudged apart if they'd overlap
+  if (ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 14) {
+    const [a, b] = ends[0].y <= ends[1].y ? ends : [ends[1], ends[0]], mid = (a.y + b.y) / 2;
+    a.ly = mid - 7; b.ly = mid + 7;
+  }
+  for (const e of ends) g += `<text class="lbl" x="${e.x + 6}" y="${(e.ly ?? e.y) + 4}">${e.s.name} ${Math.round(e.v)}%</text>`;
+  g += `<line class="xh" y1="${M.t}" y2="${M.t + ih}" visibility="hidden"/>` +
+    SERIES.map(s => `<circle class="dotm ${s.cls}" r="4" visibility="hidden"/>`).join("");
+  if (!shown.length) g += `<text class="ax" x="${W / 2}" y="${H / 2}" text-anchor="middle">History fills in as the monitor runs</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("height", H);
+  svg.innerHTML = g;
+
+  // table view: one row per hour (24h) or per 6 hours (7d), newest first
+  const tb = chartEl.querySelector("tbody"), every = range <= 1440 ? 60 : 360;
+  tb.textContent = "";
+  let lastT = Infinity;
+  for (const p of [...shown].reverse()) {
+    if (lastT - p[0] < every) continue;
+    lastT = p[0];
+    const tr = tb.insertRow();
+    for (const v of [range > 1440 ? new Date(p[0] * 6e4).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : fmtTime(p[0] * 6e4), p[1] == null ? "–" : Math.round(p[1]) + "%", p[2] == null ? "–" : Math.round(p[2]) + "%"])
+      tr.insertCell().textContent = v;
+  }
+}
+
+// crosshair + tooltip: snaps to the nearest sample, lists both series
+const svgEl = chartEl.querySelector("svg"), tip = chartEl.querySelector(".tip");
+function hideTip() {
+  tip.hidden = true;
+  svgEl.querySelectorAll(".xh, .dotm").forEach(e => e.setAttribute("visibility", "hidden"));
+}
+svgEl.addEventListener("pointermove", e => {
+  if (!geo || !shown.length) return;
+  const r = svgEl.getBoundingClientRect(), px = (e.clientX - r.left) * (svgEl.viewBox.baseVal.width / r.width);
+  const t = geo.t0 + (px - M.l) / geo.iw * range;
+  const p = shown.reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a);
+  const cx = geo.x(p[0]);
+  const xh = svgEl.querySelector(".xh");
+  xh.setAttribute("x1", cx); xh.setAttribute("x2", cx); xh.setAttribute("visibility", "visible");
+  svgEl.querySelectorAll(".dotm").forEach((c, i) => {
+    const v = p[SERIES[i].i];
+    c.setAttribute("visibility", v == null ? "hidden" : "visible");
+    if (v != null) { c.setAttribute("cx", cx); c.setAttribute("cy", geo.y(v)); }
+  });
+  tip.textContent = "";
+  const head = document.createElement("div");
+  head.className = "muted"; head.textContent = fmtTime(p[0] * 6e4);
+  tip.append(head);
+  for (const s of SERIES) {
+    const row = document.createElement("div"), k = document.createElement("i"), b = document.createElement("b");
+    row.className = "r"; k.className = "key " + s.cls;
+    b.textContent = p[s.i] == null ? "–" : Math.round(p[s.i]) + "%";
+    row.append(k, b, document.createTextNode(s.name));
+    tip.append(row);
+  }
+  tip.hidden = false;
+  const left = cx * r.width / svgEl.viewBox.baseVal.width;
+  tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, left + (left > r.width / 2 ? -tip.offsetWidth - 10 : 10))) + "px";
+});
+svgEl.addEventListener("pointerleave", hideTip);
+window.addEventListener("resize", () => { if (chartEl.isConnected) drawChart(true); });
 
 function renderSetup() {
   $("fresh").className = "pill stale"; $("fresh-text").textContent = "Not connected";
@@ -287,6 +451,10 @@ document.addEventListener("toggle", e => { if (e.target.id === "svc") svcOpen = 
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 setInterval(() => { if (!document.hidden) tick(); }, 60e3);   // only poll while visible (saves GitHub rate limit)
 setInterval(() => { if (data && !document.hidden) render(); }, 15e3); // keep countdowns current
+if (!inApp && !/iPhone|iPad/.test(navigator.userAgent)) $("getapp").hidden = false;
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
+  navigator.serviceWorker.register("sw.js");
+if (data) render();
 tick();
 </script>
 </body>

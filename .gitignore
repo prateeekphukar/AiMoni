@@ -1,2 +1,8 @@
 __pycache__/
 gist.txt
+history.json
+*.p12
+android/.gradle/
+android/build/
+android/app/build/
+signing/

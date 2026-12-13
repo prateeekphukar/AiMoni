@@ -1,0 +1,95 @@
+package io.github.prateeekphukar.claudeusage
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.os.Build
+import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+
+/** Shows the hosted dashboard. The page hands the gist ID to the app so the widget and alerts can use it. */
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val root = FrameLayout(this).apply { setBackgroundColor(if (night) 0xFF0B0B0B.toInt() else 0xFFF9F9F9.toInt()) }
+        web = WebView(this).apply { setBackgroundColor(if (night) 0xFF0B0B0B.toInt() else 0xFFF9F9F9.toInt()) }
+        root.addView(web)
+        setContentView(root)
+
+        // Draw edge to edge, but keep the page clear of the status and navigation bars.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.getInsetsController(window, root).apply {
+            isAppearanceLightStatusBars = !night
+            isAppearanceLightNavigationBars = !night
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val i = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(i.left, i.top, i.right, i.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.addJavascriptInterface(Bridge(), "AndroidApp")
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
+                val u = req.url
+                if (u.host == "prateeekphukar.github.io" && u.path.orEmpty().startsWith("/claude-usage-monitor")) return false
+                startActivity(Intent(Intent.ACTION_VIEW, u))  // other links open in the browser
+                return true
+            }
+        }
+        if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(startUrl(intent))
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        UsageWorker.schedule(this)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.data != null) web.loadUrl(startUrl(intent))
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    @Deprecated("Still called when predictive back isn't enabled")
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
+    }
+
+    private fun startUrl(i: Intent?): String {
+        i?.data?.getQueryParameter("gist")?.substringAfterLast('/')?.let { saveGist(it) }
+        return UsageRepo.SITE + (UsageRepo.gist(this)?.let { "?gist=$it" } ?: "")
+    }
+
+    private fun saveGist(id: String) {
+        if (!id.matches(Regex("[0-9a-f]{20,40}")) || id == UsageRepo.gist(this)) return
+        UsageRepo.prefs(this).edit().putString("gist", id).remove("last").apply()
+        UsageWorker.runNow(this)
+    }
+
+    inner class Bridge {
+        @JavascriptInterface
+        fun setGist(id: String) = saveGist(id)
+    }
+}

@@ -27,8 +27,14 @@ HERE = Path(__file__).parent
 GIST_FILE = HERE / "gist.txt"  # "<user>/<gist id>" of the secret gist we publish to (gitignored)
 # The hosted dashboard reads any user's gist, so forks don't need their own Pages site.
 PAGES = os.environ.get("PAGES_URL", "https://prateeekphukar.github.io/claude-usage-monitor/")
+HISTORY_FILE = HERE / "history.json"  # [[unix minute, 5-hour %, weekly %], ...] (gitignored)
+HISTORY_STEP_MIN, HISTORY_DAYS = 5, 7
 
 state = {"updated": None}
+try:
+    state["history"] = json.loads(HISTORY_FILE.read_text())
+except (OSError, ValueError):
+    state["history"] = []
 
 
 def get_json(url, headers=None):
@@ -92,7 +98,7 @@ def github(method, path, body=None):
 
 def publish():
     """Upload usage (numbers only, no tokens) to a secret gist that the GitHub Pages site reads."""
-    files = {"usage.json": {"content": json.dumps({k: v for k, v in state.items() if k != "share_url"})}}
+    files = {"usage.json": {"content": json.dumps({k: v for k, v in state.items() if k != "share_url"}, separators=(",", ":"))}}
     if GIST_FILE.exists():
         gist = GIST_FILE.read_text().strip()
         github("PATCH", "/gists/" + gist.split("/")[1], {"files": files})
@@ -103,6 +109,19 @@ def publish():
     state["share_url"] = PAGES + "?gist=" + gist
 
 
+def record_history():
+    """Keep one sample every 5 minutes for 7 days (about 2,000 points)."""
+    sub = state.get("subscription") or {}
+    pct = lambda k: (sub.get(k) or {}).get("utilization")
+    now = int(time.time() // 60)
+    h = state["history"]
+    if "subscription_error" in state or (h and now - h[-1][0] < HISTORY_STEP_MIN):
+        return
+    h.append([now, pct("five_hour"), pct("seven_day")])
+    state["history"] = [x for x in h if x[0] > now - HISTORY_DAYS * 1440]
+    HISTORY_FILE.write_text(json.dumps(state["history"], separators=(",", ":")))
+
+
 def refresh():
     for name, fn in (("subscription", fetch_subscription), ("api", fetch_api_cost), ("status", fetch_status)):
         try:
@@ -111,6 +130,7 @@ def refresh():
         except Exception as e:  # keep last good value, show the error
             state[name + "_error"] = f"{type(e).__name__}: {e}"
     state["updated"] = datetime.now(timezone.utc).isoformat()
+    record_history()
     if os.environ.get("PUBLISH", "1") != "0":
         try:
             publish()
@@ -125,14 +145,18 @@ def loop():
         time.sleep(INTERVAL)
 
 
+STATIC = {"/": "index.html", "/index.html": "index.html", "/manifest.json": "manifest.json", "/sw.js": "sw.js",
+          **{f"/icons/{p.name}": f"icons/{p.name}" for p in (HERE / "icons").glob("*.png")}}
+TYPES = {".html": "text/html; charset=utf-8", ".json": "application/manifest+json",
+         ".js": "text/javascript", ".png": "image/png"}
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/api/usage"):
             body, ctype = json.dumps(state).encode(), "application/json"
-        elif self.path in ("/", "/index.html"):
-            body, ctype = (HERE / "index.html").read_bytes(), "text/html; charset=utf-8"
-        elif self.path == "/manifest.json":
-            body, ctype = (HERE / "manifest.json").read_bytes(), "application/manifest+json"
+        elif (name := STATIC.get(self.path.split("?")[0])):
+            body, ctype = (HERE / name).read_bytes(), TYPES[Path(name).suffix]
         else:
             self.send_error(404)
             return

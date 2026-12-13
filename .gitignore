@@ -9,3 +9,5 @@ signing/
 supabase_session.json
 last_usage.json
 alerts.json
+monitor.log
+monitor.log.1

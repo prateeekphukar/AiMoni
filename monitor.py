@@ -11,6 +11,8 @@ Data sources:
 Only usage numbers are served or synced; your Claude login never leaves this process.
 """
 import json
+import logging
+import logging.handlers
 import os
 import socket
 import subprocess
@@ -24,6 +26,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 PORT = int(os.environ.get("PORT", "8765"))
+# Only this computer can open the dashboard. HOST=0.0.0.0 also lets phones on your Wi-Fi open it, without sign-in.
+HOST = os.environ.get("HOST", "127.0.0.1")
 INTERVAL = 60
 CREDS = Path(os.environ.get("CLAUDE_CREDENTIALS", Path.home() / ".claude" / ".credentials.json"))
 HERE = Path(__file__).parent
@@ -37,6 +41,13 @@ PAGES = os.environ.get("PAGES_URL", "https://prateeekphukar.github.io/claude-usa
 HISTORY_FILE = HERE / "history.json"  # [[unix minute, 5-hour %, weekly %], ...] (gitignored)
 HISTORY_STEP_MIN, HISTORY_DAYS = 5, 7
 LAST_FILE = HERE / "last_usage.json"  # last good plan usage, shown straight away after a restart (gitignored)
+
+# Runs hidden (pythonw), so problems go to a small log file next to this script.
+log = logging.getLogger("monitor")
+_log_file = logging.handlers.RotatingFileHandler(HERE / "monitor.log", maxBytes=256_000, backupCount=1, encoding="utf-8")
+_log_file.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+log.addHandler(_log_file)
+log.setLevel(logging.INFO)
 
 state = {"updated": None}
 try:
@@ -209,16 +220,20 @@ def refresh_usage():
                 check_alerts(state["subscription"])
             except Exception as e:  # a notification problem must never stop the monitor
                 state["alerts_error"] = f"{type(e).__name__}: {e}"
+                log.warning("alerts: %s", state["alerts_error"])
     except urllib.error.HTTPError as e:
         if e.code == 429:
             wait = int(e.headers.get("Retry-After") or 0) or 300
             _usage_retry_at = time.time() + wait
             at = datetime.fromtimestamp(_usage_retry_at).strftime("%H:%M")
             state["subscription_error"] = f"Anthropic is limiting how often usage can be checked. Trying again at {at}."
+            log.warning("usage: rate-limited until %s", at)
         else:
             state["subscription_error"] = f"HTTP {e.code}: {e.reason}"
+            log.warning("usage: %s", state["subscription_error"])
     except Exception as e:
         state["subscription_error"] = f"{type(e).__name__}: {e}"
+        log.warning("usage: %s", state["subscription_error"])
 
 
 def refresh():
@@ -282,7 +297,7 @@ def check_alerts(sub):
     for key, u in sub.items():
         if not isinstance(u, dict) or key == "extra_usage" or not u.get("resets_at") or u.get("utilization") is None:
             continue
-        reset = datetime.fromisoformat(u["resets_at"]).timestamp()
+        reset = datetime.fromisoformat(u["resets_at"].replace("Z", "+00:00")).timestamp()  # "Z": Python < 3.11
         pct = u["utilization"]
         old = seen.get(key, {"reset": 0, "level": 0})
         level = old["level"]
@@ -307,7 +322,10 @@ def refresh_now():
 
 def loop():
     while True:
-        refresh_now()
+        try:
+            refresh_now()
+        except Exception:  # never let one bad refresh stop the updates
+            log.exception("refresh failed")
         time.sleep(INTERVAL)
 
 
@@ -318,7 +336,22 @@ TYPES = {".html": "text/html; charset=utf-8", ".json": "application/manifest+jso
 
 
 class Handler(BaseHTTPRequestHandler):
+    def allowed_host(self):
+        """Refuse requests that name another host, so a website can't read this through DNS rebinding."""
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        return host in ("localhost", "127.0.0.1", "::1") or (HOST != "127.0.0.1" and host == lan_ip())
+
+    def send_common_headers(self, ctype):
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+
     def do_GET(self):
+        if not self.allowed_host():
+            self.send_error(403)
+            return
         if self.path.startswith("/api/usage"):
             body, ctype = json.dumps(state).encode(), "application/json"
         elif (name := STATIC.get(self.path.split("?")[0])):
@@ -327,8 +360,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         self.send_response(200)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Cache-Control", "no-store")
+        self.send_common_headers(ctype)
         self.end_headers()
         self.wfile.write(body)
 
@@ -339,7 +371,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         # Only the dashboard open on this computer may do this: not other devices, and not other websites.
         own = (f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}")
-        if self.client_address[0] not in ("127.0.0.1", "::1") or self.headers.get("Origin") not in own:
+        if (self.client_address[0] not in ("127.0.0.1", "::1") or self.headers.get("Origin") not in own
+                or not self.allowed_host()):
             self.send_error(403)
             return
         try:
@@ -349,8 +382,9 @@ class Handler(BaseHTTPRequestHandler):
             status, body = 200, json.dumps({"email": json.loads(SESSION_FILE.read_text())["email"]})
         except Exception as e:
             status, body = 400, str(e)
+            log.warning("sign-in from dashboard failed: %s", e)
         self.send_response(status)
-        self.send_header("Content-Type", "application/json" if status == 200 else "text/plain; charset=utf-8")
+        self.send_common_headers("application/json" if status == 200 else "text/plain; charset=utf-8")
         self.end_headers()
         self.wfile.write(body.encode())
 
@@ -404,7 +438,14 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["open"]:
         open_app()
         sys.exit()
+    try:
+        server = ThreadingHTTPServer((HOST, PORT), Handler)
+    except OSError as e:  # usually: the monitor is already running
+        log.error("can't listen on port %s: %s", PORT, e)
+        sys.exit(f"Port {PORT} is in use. Is the monitor already running? Open http://localhost:{PORT}")
+    log.info("started on %s:%s", HOST, PORT)
     threading.Thread(target=loop, daemon=True).start()
-    print(f"PC:      http://localhost:{PORT}")
-    print(f"Android: http://{lan_ip()}:{PORT}  (same Wi-Fi)")
-    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    print(f"Dashboard: http://localhost:{PORT}")
+    if HOST != "127.0.0.1":
+        print(f"Same Wi-Fi: http://{lan_ip()}:{PORT}")
+    server.serve_forever()

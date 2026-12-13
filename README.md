@@ -2,7 +2,7 @@
 
 See how much of your Claude plan you've used: in an **Android app** with a home-screen widget and limit alerts, as an **iPhone home-screen app**, or in your computer's browser. It shows the **5-hour session limit**, the **weekly limits**, when each one resets, whether you're on pace to run out early, and whether Claude's services are up. The page refreshes every minute.
 
-<img src="docs/screenshot.png" alt="Dashboard showing 28% of the 5-hour session used, resetting in 44 minutes; 13% of the weekly limit used; all Claude services operational" width="380">
+<img src="docs/screenshot.png" alt="Dashboard with sample numbers: 34% of the 5-hour session used, resetting in 2h 12m; weekly limits at 41% and 22%; a 24-hour usage history chart; all Claude services operational" width="380">
 
 **Live dashboard:** https://prateeekphukar.github.io/claude-usage-monitor/ (sign in to see your own numbers once you complete the setup below)
 
@@ -32,6 +32,7 @@ Every reading is also **saved to Supabase**, so your full usage history is kept 
 - [Troubleshooting](#troubleshooting)
 - [Stop or uninstall](#stop-or-uninstall)
 - [How it works](#how-it-works)
+- [License](#license)
 
 ---
 
@@ -186,10 +187,10 @@ Sign in with the same account in the Android app, or at https://prateeekphukar.g
 
 ## Project owner: turn on Google, Apple and GitHub sign-in
 
-Only the owner of the Supabase project needs to do this, once. Each button appears on the login page by itself as soon as its provider is turned on. Your Supabase callback URL, which all three need, is:
+Only the owner of the Supabase project needs to do this, once. Each button appears on the login page by itself as soon as its provider is turned on. All three need your project's **callback URL**. Find it in the Supabase dashboard under **Authentication → Sign In / Providers**, in any provider's settings. It looks like this, with your project's ID in place of `YOUR-PROJECT`:
 
 ```
-https://txrfeuamdnpwnerwbvxk.supabase.co/auth/v1/callback
+https://YOUR-PROJECT.supabase.co/auth/v1/callback
 ```
 
 **1. Allow the return addresses.** In the [Supabase dashboard](https://supabase.com/dashboard), open the project → **Authentication → URL Configuration**:
@@ -213,7 +214,7 @@ https://txrfeuamdnpwnerwbvxk.supabase.co/auth/v1/callback
 
 **4. Apple** (needs the [Apple Developer Program](https://developer.apple.com/programs/), $99/year)
 1. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list), create an **App ID** with **Sign in with Apple** turned on.
-2. Create a **Services ID**. Its identifier is your client ID. Turn on **Sign in with Apple** for it; set the domain to `txrfeuamdnpwnerwbvxk.supabase.co` and the return URL to the Supabase callback URL.
+2. Create a **Services ID**. Its identifier is your client ID. Turn on **Sign in with Apple** for it; set the domain to `YOUR-PROJECT.supabase.co` and the return URL to the Supabase callback URL.
 3. Create a **Key** with **Sign in with Apple**, and download the `.p8` file.
 4. In Supabase: **Authentication → Sign In / Providers → Apple**: turn it on, and enter the Services ID and the secret made from your key, following [Supabase's Apple guide](https://supabase.com/docs/guides/auth/social-login/auth-apple). Apple's secret expires every 6 months; make a new one before then.
 
@@ -270,7 +271,7 @@ The iPhone version updates every minute while it's open. It has no widget or ale
 ## Other ways to open it on a phone
 
 - **Android without the app:** open https://prateeekphukar.github.io/claude-usage-monitor/ in Chrome, sign in, and tap **⋮ → Add to Home screen**. You get the dashboard as an app icon, without the widget or alerts.
-- **Home Wi‑Fi only, no sign-in:** open the `http://<computer-address>:8765` address that `python monitor.py` prints, with your phone on the **same Wi‑Fi**. On Windows, allow Python through the firewall on **Private networks** when asked. The address can change after a restart.
+- **Home Wi‑Fi only, no sign-in:** off by default, because anyone on the same network could then see your usage. To turn it on, start the monitor with the setting `HOST=0.0.0.0`; it prints a `http://<computer-address>:8765` address to open on your phone, which must be on the **same Wi‑Fi**. On Windows, allow Python through the firewall on **Private networks** only. Use this only on a network you trust, never on public Wi‑Fi.
 
 ---
 
@@ -365,6 +366,7 @@ All settings are optional environment variables.
 | Variable | Default | What it does |
 |---|---|---|
 | `PORT` | `8765` | Port for the local dashboard |
+| `HOST` | `127.0.0.1` | `0.0.0.0` lets phones on your Wi‑Fi open the dashboard without sign-in. Only on a network you trust. |
 | `SUPABASE_URL` | this project's Supabase | Your own Supabase project's URL (see [How it works](#how-it-works)) |
 | `SUPABASE_KEY` | this project's publishable key | Your own Supabase project's **publishable** key, never the secret one |
 | `ANTHROPIC_ADMIN_KEY` | none | Shows Anthropic API spend |
@@ -401,6 +403,8 @@ All settings are optional environment variables.
 | **After Google, Apple or GitHub you land on `localhost:3000` or an error page** | The return address isn't allowed in Supabase. Project owner: add it under **Redirect URLs** (step 1 of [Project owner: turn on…](#project-owner-turn-on-google-apple-and-github-sign-in)). |
 | **Android: after signing in, Chrome stays open instead of returning to the app** | Tap **Open in app**, or switch back to Claude Usage. If it keeps happening, update the app to the latest version. |
 | **"Anthropic is limiting how often usage can be checked"** | Usually after restarting the monitor several times in a row. It waits and tries again at the time shown, and keeps showing your last numbers meanwhile. |
+| **Something isn't working and there's no error on screen** | Open `monitor.log` in the project folder. The monitor runs hidden, so it writes problems there. |
+| **"Port 8765 is in use"** | The monitor is already running: open http://localhost:8765. To restart it, run `install-startup.ps1` again. |
 | **No Windows notifications** | Check **Settings → System → Notifications**: notifications on, **Windows PowerShell** allowed, and Do not disturb off. |
 | **The confirmation link opens an error page** | Your account is still confirmed. Go back to the app or dashboard and sign in. (Project owner: set **Authentication → URL Configuration → Site URL** to the dashboard address to fix this.) |
 | **Android widget shows "Tap to sign in"** | Open the app and sign in. The widget fills in within a minute. |
@@ -454,8 +458,16 @@ Then delete the project folder.
 - `sw.js` caches the dashboard so it opens offline; the page keeps your last numbers in the browser.
 - `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly, and its **Sync to your phone** buttons sign the monitor in. Anywhere else, you sign in and it reads your rows from Supabase. Google, Apple and GitHub sign-in go through Supabase Auth.
 - `supabase/schema.sql` creates the tables, security rules and history function.
+- `tests/` checks the monitor (alerts, rate limits, and that only this computer's dashboard can use it). Run `python -m unittest discover tests`. GitHub Actions runs them on Windows and Linux on every change (`.github/workflows/checks.yml`).
+- **Security:** the monitor only answers this computer (`127.0.0.1`), and refuses requests that use any other host name, so websites can't read it. Your Claude login never leaves your computer; only the numbers are sent to Supabase.
 - **Hosting your own copy, with your own database:**
   1. Create a free project at [supabase.com](https://supabase.com) and run `supabase/schema.sql` in its **SQL Editor**.
   2. Fork this repo. Put your project's URL and **publishable** key in `index.html` (`SB_URL`, `SB_KEY`), `monitor.py` (or the `SUPABASE_URL` / `SUPABASE_KEY` settings) and `android/.../Usage.kt`. Replace `prateeekphukar.github.io` with your own address.
   3. Enable **Settings → Pages → Deploy from branch → main / (root)**, and set `PAGES_URL=https://<you>.github.io/claude-usage-monitor/`.
   4. In Supabase, set **Authentication → URL Configuration → Site URL** to that address, and follow [Project owner: turn on…](#project-owner-turn-on-google-apple-and-github-sign-in) with your own project's callback URL.
+
+---
+
+## License
+
+[MIT](LICENSE). This is an independent project, not made or endorsed by Anthropic. It reads an unofficial usage endpoint that may change without notice.

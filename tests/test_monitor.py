@@ -1,0 +1,143 @@
+"""Tests for monitor.py. Run: python -m unittest discover tests  (standard library only, no network)."""
+import io
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+os.environ["PORT"] = "8799"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import monitor  # noqa: E402
+
+
+def in_hours(h):
+    return (datetime.now(timezone.utc) + timedelta(hours=h)).isoformat()
+
+
+class TempFiles(unittest.TestCase):
+    """Points every file the monitor writes at a temporary folder."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        d = Path(self.dir.name)
+        for name in ("HISTORY_FILE", "LAST_FILE", "ALERTS_FILE", "SESSION_FILE"):
+            self.addCleanup(setattr, monitor, name, getattr(monitor, name))
+            setattr(monitor, name, d / name.lower())
+        self.addCleanup(self.dir.cleanup)
+
+
+class Formatting(unittest.TestCase):
+    def test_durations(self):
+        self.assertEqual(monitor.fmt_dur(0), "0m")
+        self.assertEqual(monitor.fmt_dur(45 * 60), "45m")
+        self.assertEqual(monitor.fmt_dur(3 * 3600 + 5 * 60), "3h 5m")
+        self.assertEqual(monitor.fmt_dur(2 * 86400 + 4 * 3600), "2d 4h")
+
+    def test_labels(self):
+        self.assertEqual(monitor.label("five_hour"), "5-hour session")
+        self.assertEqual(monitor.label("seven_day_new_model"), "Weekly · new model")
+        self.assertEqual(monitor.label("harbor_lantern"), "Other limit")
+
+
+class Alerts(TempFiles):
+    def setUp(self):
+        super().setUp()
+        self.shown = []
+        self.addCleanup(setattr, monitor, "toast", monitor.toast)
+        monitor.toast = lambda title, text: self.shown.append(title)
+
+    def step(self, pct, reset):
+        self.shown.clear()
+        monitor.check_alerts({"five_hour": {"utilization": pct, "resets_at": reset}, "extra_usage": {"utilization": 99}})
+        return list(self.shown)
+
+    def test_thresholds_once_per_window_then_reset(self):
+        r1, r2 = in_hours(3), in_hours(8)
+        self.assertEqual(self.step(50, r1), [])
+        self.assertEqual(self.step(82, r1), ["5-hour session usage at 82%"])
+        self.assertEqual(self.step(88, r1), [])
+        self.assertEqual(self.step(97, r1), ["5-hour session usage at 97%"])
+        self.assertEqual(self.step(97, r1), [], "no repeat, also after a restart (state is on disk)")
+        self.assertEqual(self.step(2, r2), ["5-hour session limit has reset"])
+
+    def test_no_reset_alert_after_light_use(self):
+        self.step(30, in_hours(1))
+        self.assertEqual(self.step(1, in_hours(6)), [])
+
+
+class RateLimit(TempFiles):
+    def test_backs_off_and_keeps_last_numbers(self):
+        calls = []
+
+        def limited():
+            calls.append(1)
+            raise urllib.error.HTTPError("u", 429, "Too Many Requests", {"Retry-After": "120"}, io.BytesIO())
+
+        self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
+        monitor.state["subscription"] = {"five_hour": {"utilization": 40}}
+        monitor._usage_retry_at = 0
+        monitor.fetch_subscription = limited
+        monitor.refresh_usage()
+        monitor.refresh_usage()   # within the back-off: must not ask again
+        self.assertEqual(len(calls), 1)
+        self.assertIn("Trying again", monitor.state["subscription_error"])
+        self.assertEqual(monitor.state["subscription"]["five_hour"]["utilization"], 40)
+        monitor._usage_retry_at = 0
+
+    def test_success_is_saved_for_restarts(self):
+        self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
+        monitor._usage_retry_at = 0
+        monitor.fetch_subscription = lambda: {"five_hour": {"utilization": 12}}
+        monitor.refresh_usage()
+        saved = json.loads(monitor.LAST_FILE.read_text())
+        self.assertEqual(saved["subscription"]["five_hour"]["utilization"], 12)
+
+
+class Server(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = monitor.ThreadingHTTPServer(("127.0.0.1", 8799), monitor.Handler)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+
+    def request(self, path, host="localhost:8799", method="GET", body=None, origin=None):
+        headers = {"Host": host}
+        if origin:
+            headers["Origin"] = origin
+        req = urllib.request.Request("http://127.0.0.1:8799" + path, method=method, headers=headers,
+                                     data=json.dumps(body).encode() if body is not None else None)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status, dict(r.headers)
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers)
+
+    def test_dashboard_and_api(self):
+        for path in ("/", "/api/usage", "/manifest.json", "/sw.js"):
+            status, headers = self.request(path)
+            self.assertEqual(status, 200, path)
+            self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(self.request("/monitor.py")[0], 404, "source files are not served")
+        self.assertEqual(self.request("/supabase_session.json")[0], 404)
+
+    def test_other_host_names_are_refused(self):
+        self.assertEqual(self.request("/api/usage", host="evil.example:8799")[0], 403)
+
+    def test_sign_in_only_from_own_dashboard(self):
+        body = {"refresh_token": "x"}
+        self.assertEqual(self.request("/api/session", method="POST", body=body)[0], 403, "no Origin")
+        self.assertEqual(self.request("/api/session", method="POST", body=body, origin="https://evil.example")[0], 403)
+
+
+if __name__ == "__main__":
+    unittest.main()

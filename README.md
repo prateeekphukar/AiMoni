@@ -9,8 +9,9 @@
 ![Windows · macOS · Linux](https://img.shields.io/badge/PC-Windows%20·%20macOS%20·%20Linux-8b6cf0?style=flat-square)
 ![No dependencies](https://img.shields.io/badge/python-standard%20library%20only-f47230?style=flat-square&logo=python&logoColor=white)
 [![MIT license](https://img.shields.io/badge/license-MIT-fbb315?style=flat-square)](LICENSE)
+[![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a-coffee-BD5FFF?style=flat-square&logo=buymeacoffee&logoColor=white)](https://www.buymeacoffee.com/peedeefff)
 
-**[🌐 Open the dashboard](https://prateeekphukar.github.io/claude-usage-monitor/)** &nbsp;·&nbsp; **[📱 Get the Android app](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** &nbsp;·&nbsp; **[🚀 Quick start](#-quick-start)** &nbsp;·&nbsp; **[🛟 Help](#-troubleshooting)**
+**[🌐 Open the dashboard](https://prateeekphukar.github.io/claude-usage-monitor/)** &nbsp;·&nbsp; **[📱 Get the Android app](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** &nbsp;·&nbsp; **[🚀 Quick start](#-quick-start)** &nbsp;·&nbsp; **[🛟 Help](#-troubleshooting)** &nbsp;·&nbsp; **[☕ Buy me a coffee](https://www.buymeacoffee.com/peedeefff)**
 
 <br>
 
@@ -556,6 +557,30 @@ Then delete the project folder.
 
 ---
 
+## ☕ Support
+
+This project is free and always will be. If it saves you from a surprise limit, you can say thanks with a coffee. 💜
+
+<table>
+<tr>
+<td align="center" valign="middle">
+
+<a href="https://www.buymeacoffee.com/peedeefff"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=peedeefff&button_colour=BD5FFF&font_colour=ffffff&font_family=Cookie&outline_colour=000000&coffee_colour=FFDD00" alt="Buy me a coffee" height="52"></a>
+
+<sub>or open <a href="https://www.buymeacoffee.com/peedeefff">buymeacoffee.com/peedeefff</a></sub>
+
+</td>
+<td align="center">
+<a href="https://www.buymeacoffee.com/peedeefff"><img src="docs/bmc-qr.png" alt="QR code for buymeacoffee.com/peedeefff" width="160"></a><br>
+<sub>📱 scan with your phone</sub>
+</td>
+</tr>
+</table>
+
+Starring the repo ⭐ and telling a friend help too.
+
+---
+
 ## 📜 License
 
 [MIT](LICENSE). An independent project, not made or endorsed by Anthropic. It reads an unofficial usage endpoint that may change without notice.
@@ -563,5 +588,5 @@ Then delete the project folder.
 <br>
 
 <div align="center">
-<sub>Made with 💜 for everyone who has hit a Claude limit at the worst possible moment.<br>If it helps you, a ⭐ makes the little gauge very happy.</sub>
+<sub>Made with 💜 for everyone who has hit a Claude limit at the worst possible moment.<br>If it helps you, a ⭐ or a <a href="https://www.buymeacoffee.com/peedeefff">☕</a> makes the little gauge very happy.</sub>
 </div>

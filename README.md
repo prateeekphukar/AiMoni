@@ -113,12 +113,10 @@ Stuck, or on a Mac? The step-by-step guides are below.
 
 You need **all** of these:
 
-| | |
-|---|---|
-| 💳 | **A Claude Pro or Max subscription.** Free plans and API-only accounts don't have 5-hour or weekly limits. API users can still see their spend; see [Optional: Anthropic API spend](#-optional-anthropic-api-spend). |
-| 💻 | **A Windows, macOS or Linux computer that you leave switched on.** A small program on it fetches your usage every minute. Your phone shows what the computer fetches. |
-| 🤖 | **Claude Code installed on that computer and logged in to your Claude account.** The monitor reads your usage with Claude Code's saved login. You don't need to use Claude Code for anything else. |
-| 🔑 | **A Google, Apple or GitHub account, or an email address,** to sign in on your computer and phones. |
+- 💳 **A Claude Pro or Max subscription.** Free plans and API-only accounts don't have 5-hour or weekly limits. API users can still see their spend; see [Optional: Anthropic API spend](#-optional-anthropic-api-spend).
+- 💻 **A Windows, macOS or Linux computer that you leave switched on.** A small program on it fetches your usage every minute. Your phone shows what the computer fetches.
+- 🤖 **Claude Code installed on that computer and logged in to your Claude account.** The monitor reads your usage with Claude Code's saved login. You don't need to use Claude Code for anything else.
+- 🔑 **A Google, Apple or GitHub account, or an email address,** to sign in on your computer and phones.
 
 > [!TIP]
 > **Why can't I just sign in with my Claude account on my phone?** Anthropic doesn't offer a way for other apps to sign in with a Claude account or read its usage. The only ways would be to copy Claude Code's login or scrape claude.ai, which break Anthropic's terms and could get your account suspended. So your computer reads your usage with Claude Code's official login, and your phone signs in to this dashboard's own account to see it. The phone is the screen; the computer fetches the numbers.

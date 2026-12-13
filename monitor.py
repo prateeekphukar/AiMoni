@@ -12,6 +12,7 @@ import json
 import os
 import socket
 import subprocess
+import sys
 import threading
 import time
 import urllib.request
@@ -24,7 +25,8 @@ INTERVAL = 60
 CREDS = Path(os.environ.get("CLAUDE_CREDENTIALS", Path.home() / ".claude" / ".credentials.json"))
 HERE = Path(__file__).parent
 GIST_FILE = HERE / "gist.txt"  # "<user>/<gist id>" of the secret gist we publish to (gitignored)
-PAGES = os.environ.get("PAGES_URL", "https://{user}.github.io/claude-usage-monitor/")
+# The hosted dashboard reads any user's gist, so forks don't need their own Pages site.
+PAGES = os.environ.get("PAGES_URL", "https://prateeekphukar.github.io/claude-usage-monitor/")
 
 state = {"updated": None}
 
@@ -36,7 +38,14 @@ def get_json(url, headers=None):
 
 
 def fetch_subscription():
-    token = json.loads(CREDS.read_text())["claudeAiOauth"]["accessToken"]
+    if CREDS.exists():
+        raw = CREDS.read_text()
+    elif sys.platform == "darwin":  # macOS: Claude Code keeps its login in the Keychain
+        raw = subprocess.run(["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"],
+                             capture_output=True, text=True, check=True).stdout
+    else:
+        raise FileNotFoundError(f"{CREDS} not found. Log in to Claude Code first (run: claude)")
+    token = json.loads(raw)["claudeAiOauth"]["accessToken"]
     return get_json("https://api.anthropic.com/api/oauth/usage",
                     {"Authorization": f"Bearer {token}", "anthropic-beta": "oauth-2025-04-20"})
 
@@ -91,7 +100,7 @@ def publish():
         g = github("POST", "/gists", {"public": False, "description": "Claude usage monitor data", "files": files})
         gist = f"{g['owner']['login']}/{g['id']}"
         GIST_FILE.write_text(gist)
-    state["share_url"] = PAGES.format(user=gist.split("/")[0]) + "?gist=" + gist
+    state["share_url"] = PAGES + "?gist=" + gist
 
 
 def refresh():

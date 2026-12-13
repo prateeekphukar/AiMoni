@@ -347,7 +347,7 @@ The pace forecast, history and alerts are worked out from those numbers. Only th
 - `sw.js` caches the dashboard so it opens offline; the page keeps your last numbers in the browser.
 - `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly, and its **Sync to your phone** buttons sign the monitor in. Anywhere else, you sign in and it reads your rows from Supabase. Google, Apple and GitHub sign-in go through Supabase Auth.
 - `supabase/schema.sql` creates the tables, security rules and history function.
-- `tests/` checks the monitor (alerts, rate limits, and that only this computer's dashboard can use it). Run `python -m unittest discover tests`. GitHub Actions runs them on Windows and Linux on every change (`.github/workflows/checks.yml`).
+- `tests/` checks the monitor (alerts, rate limits, and that only this computer's dashboard can use it). Run `python -m unittest discover tests`.
 - **Security:** the monitor only answers this computer (`127.0.0.1`), and refuses requests that use any other host name, so websites can't read it. Your Claude login never leaves your computer; only the numbers are sent to Supabase.
 - **Hosting your own copy, with your own database:**
   1. Create a free project at [supabase.com](https://supabase.com) and run `supabase/schema.sql` in its **SQL Editor**.

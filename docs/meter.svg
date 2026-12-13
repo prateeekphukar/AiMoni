@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" role="img" aria-label="How to read a meter: the colored fill is how much you've used, the white tick is how much of the time window has passed, and the line below is your forecast. Blue is under 70 percent, amber from 70, red from 90.">
+  <defs>
+    <filter id="sh" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#5b4a7a" flood-opacity=".16"/>
+    </filter>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#e76624"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .note { font-size: 19px; font-weight: 700; fill: #e76624; }
+    .sub { font-size: 15px; fill: #8a7f95; }
+    .arrow { fill: none; stroke: #e76624; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#ah); }
+    .fill { animation: grow 3.2s cubic-bezier(.22,1,.36,1) infinite alternate; }
+    @keyframes grow { from { width: 70px; } to { width: 197px; } }
+    @media (prefers-reduced-motion: reduce) { .fill { animation: none; } }
+  </style>
+
+  <!-- the card -->
+  <rect x="200" y="112" width="600" height="180" rx="22" fill="#ffffff" filter="url(#sh)"/>
+  <text x="232" y="152" font-size="14" font-weight="700" fill="#8c8c8c" letter-spacing="1.2">5-HOUR SESSION</text>
+  <text x="232" y="212" font-size="58" font-weight="700" fill="#191919" letter-spacing="-2">34<tspan font-size="26" fill="#8c8c8c" dx="4">%</tspan></text>
+  <text x="768" y="178" text-anchor="end" font-size="15" fill="#666">Resets in</text>
+  <text x="768" y="202" text-anchor="end" font-size="20" font-weight="700" fill="#191919">2h 12m</text>
+  <rect x="232" y="228" width="536" height="12" rx="6" fill="#d8e7fb"/>
+  <rect class="fill" x="232" y="228" width="182" height="12" rx="6" fill="#257de0"/>
+  <rect x="541" y="222" width="3" height="24" rx="1.5" fill="#191919"/>
+  <text x="232" y="274" font-size="15" fill="#191919"><tspan fill="#006c10" font-weight="700">✓</tspan>  On pace. 58% of the window has passed.</text>
+
+  <!-- notes -->
+  <path class="arrow" d="M110 78 C110 170 150 234 220 234"/>
+  <text x="40" y="44" class="note">The fill: how much you've used</text>
+  <text x="40" y="66" class="sub">blue, then amber at 70%, red at 90%</text>
+
+  <path class="arrow" d="M700 70 C640 110 570 150 548 216"/>
+  <text x="620" y="44" class="note">The tick: how much time has passed</text>
+  <text x="620" y="66" class="sub">fill left of the tick = you're doing fine</text>
+
+  <path class="arrow" d="M150 352 C190 340 210 310 228 286"/>
+  <text x="40" y="384" class="note">The forecast</text>
+  <text x="168" y="384" class="sub">will you run out before the reset?</text>
+
+  <g transform="translate(640 356)">
+    <rect x="0" y="0" width="98" height="30" rx="15" fill="#e2efff"/><circle cx="18" cy="15" r="6" fill="#257de0"/>
+    <text x="30" y="20" font-size="14" font-weight="600" fill="#1d4f8f">&lt; 70%</text>
+    <rect x="108" y="0" width="98" height="30" rx="15" fill="#fff3d6"/><circle cx="126" cy="15" r="6" fill="#fbb315"/>
+    <text x="138" y="20" font-size="14" font-weight="600" fill="#7a5200">70–89%</text>
+    <rect x="216" y="0" width="98" height="30" rx="15" fill="#fde3e3"/><circle cx="234" cy="15" r="6" fill="#dc3c3d"/>
+    <text x="246" y="20" font-size="14" font-weight="600" fill="#8f1f20">90%+</text>
+  </g>
+</svg>

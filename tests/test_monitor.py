@@ -15,6 +15,8 @@ os.environ["PORT"] = "8799"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import monitor  # noqa: E402
 
+monitor.log.disabled = True   # keep test runs out of the real monitor.log
+
 
 def in_hours(h):
     return (datetime.now(timezone.utc) + timedelta(hours=h)).isoformat()

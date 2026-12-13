@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f1e1d">
+<link rel="manifest" href="/manifest.json">
+<title>Claude Usage</title>
+<style>
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #1f1e1d; color: #eee; }
+  main { max-width: 520px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #aaa; margin: 24px 0 8px; }
+  .muted { color: #999; font-size: 13px; }
+  .card { background: #2b2a28; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .pct { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; background: #3d3b38; border-radius: 4px; margin: 8px 0 4px; overflow: hidden; }
+  .bar > div { height: 100%; background: #d97757; }
+  .bar > div.warn { background: #e0a030; } .bar > div.crit { background: #e05050; }
+  .err { color: #f08080; font-size: 13px; }
+  .ok { color: #7c7; } .bad { color: #f08080; } .meh { color: #e0a030; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Claude Usage</h1>
+  <div class="muted" id="updated">Loading…</div>
+  <h2>Plan limits</h2><div id="sub"></div>
+  <h2>API spend</h2><div id="api"></div>
+  <h2>Service status</h2><div id="status"></div>
+</main>
+<script>
+const LABELS = { five_hour: "5-hour session", seven_day: "Weekly (all models)",
+  seven_day_opus: "Weekly (Opus)", seven_day_sonnet: "Weekly (Sonnet)", seven_day_oauth_apps: "Weekly (apps)" };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function until(iso) {
+  if (!iso) return "";
+  const ms = new Date(iso) - Date.now();
+  if (ms <= 0) return "resetting";
+  const h = Math.floor(ms / 3.6e6), m = Math.floor(ms % 3.6e6 / 6e4);
+  const d = Math.floor(h / 24);
+  return "resets in " + (d ? `${d}d ${h % 24}h` : `${h}h ${m}m`) +
+    " · " + new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+}
+
+function bar(label, pct, sub) {
+  pct = Math.max(0, Math.min(100, pct ?? 0));
+  const cls = pct >= 90 ? "crit" : pct >= 70 ? "warn" : "";
+  return `<div class="card"><div class="row"><span>${esc(label)}</span><span class="pct">${Math.round(pct)}%</span></div>
+    <div class="bar"><div class="${cls}" style="width:${pct}%"></div></div><div class="muted">${esc(sub)}</div></div>`;
+}
+
+function render(s) {
+  document.getElementById("updated").textContent = s.updated
+    ? "Updated " + new Date(s.updated).toLocaleTimeString() + " · refreshes every minute" : "Waiting for first update…";
+
+  let html = "";
+  for (const [k, v] of Object.entries(s.subscription || {})) {
+    if (v && typeof v === "object" && "utilization" in v && k !== "extra_usage")
+      html += bar(LABELS[k] || k.replace(/_/g, " "), v.utilization, until(v.resets_at));
+  }
+  const ex = s.subscription?.extra_usage;
+  if (ex?.is_enabled)
+    html += bar("Extra usage (monthly)", ex.utilization, `${ex.used_credits ?? "?"} / ${ex.monthly_limit ?? "?"} credits`);
+  if (s.subscription_error) html += `<div class="err">${esc(s.subscription_error)}</div>`;
+  document.getElementById("sub").innerHTML = html || '<div class="muted">No data yet</div>';
+
+  document.getElementById("api").innerHTML = s.api
+    ? `<div class="card"><div class="row"><span>This month</span><span class="pct">$${s.api.month_usd.toFixed(2)}</span></div></div>`
+    : s.api_error ? `<div class="err">${esc(s.api_error)}</div>`
+    : '<div class="muted">Set ANTHROPIC_ADMIN_KEY to show Anthropic API spend.</div>';
+
+  const st = s.status;
+  const cls = x => x === "operational" ? "ok" : /outage/.test(x) ? "bad" : "meh";
+  document.getElementById("status").innerHTML = st
+    ? `<div class="card"><b>${esc(st.overall)}</b>${st.incidents.map(i => `<div class="bad">⚠ ${esc(i)}</div>`).join("")}
+       ${st.components.map(c => `<div class="row"><span>${esc(c.name)}</span><span class="${cls(c.status)}">${esc(c.status.replace(/_/g, " "))}</span></div>`).join("")}</div>`
+    : s.status_error ? `<div class="err">${esc(s.status_error)}</div>` : "";
+}
+
+async function tick() {
+  try { render(await (await fetch("/api/usage", { cache: "no-store" })).json()); }
+  catch (e) { document.getElementById("updated").textContent = "Can't reach monitor: " + e.message; }
+}
+tick();
+setInterval(tick, 60000);
+</script>
+</body>
+</html>

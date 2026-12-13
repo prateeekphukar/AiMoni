@@ -1,0 +1,116 @@
+"""Claude usage monitor: serves a dashboard (PC + Android on same Wi-Fi) that refreshes every 60s.
+
+Data sources:
+  1. Claude subscription limits (5-hour + weekly) via the OAuth token Claude Code stores in
+     ~/.claude/.credentials.json  (same endpoint Claude Code's /usage uses; undocumented, may change).
+  2. Anthropic API spend this month (optional) via an Admin API key in env ANTHROPIC_ADMIN_KEY.
+  3. Claude / Anthropic service status from status.claude.com.
+
+Only usage numbers are served; tokens never leave this process.
+"""
+import json
+import os
+import socket
+import threading
+import time
+import urllib.request
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+PORT = int(os.environ.get("PORT", "8765"))
+INTERVAL = 60
+CREDS = Path(os.environ.get("CLAUDE_CREDENTIALS", Path.home() / ".claude" / ".credentials.json"))
+HERE = Path(__file__).parent
+
+state = {"updated": None}
+
+
+def get_json(url, headers=None):
+    req = urllib.request.Request(url, headers={"User-Agent": "claude-usage-monitor", **(headers or {})})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode())
+
+
+def fetch_subscription():
+    token = json.loads(CREDS.read_text())["claudeAiOauth"]["accessToken"]
+    return get_json("https://api.anthropic.com/api/oauth/usage",
+                    {"Authorization": f"Bearer {token}", "anthropic-beta": "oauth-2025-04-20"})
+
+
+def fetch_api_cost():
+    key = os.environ.get("ANTHROPIC_ADMIN_KEY")
+    if not key:
+        return None
+    start = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    data = get_json(
+        "https://api.anthropic.com/v1/organizations/cost_report"
+        f"?starting_at={start.strftime('%Y-%m-%dT%H:%M:%SZ')}&limit=31",
+        {"x-api-key": key, "anthropic-version": "2023-06-01"})
+    cents = sum(float(r["amount"]) for b in data.get("data", []) for r in b.get("results", []))
+    return {"month_usd": round(cents / 100, 2), "since": start.isoformat()}
+
+
+def fetch_status():
+    s = get_json("https://status.claude.com/api/v2/summary.json")
+    return {
+        "overall": s["status"]["description"],
+        "components": [{"name": c["name"], "status": c["status"]}
+                       for c in s.get("components", []) if not c.get("group")],
+        "incidents": [i["name"] for i in s.get("incidents", [])],
+    }
+
+
+def refresh():
+    for name, fn in (("subscription", fetch_subscription), ("api", fetch_api_cost), ("status", fetch_status)):
+        try:
+            state[name] = fn()
+            state.pop(name + "_error", None)
+        except Exception as e:  # keep last good value, show the error
+            state[name + "_error"] = f"{type(e).__name__}: {e}"
+    state["updated"] = datetime.now(timezone.utc).isoformat()
+
+
+def loop():
+    while True:
+        refresh()
+        time.sleep(INTERVAL)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/api/usage"):
+            body, ctype = json.dumps(state).encode(), "application/json"
+        elif self.path in ("/", "/index.html"):
+            body, ctype = (HERE / "index.html").read_bytes(), "text/html; charset=utf-8"
+        elif self.path == "/manifest.json":
+            body, ctype = (HERE / "manifest.json").read_bytes(), "application/manifest+json"
+        else:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+def lan_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1))
+        return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        s.close()
+
+
+if __name__ == "__main__":
+    threading.Thread(target=loop, daemon=True).start()
+    print(f"PC:      http://localhost:{PORT}")
+    print(f"Android: http://{lan_ip()}:{PORT}  (same Wi-Fi)")
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

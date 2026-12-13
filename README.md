@@ -118,7 +118,6 @@ powershell -ExecutionPolicy Bypass -File install-startup.ps1
 
 This starts the monitor in the background now, with no window, and again every time you log in to Windows. It also opens the dashboard.
 
-
 ### 6. Sign in to sync (for your phone and history)
 
 ```powershell
@@ -164,6 +163,10 @@ The monitor, including the one already running in the background, starts syncing
 
 On your phone, sign in with **the same email and password**, in the Android app or at https://prateeekphukar.github.io/claude-usage-monitor/ on any device.
 
+- You can also create the account first in the app or on the dashboard (**Create account**), then use it for `python monitor.py login`.
+- To sign out on a phone or browser, tap **Sign out** at the bottom of the dashboard.
+- Each account sees only its own data. Use the same account everywhere, or your phone shows **No usage yet**.
+
 ---
 
 ## Android app
@@ -191,7 +194,7 @@ Long-press an empty spot on your home screen → **Widgets** → **Claude Usage*
 
 ### Updates
 
-New versions appear on the [releases page](https://github.com/prateeekphukar/claude-usage-monitor/releases). Download and install the new APK over the old one; you stay signed in.
+New versions appear on the [releases page](https://github.com/prateeekphukar/claude-usage-monitor/releases). Download the new APK and install it over the old one; you stay signed in. If Android says **App not installed**, see [Troubleshooting](#troubleshooting).
 
 > **Good to know**
 > - Android limits background work, so the widget and alerts refresh **every 15 minutes**, not every minute. Open the app to see the latest numbers right away.
@@ -215,7 +218,7 @@ The iPhone version updates every minute while it's open. It has no widget or ale
 ## Other ways to open it on a phone
 
 - **Android without the app:** open https://prateeekphukar.github.io/claude-usage-monitor/ in Chrome, sign in, and tap **⋮ → Add to Home screen**. You get the dashboard as an app icon, without the widget or alerts.
-- **Home Wi‑Fi only, no GitHub:** open the `http://<computer-address>:8765` address that `python monitor.py` prints, with your phone on the **same Wi‑Fi**. On Windows, allow Python through the firewall on **Private networks** when asked. The address can change after a restart.
+- **Home Wi‑Fi only, no sign-in:** open the `http://<computer-address>:8765` address that `python monitor.py` prints, with your phone on the **same Wi‑Fi**. On Windows, allow Python through the firewall on **Private networks** when asked. The address can change after a restart.
 
 ---
 
@@ -227,7 +230,7 @@ The iPhone version updates every minute while it's open. It has no widget or ale
 - **The pace line** under each bar says what that means:
   - ✓ **On pace:** at your current rate you won't run out before the reset.
   - **! At this pace you'll hit the limit in ~1h 10m:** you'll run out before the reset if you keep going at the same rate.
-- **History** shows the last 24 hours or 7 days; switch with the **24h / 7d** buttons. Drag a finger or the mouse across the chart to read exact values, or tap **Show as table**. Gaps in the lines are times your computer was off. The history fills in as the monitor runs, one reading every 5 minutes.
+- **History** shows the last 24 hours or 7 days; switch with the **24h / 7d** buttons. Drag a finger or the mouse across the chart to read exact values, or tap **Show as table**. Gaps in the lines are times your computer was off. When you're signed in, the chart comes from your readings in Supabase, so the full history is kept (see [Your data in Supabase](#your-data-in-supabase)).
 - **The badge at the top right** says **Live** when the numbers are fresh. If it shows **Updated 12m ago**, your computer has stopped sending updates; check that it's on and the monitor is running.
 - **Claude services** collapses to one line when everything is up. It opens automatically during an outage. Tap it to see each service.
 
@@ -261,7 +264,7 @@ If your organization uses the Anthropic API, the dashboard can show this month's
    - macOS/Linux: add `export ANTHROPIC_ADMIN_KEY="sk-ant-admin..."` to `~/.bashrc` or `~/.zshrc`.
 3. Restart the monitor (see [Stop or uninstall](#stop-or-uninstall), then start it again).
 
-The admin key stays on your computer. Only the dollar total is shown or uploaded.
+The admin key stays on your computer. Only the dollar total is shown and synced.
 
 ---
 
@@ -297,7 +300,7 @@ All settings are optional environment variables.
 | `SUPABASE_KEY` | this project's publishable key | Your own Supabase project's **publishable** key, never the secret one |
 | `ANTHROPIC_ADMIN_KEY` | none | Shows Anthropic API spend |
 | `CLAUDE_CREDENTIALS` | `~/.claude/.credentials.json` | Where Claude Code's login file is |
-| `PAGES_URL` | the hosted dashboard | The dashboard address shown on your computer's dashboard and in sign-up emails |
+| `PAGES_URL` | the hosted dashboard | The dashboard address shown when you run `python monitor.py login` |
 
 ---
 
@@ -328,8 +331,9 @@ All settings are optional environment variables.
 | **The confirmation link opens an error page** | Your account is still confirmed. Go back to the app or dashboard and sign in. (Project owner: set **Authentication → URL Configuration → Site URL** to the dashboard address to fix this.) |
 | **Android widget shows "Tap to sign in"** | Open the app and sign in. The widget fills in within a minute. |
 | **Widget or alerts stopped updating** | Set the app's battery usage to **Unrestricted** in Android settings. Check that notifications are allowed for Claude Usage. |
-| **Android says "App not installed" when updating** | The new APK was signed differently from the one you have. Uninstall Claude Usage, then install the new APK, and sign in again. |
-| **History chart is empty** | It fills in as the monitor runs, one reading every 5 minutes. Update to the latest `monitor.py` if the chart doesn't appear at all. |
+| **Android says "App not installed" when updating** | The new APK was signed differently from the one you have (early versions, up to 1.2, were each signed differently). Uninstall Claude Usage, install the new APK, and sign in again. |
+| **History chart is empty** | It fills in as the monitor runs. On your phone, check that your computer is signed in with the same account. Update to the latest `monitor.py` if the chart doesn't appear at all. |
+| **A limit shows an odd name, such as "harbor lantern"** | Anthropic added a limit this dashboard doesn't recognize yet, and it shows the internal name Anthropic uses. The number is still correct. Please open an issue so it can get a proper label. |
 | **`localhost:8765` won't open** | The monitor isn't running. Start it with `python monitor.py` and read any error it prints. If another program uses port 8765, set `PORT` to another number. |
 | **Usage numbers stop working after a Claude update** | The monitor uses the same usage service as Claude Code's `/usage`. Anthropic doesn't document it, so it can change without notice. Please open an issue. |
 

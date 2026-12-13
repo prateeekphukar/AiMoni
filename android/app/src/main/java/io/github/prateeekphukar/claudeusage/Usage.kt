@@ -104,12 +104,16 @@ object UsageRepo {
         sub?.keys()?.forEach { k ->
             val v = sub.optJSONObject(k)
             if (k != "extra_usage" && v != null && v.has("utilization") && !v.isNull("utilization")) {
-                limits += Limit(k, LABELS[k] ?: k.replace('_', ' '), v.getDouble("utilization"), time(v.optString("resets_at")))
+                limits += Limit(k, label(k), v.getDouble("utilization"), time(v.optString("resets_at")))
             }
         }
         limits.sortBy { ORDER.indexOf(it.key).let { i -> if (i < 0) 99 else i } }
         return Usage(limits, time(o.optString("updated")))
     }
+
+    /** A limit the app doesn't know yet: "seven_day_x" -> "Weekly · x"; anything else is "Other limit". */
+    private fun label(k: String): String = LABELS[k]
+        ?: if (k.startsWith("seven_day_")) "Weekly · " + k.removePrefix("seven_day_").replace('_', ' ') else "Other limit"
 
     private fun time(s: String?): Long? =
         if (s.isNullOrEmpty() || s == "null") null

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Claude Usage">
 <title>Claude Usage</title>
 <style>
@@ -35,7 +35,9 @@
   body { margin: 0; background: var(--page); color: var(--ink);
     font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased; }
-  main { max-width: 560px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 32px; }
+  main { max-width: 560px; margin: 0 auto;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
   header { display: flex; align-items: center; gap: 10px; margin: 4px 0 16px; }
   h1 { font-size: 20px; margin: 0; flex: 1; letter-spacing: -.01em; }
   h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
@@ -108,7 +110,7 @@
   .share { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
   .share code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font-size: 12px; background: var(--page); padding: 6px 8px; border-radius: 8px; }
-  input { font: inherit; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hair);
+  input { font: inherit; font-size: 16px; /* 16px stops iPhone zooming in on focus */ width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hair);
     background: var(--page); color: var(--ink); margin: 10px 0; }
   .skeleton { height: 120px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring);
     animation: pulse 1.2s ease-in-out infinite; }
@@ -140,7 +142,8 @@
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; font-variant-numeric: tabular-nums; }
   th, td { text-align: right; padding: 5px 0; border-top: 1px solid var(--hair); font-weight: normal; }
   th { color: var(--ink-2); } th:first-child, td:first-child { text-align: left; }
-  .btns { display: flex; gap: 8px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .link { border: 0; padding: 6px 4px; color: var(--ink-2); text-decoration: underline; margin-left: auto; }
   .primary { background: var(--accent); border-color: transparent; color: #fff; }
   .primary:hover { background: var(--accent); filter: brightness(1.1); }
   footer { margin-top: 28px; text-align: center; }
@@ -159,10 +162,13 @@
   <footer class="muted"><a href="https://github.com/prateeekphukar/claude-usage-monitor">claude-usage-monitor</a> · refreshes every minute<span id="acct" hidden> · <span id="who"></span> · <a href="#" id="so">Sign out</a></span><span id="getapp" hidden> · <a href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest">Android app</a></span></footer>
 </main>
 <script>
-const WINDOW_MS = { five_hour: 5 * 3600e3 };          // everything else is a 7-day window
+// Length of each limit's window. Unknown limits have no pace estimate, since their window isn't known.
+const windowMs = k => k === "five_hour" ? 5 * 3600e3 : k.startsWith("seven_day") ? 7 * 864e5 : null;
 const LABELS = { five_hour: "5-hour session", seven_day: "Weekly · all models",
   seven_day_opus: "Weekly · Opus", seven_day_sonnet: "Weekly · Sonnet", seven_day_oauth_apps: "Weekly · apps" };
 const STALE_MS = 3 * 60e3;
+// A limit this page doesn't know yet: "seven_day_x" -> "Weekly · x"; anything else is "Other limit".
+const label = k => LABELS[k] || (k.startsWith("seven_day_") ? "Weekly · " + k.slice(10).replace(/_/g, " ") : "Other limit");
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -260,13 +266,14 @@ const level = p => p >= 90 ? "crit" : p >= 70 ? "warn" : "ok";
 
 // Pace: compare usage with how much of the window has elapsed; project when the limit would be hit.
 function pace(key, u) {
-  const total = WINDOW_MS[key] || 7 * 864e5;
+  const total = windowMs(key);
   const left = new Date(u.resets_at) - Date.now();
-  if (!u.resets_at || left <= 0) return null;
+  if (!total || !u.resets_at || left <= 0) return null;
   const elapsed = Math.min(1, Math.max(0, 1 - left / total));
   const used = u.utilization ?? 0;
   if (used >= 100) return { elapsed, cls: "crit", icon: "!", text: `Limit reached. Unlocks in ${fmtDur(left)}.` };
-  if (elapsed < 0.03 || used < 1) return { elapsed, cls: "good", icon: "✓", text: "Plenty left in this window." };
+  if (elapsed < 0.1 || used < 1) return { elapsed, cls: used >= 70 ? "warn" : "good", icon: used >= 70 ? "!" : "✓",
+    text: used >= 70 ? `${Math.round(100 - used)}% left, and the window has only just started.` : "Plenty left in this window." };
   const msTo100 = (100 - used) / (used / (elapsed * total));
   if (msTo100 < left) return { elapsed, cls: used >= 70 ? "crit" : "warn", icon: "!",
     text: `At this pace you'll hit the limit in ~${fmtDur(msTo100)}, ${fmtDur(left - msTo100)} before it resets.` };
@@ -277,7 +284,7 @@ function meter(key, u) {
   const p = Math.max(0, Math.min(100, u.utilization ?? 0)), pc = pace(key, u);
   const tick = pc ? `<div class="tick" style="left:${pc.elapsed * 100}%" title="${Math.round(pc.elapsed * 100)}% of time window elapsed"></div>` : "";
   return `<div class="meter lvl-${level(p)}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"
-    aria-label="${esc(LABELS[key] || key)}" title="${p.toFixed(1)}% used"><div class="fill" style="width:${p}%"></div>${tick}</div>`;
+    aria-label="${esc(label(key))}" title="${p.toFixed(1)}% used"><div class="fill" style="width:${p}%"></div>${tick}</div>`;
 }
 const paceLine = pc => pc ? `<div class="pace ${pc.cls}"><span class="ic" aria-hidden="true">${pc.icon}</span><span>${esc(pc.text)}</span></div>` : "";
 const resetText = u => u.resets_at ? `Resets in ${fmtDur(new Date(u.resets_at) - Date.now())} · ${fmtTime(new Date(u.resets_at))}` : "";
@@ -302,7 +309,7 @@ function render() {
 
   if (hero) {
     const [k, u] = hero, pc = pace(k, u);
-    html += `<h2>${esc(LABELS[k] || k)}</h2><section class="card">
+    html += `<h2>${esc(label(k))}</h2><section class="card">
       <div class="hero-top"><div class="hero-fig num">${Math.round(u.utilization ?? 0)}<small>%</small></div>
       <div class="hero-reset muted">${u.resets_at ? `Resets in<b class="num" style="color:var(--ink)">${fmtDur(new Date(u.resets_at) - Date.now())}</b>at ${fmtTime(new Date(u.resets_at))}` : ""}</div></div>
       ${meter(k, u)}${paceLine(pc)}</section>`;
@@ -310,8 +317,8 @@ function render() {
   const rest = limits.filter(l => l !== hero);
   const ex = sub.extra_usage;
   if (rest.length || ex?.is_enabled) {
-    html += `<h2>Weekly limits</h2><section class="card">`;
-    for (const [k, u] of rest) html += `<div class="row"><div class="row-top"><span>${esc(LABELS[k] || k.replace(/_/g, " "))}</span>
+    html += `<h2>${rest.every(([k]) => k.startsWith("seven_day")) ? "Weekly limits" : "More limits"}</h2><section class="card">`;
+    for (const [k, u] of rest) html += `<div class="row"><div class="row-top"><span>${esc(label(k))}</span>
       <span class="val num">${Math.round(u.utilization ?? 0)}%</span></div>${meter(k, u)}
       <div class="muted num">${resetText(u)}</div>${paceLine(pace(k, u))}</div>`;
     if (ex?.is_enabled) html += `<div class="row"><div class="row-top"><span>Extra usage · this month</span>
@@ -445,7 +452,7 @@ function hideTip() {
   tip.hidden = true;
   svgEl.querySelectorAll(".xh, .dotm").forEach(e => e.setAttribute("visibility", "hidden"));
 }
-svgEl.addEventListener("pointermove", e => {
+function showTip(e) {
   if (!geo || !shown.length) return;
   const r = svgEl.getBoundingClientRect(), px = (e.clientX - r.left) * (svgEl.viewBox.baseVal.width / r.width);
   const t = geo.t0 + (px - M.l) / geo.iw * range;
@@ -472,7 +479,9 @@ svgEl.addEventListener("pointermove", e => {
   tip.hidden = false;
   const left = cx * r.width / svgEl.viewBox.baseVal.width;
   tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, left + (left > r.width / 2 ? -tip.offsetWidth - 10 : 10))) + "px";
-});
+}
+svgEl.addEventListener("pointermove", showTip);
+svgEl.addEventListener("pointerdown", showTip);
 svgEl.addEventListener("pointerleave", hideTip);
 window.addEventListener("resize", () => { if (chartEl.isConnected) drawChart(true); });
 
@@ -484,9 +493,11 @@ function renderSignIn() {
     New here? Create an account, then sign in with it on your PC too.</p>
     <form id="f"><input id="em" type="email" autocomplete="username" placeholder="Email" required>
     <input id="pw" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" required minlength="6">
-    <div class="btns"><button class="primary">Sign in</button><button type="button" id="su">Create account</button></div>
+    <div class="btns"><button class="primary">Sign in</button><button type="button" id="su">Create account</button>
+    <button type="button" class="link" id="fp">Forgot password?</button></div>
     <p id="msg" class="muted" role="status"></p></form></section>`;
   const msg = t => { $("msg").textContent = t; };
+  if (urlError) { msg(urlError); urlError = ""; }
   const creds = () => ({ email: $("em").value.trim(), password: $("pw").value });
   $("f").onsubmit = async e => {
     e.preventDefault();
@@ -502,6 +513,33 @@ function renderSignIn() {
       if (s.access_token) { keepSession(s); await afterSignIn(creds()); }
       else msg("Account created. Click the confirmation link in your email, then sign in here.");
     } catch (err) { msg(err.message); }
+  };
+  $("fp").onclick = async () => {
+    const email = $("em").value.trim();
+    if (!email || !$("em").checkValidity()) { $("em").focus(); return msg("Enter your email above, then tap Forgot password."); }
+    msg("Sending…");
+    try {
+      await sb("/auth/v1/recover?redirect_to=" + encodeURIComponent(PAGES), { method: "POST", body: { email }, auth: false });
+      msg(`If ${email} has an account, a link to reset the password is on its way. Open it on this device.`);
+    } catch (err) { msg(err.message); }
+  };
+}
+
+// Reached from the "reset password" email link, already signed in by that link.
+function renderNewPassword() {
+  $("fresh").className = "pill stale"; $("fresh-text").textContent = "New password";
+  $("app").innerHTML = `<section class="card"><b>Choose a new password</b>
+    <p class="muted">For ${esc(sess.email || "your account")}.</p>
+    <form id="np"><input id="pw2" type="password" autocomplete="new-password" placeholder="New password (6+ characters)" required minlength="6">
+    <div class="btns"><button class="primary">Save password</button></div><p id="msg" class="muted" role="status"></p></form></section>`;
+  $("np").onsubmit = async e => {
+    e.preventDefault();
+    $("msg").textContent = "Saving…";
+    try {
+      const password = $("pw2").value;
+      await sb("/auth/v1/user", { method: "PUT", body: { password } });
+      await afterSignIn({ email: sess.email, password });
+    } catch (err) { $("msg").textContent = err.message; }
   };
 }
 
@@ -526,13 +564,20 @@ function showAccount() {
   if (sess) $("who").textContent = sess.email || "";
 }
 
-// Returning from the email confirmation link: Supabase puts the session in the URL fragment.
+// Returning from an email link (confirm account, reset password): Supabase puts the session,
+// or an error such as an expired link, in the URL fragment. Returns the link type.
+let urlError = "";
 async function sessionFromUrl() {
   const h = new URLSearchParams(location.hash.slice(1));
-  if (!h.get("access_token")) return;
+  if (h.get("error_description")) {
+    urlError = h.get("error_description") + ". Sign in, or ask for a new link.";
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  if (!h.get("access_token")) return null;
   history.replaceState(null, "", location.pathname + location.search);
   keepSession({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_at: +h.get("expires_at") });
   try { sess.email = (await sb("/auth/v1/user")).email; keepSession(sess); } catch {}
+  return h.get("type");
 }
 
 $("refresh").onclick = tick;
@@ -545,7 +590,7 @@ if (!inApp && !/iPhone|iPad/.test(navigator.userAgent)) $("getapp").hidden = fal
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
   navigator.serviceWorker.register("sw.js");
 (async () => {
-  if (!local) await sessionFromUrl();
+  if (!local && await sessionFromUrl() === "recovery") return renderNewPassword();
   if (inApp && sess && !window.AndroidApp.hasSession()) return signOut();   // give the app its own session
   showAccount();
   if (data && (local || sess)) render();

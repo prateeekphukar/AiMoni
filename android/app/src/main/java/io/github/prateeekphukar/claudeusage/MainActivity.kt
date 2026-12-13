@@ -58,7 +58,22 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        Alerts.createChannel(this)
         UsageWorker.schedule(this)
+    }
+
+    // Pause the page while the app is in the background: it stops polling every minute, which saves battery.
+    // Coming back fires the page's visibility change, which refreshes the numbers straight away.
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+        web.resumeTimers()
+    }
+
+    override fun onPause() {
+        web.onPause()
+        web.pauseTimers()
+        super.onPause()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -70,6 +85,11 @@ class MainActivity : Activity() {
     override fun onStop() {
         super.onStop()
         UsageWidget.updateAll(this)
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -46,11 +46,18 @@ object Alerts {
         e.apply()
     }
 
+    /** Creates the channel up front, so "Usage limit alerts" shows in the app's notification settings before the first alert. */
+    fun createChannel(ctx: Context) {
+        ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL, "Usage limit alerts", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "When a limit passes 80% or 95%, and when it resets"
+            })
+    }
+
     private fun notify(ctx: Context, id: Int, title: String, text: String) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Usage limit alerts", NotificationManager.IMPORTANCE_DEFAULT))
+        createChannel(ctx)
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(ctx, CHANNEL)

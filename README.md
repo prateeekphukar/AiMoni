@@ -4,7 +4,9 @@ See how much of your Claude plan you've used: in an **Android app** with a home-
 
 <img src="docs/screenshot.png" alt="Dashboard showing 28% of the 5-hour session used, resetting in 44 minutes; 13% of the weekly limit used; all Claude services operational" width="380">
 
-**Live dashboard:** https://prateeekphukar.github.io/claude-usage-monitor/ (it shows your own numbers once you complete the setup below)
+**Live dashboard:** https://prateeekphukar.github.io/claude-usage-monitor/ (sign in to see your own numbers once you complete the setup below)
+
+Every reading is also **saved to Supabase**, so your full usage history is kept and you can sign in from any phone or computer to see it.
 
 > This is an unofficial community tool. It isn't made by Anthropic or affiliated with Anthropic.
 
@@ -16,12 +18,14 @@ See how much of your Claude plan you've used: in an **Android app** with a home-
 - [Before you start: who can use this](#before-you-start-who-can-use-this)
 - [Setup on Windows](#setup-on-windows)
 - [Setup on macOS or Linux](#setup-on-macos-or-linux)
+- [Sign in and sync](#sign-in-and-sync)
 - [Android app](#android-app)
 - [iPhone and iPad](#iphone-and-ipad)
 - [Other ways to open it on a phone](#other-ways-to-open-it-on-a-phone)
 - [Reading the dashboard](#reading-the-dashboard)
 - [Get the most out of it](#get-the-most-out-of-it)
 - [Optional: Anthropic API spend](#optional-anthropic-api-spend)
+- [Your data in Supabase](#your-data-in-supabase)
 - [Settings](#settings)
 - [Privacy and security](#privacy-and-security)
 - [Troubleshooting](#troubleshooting)
@@ -59,9 +63,9 @@ You need **all** of these:
 1. **A Claude Pro or Max subscription.** Free plans and API-only accounts don't have 5-hour or weekly limits to show. API users can still see their spend; see [Optional: Anthropic API spend](#optional-anthropic-api-spend).
 2. **A Windows, macOS or Linux computer that you leave switched on.** A small program runs on it and fetches your usage every minute. Your phone only displays what the computer fetches.
 3. **Claude Code installed on that computer and logged in to your Claude account.** The monitor reads your usage with Claude Code's saved login. You don't need to use Claude Code for anything else.
-4. **A free GitHub account** (only if you want to see your usage on your phone away from home).
+4. **An email address** for the dashboard account you sign in with on your computer and phones.
 
-> **Android-only users:** the Claude Android app doesn't expose usage data to other apps, so this tool can't run on a phone by itself. It needs a computer to fetch the numbers. The phone is the screen.
+> **Why can't I just sign in with my Claude account on my phone?** Anthropic doesn't offer a way for other apps to sign in with a Claude account or read its usage. The only ways would be to copy Claude Code's login or scrape claude.ai, which break Anthropic's terms and could get your Claude account suspended. So the computer reads your usage with Claude Code's official login, and your phone signs in to this dashboard's own account to see it. The phone is the screen; the computer fetches the numbers.
 
 ---
 
@@ -89,18 +93,7 @@ irm https://claude.ai/install.ps1 | iex
 
 Then run `claude` and log in with your Claude account (choose your Pro or Max subscription, not the API). Once you're logged in you can close it by typing `/exit`. For other install options, see the [Claude Code setup docs](https://docs.claude.com/en/docs/claude-code/setup).
 
-### 3. Install the GitHub CLI and log in (for the phone link)
-
-Skip this step if you'll only check usage on your computer, or on your phone over home Wi‑Fi.
-
-```powershell
-winget install GitHub.cli
-gh auth login
-```
-
-Choose **GitHub.com → HTTPS → Login with a web browser** and follow the prompts.
-
-### 4. Download this project
+### 3. Download this project
 
 ```powershell
 git clone https://github.com/prateeekphukar/claude-usage-monitor.git
@@ -109,7 +102,7 @@ cd claude-usage-monitor
 
 If you don't have git, click **Code → Download ZIP** at the top of this page, extract it, then `cd` into the extracted folder.
 
-### 5. Try it
+### 4. Try it
 
 ```powershell
 python monitor.py
@@ -117,7 +110,7 @@ python monitor.py
 
 Open **http://localhost:8765** in your browser. You should see your usage within a few seconds. Press `Ctrl+C` in PowerShell to stop it.
 
-### 6. Start it automatically (recommended)
+### 5. Start it automatically (recommended)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File install-startup.ps1
@@ -125,26 +118,51 @@ powershell -ExecutionPolicy Bypass -File install-startup.ps1
 
 This starts the monitor in the background now, with no window, and again every time you log in to Windows. It also opens the dashboard.
 
+
+### 6. Sign in to sync (for your phone and history)
+
+```powershell
+python monitor.py login
+```
+
+See [Sign in and sync](#sign-in-and-sync) for details.
+
 ---
 
 ## Setup on macOS or Linux
 
 1. **Python 3:** macOS has it already, or run `brew install python`. On Linux, use your package manager, for example `sudo apt install python3`.
 2. **Claude Code:** run `curl -fsSL https://claude.ai/install.sh | bash`, then `claude` to log in.
-3. **GitHub CLI (for the phone link):** run `brew install gh` (macOS) or see [cli.github.com](https://cli.github.com) (Linux), then `gh auth login`.
-4. **Download and run:**
+3. **Download and run:**
    ```bash
    git clone https://github.com/prateeekphukar/claude-usage-monitor.git
    cd claude-usage-monitor
    python3 monitor.py
    ```
-5. Open **http://localhost:8765**.
+4. Open **http://localhost:8765**.
+5. Sign in to sync: see [Sign in and sync](#sign-in-and-sync).
 
 To keep it running after you close the terminal: `nohup python3 monitor.py >/dev/null 2>&1 &`
 To start it at boot on Linux, add this line with `crontab -e`:
 `@reboot cd /path/to/claude-usage-monitor && python3 monitor.py >/dev/null 2>&1`
 
 > **macOS note:** Claude Code saves its login in the macOS Keychain. The monitor reads it from there. The first time, macOS may ask whether to allow access; click **Always Allow**. The macOS path hasn't been tested yet; please open an issue if it doesn't work.
+
+---
+
+## Sign in and sync
+
+To see your usage on your phone and keep your history, sign in on your computer once. In a terminal in the project folder, run:
+
+```
+python monitor.py login
+```
+
+Enter an email and a password (6+ characters). If you don't have an account yet, answer **y** to create one, click the confirmation link that arrives by email, then run `python monitor.py login` again.
+
+The monitor, including the one already running in the background, starts syncing within a minute. Your computer's dashboard then shows **On your phone · Syncing to you@example.com**.
+
+On your phone, sign in with **the same email and password**, in the Android app or at https://prateeekphukar.github.io/claude-usage-monitor/ on any device.
 
 ---
 
@@ -157,19 +175,15 @@ The app shows the full dashboard, plus two things a web page can't do:
 
 ### Install
 
-1. Finish the computer setup above, including **step 3 (GitHub CLI)**. The app reads what your computer publishes.
+1. Finish the computer setup above, including [Sign in and sync](#sign-in-and-sync). The app shows what your computer syncs.
 2. On your phone, open the **[latest release](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** and tap **ClaudeUsage.apk** to download it.
 3. Open the downloaded file. If Android asks, allow your browser to **install unknown apps**, then tap **Install**.
    The app isn't on the Play Store, which is why Android asks. If Play Protect warns about an unknown developer, tap **More details → Install anyway**.
 4. Open **Claude Usage** and allow notifications when asked.
 
-### Connect it to your computer
+### Sign in
 
-1. On your computer, open **http://localhost:8765** and scroll to **Open on your phone**. Tap **Copy**.
-2. Get the link to your phone, for example by emailing it to yourself.
-3. In the app, paste the link into the **Connect to your PC** box and tap **Connect**.
-
-You only do this once. The app, widget and alerts all use the same connection.
+Open the app and sign in with the **same email and password** you used for `python monitor.py login`. That's all: the dashboard, widget and alerts all use that sign-in, and you stay signed in.
 
 ### Add the widget
 
@@ -177,7 +191,7 @@ Long-press an empty spot on your home screen → **Widgets** → **Claude Usage*
 
 ### Updates
 
-New versions appear on the [releases page](https://github.com/prateeekphukar/claude-usage-monitor/releases). Download and install the new APK over the old one; your connection is kept.
+New versions appear on the [releases page](https://github.com/prateeekphukar/claude-usage-monitor/releases). Download and install the new APK over the old one; you stay signed in.
 
 > **Good to know**
 > - Android limits background work, so the widget and alerts refresh **every 15 minutes**, not every minute. Open the app to see the latest numbers right away.
@@ -189,10 +203,10 @@ New versions appear on the [releases page](https://github.com/prateeekphukar/cla
 
 Apple only allows apps from the App Store, which needs a paid developer account. Instead, the dashboard installs as a **home-screen web app**: it gets its own icon, opens full-screen without Safari's toolbars, and shows your last numbers when you're offline.
 
-1. Do the computer setup above, including **step 3 (GitHub CLI)**.
-2. On your computer, open **http://localhost:8765**, scroll to **Open on your phone** and copy the link. Send it to your iPhone.
-3. Open the link in **Safari**. Other browsers can't add web apps on older iOS versions.
-4. Tap **Share** (the square with an arrow) → **Add to Home Screen** → **Add**.
+1. Do the computer setup above, including [Sign in and sync](#sign-in-and-sync).
+2. On your iPhone, open https://prateeekphukar.github.io/claude-usage-monitor/ in **Safari**. Other browsers can't add web apps on older iOS versions.
+3. Tap **Share** (the square with an arrow) → **Add to Home Screen** → **Add**.
+4. Open it from the home screen and sign in with the same email and password.
 
 The iPhone version updates every minute while it's open. It has no widget or alerts: iOS only allows those for App Store apps or with a push server, which this project doesn't have.
 
@@ -200,7 +214,7 @@ The iPhone version updates every minute while it's open. It has no widget or ale
 
 ## Other ways to open it on a phone
 
-- **Android without the app:** open the phone link in Chrome and tap **⋮ → Add to Home screen**. You get the dashboard as an app icon, without the widget or alerts.
+- **Android without the app:** open https://prateeekphukar.github.io/claude-usage-monitor/ in Chrome, sign in, and tap **⋮ → Add to Home screen**. You get the dashboard as an app icon, without the widget or alerts.
 - **Home Wi‑Fi only, no GitHub:** open the `http://<computer-address>:8765` address that `python monitor.py` prints, with your phone on the **same Wi‑Fi**. On Windows, allow Python through the firewall on **Private networks** when asked. The address can change after a restart.
 
 ---
@@ -251,6 +265,27 @@ The admin key stays on your computer. Only the dollar total is shown or uploaded
 
 ---
 
+## Your data in Supabase
+
+Each reading is stored in Supabase, a hosted Postgres database:
+
+| Table | What's in it | How often |
+|---|---|---|
+| `usage_latest` | One row per account: the current snapshot (all limits, reset times, API spend, service status) | Overwritten every minute |
+| `usage_readings` | Every reading: 5-hour %, weekly %, Opus and Sonnet weekly %, reset times, and the full raw usage response | Whenever the numbers change, and at least every 5 minutes |
+
+`usage_readings` is never trimmed, so your history grows forever: about 300 rows, roughly 100 KB, a day. The chart shows the last 24 hours or 7 days.
+
+**Who can see it:** row-level security limits every account to its own rows. Nobody else who signs in can read or change your data.
+
+**Looking at or exporting your data:**
+- *Project owner:* in the [Supabase dashboard](https://supabase.com/dashboard), open the project → **Table Editor** → `usage_readings`, then **Export → CSV**. Or run SQL in the **SQL Editor**, for example: `select recorded_at, five_hour, seven_day from usage_readings order by recorded_at desc;`
+- *Everyone else:* the dashboard shows your history. Ask the project owner for an export, or host your own copy (see [How it works](#how-it-works)).
+
+> **The hosted dashboard stores everyone's data in one Supabase project, owned by this repo's author.** If you'd rather keep your data in your own database, host your own copy (see [How it works](#how-it-works)).
+
+---
+
 ## Settings
 
 All settings are optional environment variables.
@@ -258,23 +293,24 @@ All settings are optional environment variables.
 | Variable | Default | What it does |
 |---|---|---|
 | `PORT` | `8765` | Port for the local dashboard |
-| `PUBLISH` | `1` | Set to `0` to stop uploading to a gist; the phone link then stops updating |
-| `GITHUB_TOKEN` | from `gh auth token` | GitHub token with the `gist` scope, if you don't use the GitHub CLI |
+| `SUPABASE_URL` | this project's Supabase | Your own Supabase project's URL (see [How it works](#how-it-works)) |
+| `SUPABASE_KEY` | this project's publishable key | Your own Supabase project's **publishable** key, never the secret one |
 | `ANTHROPIC_ADMIN_KEY` | none | Shows Anthropic API spend |
 | `CLAUDE_CREDENTIALS` | `~/.claude/.credentials.json` | Where Claude Code's login file is |
-| `PAGES_URL` | the hosted dashboard | Point the phone link at your own copy of the site (see [How it works](#how-it-works)) |
+| `PAGES_URL` | the hosted dashboard | The dashboard address shown on your computer's dashboard and in sign-up emails |
 
 ---
 
 ## Privacy and security
 
 - **Your Claude login never leaves your computer.** The monitor uses it to ask Anthropic for your usage, the same way Claude Code's `/usage` does. It is never uploaded or shown.
-- **For the phone link, only these numbers are uploaded:** usage percentages, reset times, API spend (if enabled), service status and the time of the last update. They go to a **secret gist** in *your own* GitHub account.
-- **A secret gist is unlisted, not private.** Anyone who has your link can see those numbers, so share it only with people you'd show your usage to. To cut off an old link, delete the gist (see [Stop or uninstall](#stop-or-uninstall)); a new one with a new link is created on the next run.
-- **The Android app** only reads your gist from GitHub. It has no account, no tracking and no access to your Claude login.
-- **History** (one reading every 5 minutes for 7 days) is saved in `history.json` on your computer and included in the gist upload.
+- **Only these numbers are synced to Supabase:** usage percentages, reset times, the raw usage response from Anthropic (percentages and reset times only), API spend if enabled, service status, and the time of each reading. Never a token.
+- **Your dashboard account is separate from your Claude account.** Its password is stored by Supabase, never by this project. Your computer keeps its sign-in in `supabase_session.json`, which git ignores.
+- **Row-level security** means each account can only read and write its own rows.
+- **The Android app** signs in to the same dashboard account and keeps its own session for the widget and alerts. It has no tracking and no access to your Claude login.
+- **History** is also kept on your computer in `history.json` (7 days), so the local dashboard works without signing in.
 - **The local dashboard is visible to your network.** Anyone on the same Wi‑Fi can open `http://<your-computer>:8765`. It shows only usage numbers.
-- The hosted dashboard is a plain static page with no tracking. It reads your gist directly from GitHub in your browser.
+- The hosted dashboard is a plain static page with no tracking. It talks to Supabase directly from your browser.
 
 ---
 
@@ -285,13 +321,14 @@ All settings are optional environment variables.
 | **"Couldn't read plan usage: … 401"** | Your Claude Code login expired. Run `claude` once, or run any command in it, to refresh the login. The dashboard recovers within a minute. |
 | **"… credentials.json not found"** | Claude Code isn't installed or isn't logged in on this computer. Do [step 2](#2-install-claude-code-and-log-in). |
 | **Plan limits section is empty** | You may be logged in to Claude Code with an API key instead of a Pro or Max subscription. Run `claude`, type `/logout`, then log in again with your Claude account. |
-| **"Not publishing for the phone"** | The GitHub CLI isn't installed or logged in. Run `gh auth login`, or set `GITHUB_TOKEN`. |
-| **Phone shows "Updated 20m ago"** | The computer is asleep or off, or the monitor stopped. Wake the computer; on Windows, rerun `install-startup.ps1` if needed. To keep it fresh, stop the computer from sleeping while plugged in. |
-| **Phone says "GitHub rate limit reached"** | GitHub allows 60 checks per hour from each network, and the page checks once a minute while it's open. Several devices using the phone link on the same Wi‑Fi can go over that. On the computer, use http://localhost:8765 instead, which doesn't count. The page resumes by itself at the time it shows. |
-| **Phone link says "Not connected"** | Open the full link from your computer's dashboard; it ends in `?gist=...`. Or paste it into the box on that screen. |
-| **Android widget shows "Tap to connect to your PC"** | Open the app and connect it (see [Connect it to your computer](#connect-it-to-your-computer)). The widget fills in within a minute. |
+| **"Not syncing to your phone: Not signed in to Supabase"** | Run `python monitor.py login` in the project folder. |
+| **"Signed out of Supabase"** | Your computer's sign-in expired or was revoked. Run `python monitor.py login` again. |
+| **Phone says "No usage yet for you@example.com"** | Your computer isn't signed in with that account. Run `python monitor.py login` and use the same email as on your phone. |
+| **"Email not confirmed"** | Click the confirmation link Supabase sent when you created the account. Check spam. Then sign in again. |
+| **The confirmation link opens an error page** | Your account is still confirmed. Go back to the app or dashboard and sign in. (Project owner: set **Authentication → URL Configuration → Site URL** to the dashboard address to fix this.) |
+| **Android widget shows "Tap to sign in"** | Open the app and sign in. The widget fills in within a minute. |
 | **Widget or alerts stopped updating** | Set the app's battery usage to **Unrestricted** in Android settings. Check that notifications are allowed for Claude Usage. |
-| **Android says "App not installed" when updating** | The new APK was signed differently from the one you have. Uninstall Claude Usage, then install the new APK, and connect it again. |
+| **Android says "App not installed" when updating** | The new APK was signed differently from the one you have. Uninstall Claude Usage, then install the new APK, and sign in again. |
 | **History chart is empty** | It fills in as the monitor runs, one reading every 5 minutes. Update to the latest `monitor.py` if the chart doesn't appear at all. |
 | **`localhost:8765` won't open** | The monitor isn't running. Start it with `python monitor.py` and read any error it prints. If another program uses port 8765, set `PORT` to another number. |
 | **Usage numbers stop working after a Claude update** | The monitor uses the same usage service as Claude Code's `/usage`. Anthropic doesn't document it, so it can change without notice. Please open an issue. |
@@ -312,7 +349,9 @@ Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object Comman
 
 **Android app:** long-press **Claude Usage → App info → Uninstall**.
 
-**Delete the uploaded data:** the project folder's `gist.txt` file contains `your-username/<gist id>`. Run `gh gist delete <gist id>`, or delete **Claude usage monitor data** at [gist.github.com](https://gist.github.com). Then delete `gist.txt`.
+**Stop syncing from this computer:** delete `supabase_session.json` from the project folder.
+
+**Delete your synced data:** the project owner can delete your account in the Supabase dashboard (**Authentication → Users**), which deletes all its readings too.
 
 Then delete the project folder.
 
@@ -321,18 +360,24 @@ Then delete the project folder.
 ## How it works
 
 ```
- your computer                                  GitHub                    your phone
-┌───────────────────────────┐   every minute  ┌──────────────┐  every   ┌──────────────┐
-│ monitor.py                │ ──────────────▶ │ secret gist  │ ◀─────── │ dashboard    │
-│  • usage from Anthropic   │  numbers only   │ usage.json   │  minute  │ (GitHub      │
-│    (Claude Code's login)  │                 └──────────────┘          │  Pages)      │
-│  • status.claude.com      │                                           └──────────────┘
-│  • API spend (optional)   │ ──▶ http://localhost:8765 (same dashboard, no GitHub needed)
+ your computer                                  Supabase                  your phone
+┌───────────────────────────┐   every minute  ┌────────────────┐  sign   ┌──────────────┐
+│ monitor.py                │ ──────────────▶ │ usage_latest   │ ◀────── │ Android app  │
+│  • usage from Anthropic   │  numbers only   │ usage_readings │   in    │ or dashboard │
+│    (Claude Code's login)  │                 │ (your rows     │         │ (GitHub      │
+│  • status.claude.com      │                 │  only)         │         │  Pages)      │
+│  • API spend (optional)   │                 └────────────────┘         └──────────────┘
+│                           │ ──▶ http://localhost:8765 (same dashboard, no sign-in needed)
 └───────────────────────────┘
 ```
 
-- `monitor.py` uses Python's standard library only, so there's nothing to `pip install`. It fetches your data every 60 seconds, serves the dashboard on port 8765 and uploads the numbers to your gist.
-- `android/` is the Android app: it shows the hosted dashboard, and a background job checks the gist every 15 minutes to update the widget and send alerts. GitHub Actions builds it and publishes `ClaudeUsage.apk` to Releases on every change (`.github/workflows/android.yml`).
+- `monitor.py` uses Python's standard library only, so there's nothing to `pip install`. Every 60 seconds it fetches your usage, serves the dashboard on port 8765, and saves the numbers to Supabase with your dashboard sign-in.
+- `android/` is the Android app. It shows the hosted dashboard; a background job reads Supabase every 15 minutes to update the widget and send alerts. GitHub Actions builds it and publishes `ClaudeUsage.apk` to Releases on every change (`.github/workflows/android.yml`).
 - `sw.js` caches the dashboard so it opens offline; the page keeps your last numbers in the browser.
-- `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly. When it's opened from GitHub Pages it reads the gist named in the link through the GitHub API.
-- **Hosting your own copy:** fork this repo, enable **Settings → Pages → Deploy from branch → main / (root)**, and set `PAGES_URL=https://<you>.github.io/claude-usage-monitor/` so your phone link points to your copy.
+- `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly. Anywhere else, you sign in and it reads your rows from Supabase.
+- `supabase/schema.sql` creates the tables, security rules and history function.
+- **Hosting your own copy, with your own database:**
+  1. Create a free project at [supabase.com](https://supabase.com) and run `supabase/schema.sql` in its **SQL Editor**.
+  2. Fork this repo. Put your project's URL and **publishable** key in `index.html` (`SB_URL`, `SB_KEY`), `monitor.py` (or the `SUPABASE_URL` / `SUPABASE_KEY` settings) and `android/.../Usage.kt`. Replace `prateeekphukar.github.io` with your own address.
+  3. Enable **Settings → Pages → Deploy from branch → main / (root)**, and set `PAGES_URL=https://<you>.github.io/claude-usage-monitor/`.
+  4. In Supabase, set **Authentication → URL Configuration → Site URL** to that address.

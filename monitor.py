@@ -1,12 +1,14 @@
-"""Claude usage monitor: serves a dashboard (PC + Android on same Wi-Fi) that refreshes every 60s.
+"""Claude usage monitor: serves a dashboard on this PC and syncs your usage to Supabase every 60s.
 
-Data sources (also uploaded each minute to a secret gist for the GitHub Pages site; PUBLISH=0 disables):
+Run `python monitor.py login` once to sign in to Supabase; the phone apps then sign in with the same account.
+
+Data sources:
   1. Claude subscription limits (5-hour + weekly) via the OAuth token Claude Code stores in
      ~/.claude/.credentials.json  (same endpoint Claude Code's /usage uses; undocumented, may change).
   2. Anthropic API spend this month (optional) via an Admin API key in env ANTHROPIC_ADMIN_KEY.
   3. Claude / Anthropic service status from status.claude.com.
 
-Only usage numbers are served; tokens never leave this process.
+Only usage numbers are served or synced; your Claude login never leaves this process.
 """
 import json
 import os
@@ -15,6 +17,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -24,8 +27,12 @@ PORT = int(os.environ.get("PORT", "8765"))
 INTERVAL = 60
 CREDS = Path(os.environ.get("CLAUDE_CREDENTIALS", Path.home() / ".claude" / ".credentials.json"))
 HERE = Path(__file__).parent
-GIST_FILE = HERE / "gist.txt"  # "<user>/<gist id>" of the secret gist we publish to (gitignored)
-# The hosted dashboard reads any user's gist, so forks don't need their own Pages site.
+# Supabase project the readings are stored in. The publishable key is safe to share: row-level
+# security limits every account to its own rows.
+SB_URL = os.environ.get("SUPABASE_URL", "https://txrfeuamdnpwnerwbvxk.supabase.co")
+SB_KEY = os.environ.get("SUPABASE_KEY", "sb_publishable_bxI7pkqh6zHMkxrZWdBFhA_PLPYag7D")
+SESSION_FILE = HERE / "supabase_session.json"  # your Supabase sign-in (gitignored)
+READING_EVERY = 300  # save a history row at least this often (seconds), and whenever the numbers change
 PAGES = os.environ.get("PAGES_URL", "https://prateeekphukar.github.io/claude-usage-monitor/")
 HISTORY_FILE = HERE / "history.json"  # [[unix minute, 5-hour %, weekly %], ...] (gitignored)
 HISTORY_STEP_MIN, HISTORY_DAYS = 5, 7
@@ -79,34 +86,90 @@ def fetch_status():
     }
 
 
-_gh_token = None
+def sb(method, path, body=None, token=None, prefer=None):
+    """Call the Supabase REST or auth API."""
+    headers = {"apikey": SB_KEY, "Content-Type": "application/json", "User-Agent": "claude-usage-monitor"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    if prefer:
+        headers["Prefer"] = prefer
+    req = urllib.request.Request(SB_URL + path, method=method, headers=headers,
+                                 data=None if body is None else json.dumps(body).encode())
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            raw = r.read().decode()
+            return json.loads(raw) if raw else None
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Supabase {e.code}: {e.read().decode(errors='replace')[:300]}") from None
 
 
-def github(method, path, body=None):
-    global _gh_token
-    if not _gh_token:
-        _gh_token = os.environ.get("GITHUB_TOKEN") or subprocess.run(
-            ["gh", "auth", "token"], capture_output=True, text=True, check=True,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
-    req = urllib.request.Request(
-        "https://api.github.com" + path, method=method, data=json.dumps(body).encode(),
-        headers={"Authorization": f"Bearer {_gh_token}", "Accept": "application/vnd.github+json",
-                 "User-Agent": "claude-usage-monitor"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode())
+def save_session(s):
+    SESSION_FILE.write_text(json.dumps({
+        "access_token": s["access_token"], "refresh_token": s["refresh_token"],
+        "expires_at": s.get("expires_at") or time.time() + s["expires_in"],
+        "user_id": s["user"]["id"], "email": s["user"]["email"]}))
 
 
-def publish():
-    """Upload usage (numbers only, no tokens) to a secret gist that the GitHub Pages site reads."""
-    files = {"usage.json": {"content": json.dumps({k: v for k, v in state.items() if k != "share_url"}, separators=(",", ":"))}}
-    if GIST_FILE.exists():
-        gist = GIST_FILE.read_text().strip()
-        github("PATCH", "/gists/" + gist.split("/")[1], {"files": files})
-    else:
-        g = github("POST", "/gists", {"public": False, "description": "Claude usage monitor data", "files": files})
-        gist = f"{g['owner']['login']}/{g['id']}"
-        GIST_FILE.write_text(gist)
-    state["share_url"] = PAGES + "?gist=" + gist
+def session():
+    """The saved Supabase session, refreshed when it is about to expire."""
+    s = json.loads(SESSION_FILE.read_text())
+    if s["expires_at"] - time.time() < 120:
+        try:
+            save_session(sb("POST", "/auth/v1/token?grant_type=refresh_token", {"refresh_token": s["refresh_token"]}))
+        except RuntimeError as e:
+            raise RuntimeError(f"Signed out of Supabase ({e}). Run: python monitor.py login") from None
+        s = json.loads(SESSION_FILE.read_text())
+    return s
+
+
+_last_reading = {"key": None, "at": 0.0}
+
+
+def sync():
+    """Save the latest snapshot (every minute) and a history row (on change, or every 5 minutes) to Supabase."""
+    if not SESSION_FILE.exists():
+        raise RuntimeError("Not signed in to Supabase. Run: python monitor.py login")
+    s = session()
+    snapshot = {k: state[k] for k in ("updated", "subscription", "api", "status", "subscription_error", "api_error")
+                if k in state}
+    sb("POST", "/rest/v1/usage_latest?on_conflict=user_id",
+       {"user_id": s["user_id"], "updated_at": state["updated"], "data": snapshot},
+       s["access_token"], "resolution=merge-duplicates,return=minimal")
+    sub = state.get("subscription")
+    if sub and "subscription_error" not in state:
+        pct = lambda k: (sub.get(k) or {}).get("utilization")
+        reset = lambda k: (sub.get(k) or {}).get("resets_at")
+        row = {"user_id": s["user_id"], "subscription": sub,
+               "five_hour": pct("five_hour"), "five_hour_resets_at": reset("five_hour"),
+               "seven_day": pct("seven_day"), "seven_day_resets_at": reset("seven_day"),
+               "seven_day_opus": pct("seven_day_opus"), "seven_day_sonnet": pct("seven_day_sonnet")}
+        # Reset times can shift by fractions of a second between calls; compare them to the minute.
+        key = json.dumps([row["five_hour"], row["seven_day"], row["seven_day_opus"], row["seven_day_sonnet"],
+                          str(row["five_hour_resets_at"])[:16], str(row["seven_day_resets_at"])[:16]])
+        if key != _last_reading["key"] or time.time() - _last_reading["at"] >= READING_EVERY:
+            sb("POST", "/rest/v1/usage_readings", row, s["access_token"], "return=minimal")
+            _last_reading.update(key=key, at=time.time())
+    state["sync"] = s["email"]
+
+
+def login():
+    """Sign in to (or create) the Supabase account the phone apps will use."""
+    import getpass
+    print(f"Sign in to the account you'll also use on your phone ({PAGES}).")
+    email = input("Email: ").strip()
+    password = getpass.getpass("Password: ")
+    try:
+        s = sb("POST", "/auth/v1/token?grant_type=password", {"email": email, "password": password})
+    except RuntimeError as e:
+        if "email_not_confirmed" in str(e) or "not confirmed" in str(e):
+            sys.exit("Confirm your email first: click the link Supabase sent you, then run this again.")
+        if input("No account with that email and password. Create one? [y/N] ").strip().lower() != "y":
+            sys.exit(1)
+        s = sb("POST", "/auth/v1/signup", {"email": email, "password": password})
+        if not s.get("access_token"):
+            sys.exit("Account created. Click the confirmation link in your email, then run this again.")
+    save_session(s)
+    print(f"Signed in as {email}. The running monitor starts syncing within a minute.")
 
 
 def record_history():
@@ -131,12 +194,11 @@ def refresh():
             state[name + "_error"] = f"{type(e).__name__}: {e}"
     state["updated"] = datetime.now(timezone.utc).isoformat()
     record_history()
-    if os.environ.get("PUBLISH", "1") != "0":
-        try:
-            publish()
-            state.pop("publish_error", None)
-        except Exception as e:
-            state["publish_error"] = f"{type(e).__name__}: {e}"
+    try:
+        sync()
+        state.pop("sync_error", None)
+    except Exception as e:
+        state["sync_error"] = str(e)
 
 
 def loop():
@@ -182,6 +244,9 @@ def lan_ip():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["login"]:
+        login()
+        sys.exit()
     threading.Thread(target=loop, daemon=True).start()
     print(f"PC:      http://localhost:{PORT}")
     print(f"Android: http://{lan_ip()}:{PORT}  (same Wi-Fi)")

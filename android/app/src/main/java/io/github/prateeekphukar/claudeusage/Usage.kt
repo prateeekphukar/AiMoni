@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONObject
 import java.io.IOException
+import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.OffsetDateTime
@@ -13,9 +14,15 @@ data class Limit(val key: String, val label: String, val pct: Double, val resets
 
 data class Usage(val limits: List<Limit>, val updated: Long?)
 
-/** Reads the usage that the PC monitor publishes to a secret gist, and keeps the last copy. */
+/** Thrown when Supabase rejects the saved sign-in, so the user has to sign in again in the app. */
+class SignedOutException : IOException("Signed out")
+
+/** Reads the usage that the PC monitor saves to Supabase, using the app's own sign-in, and keeps the last copy. */
 object UsageRepo {
     const val SITE = "https://prateeekphukar.github.io/claude-usage-monitor/"
+    private const val SB_URL = "https://txrfeuamdnpwnerwbvxk.supabase.co"
+    private const val SB_KEY = "sb_publishable_bxI7pkqh6zHMkxrZWdBFhA_PLPYag7D"
+    private val lock = Any()
     const val STALE_MS = 30 * 60_000L
     private val LABELS = mapOf(
         "five_hour" to "5-hour", "seven_day" to "Weekly",
@@ -25,22 +32,66 @@ object UsageRepo {
 
     fun prefs(ctx: Context): SharedPreferences = ctx.getSharedPreferences("usage", Context.MODE_PRIVATE)
 
-    fun gist(ctx: Context): String? = prefs(ctx).getString("gist", null)
+    fun signedIn(ctx: Context): Boolean = prefs(ctx).getString("refresh_token", null) != null
+
+    fun saveSession(ctx: Context, refreshToken: String) = synchronized(lock) {
+        prefs(ctx).edit().putString("refresh_token", refreshToken).remove("access_token").putLong("expires_at", 0).apply()
+    }
+
+    fun signOut(ctx: Context) = synchronized(lock) {
+        prefs(ctx).edit().clear().apply()
+    }
 
     fun cached(ctx: Context): Usage? =
         prefs(ctx).getString("last", null)?.let { runCatching { parse(it) }.getOrNull() }
 
-    /** Downloads usage.json from the gist and returns its text. */
-    fun fetch(gist: String): String {
-        val c = URL("https://api.github.com/gists/$gist").openConnection() as HttpURLConnection
-        c.setRequestProperty("Accept", "application/vnd.github+json")
-        c.setRequestProperty("User-Agent", "claude-usage-android")
+    /** Returns the latest snapshot as JSON text, or null when the PC hasn't synced anything yet. */
+    fun fetch(ctx: Context): String? {
+        val token = accessToken(ctx)
+        val rows = org.json.JSONArray(request("GET", "/rest/v1/usage_latest?select=updated_at,data", null, token))
+        if (rows.length() == 0) return null
+        val row = rows.getJSONObject(0)
+        return row.getJSONObject("data").put("updated", row.getString("updated_at")).toString()
+    }
+
+    /** A valid access token, refreshed when needed. Refreshes one at a time: Supabase refresh tokens are single-use. */
+    private fun accessToken(ctx: Context): String {
+        synchronized(lock) {
+            val p = prefs(ctx)
+            val refresh = p.getString("refresh_token", null) ?: throw SignedOutException()
+            val access = p.getString("access_token", null)
+            if (access != null && p.getLong("expires_at", 0) - System.currentTimeMillis() / 1000 > 120) return access
+            val s = try {
+                JSONObject(request("POST", "/auth/v1/token?grant_type=refresh_token", JSONObject().put("refresh_token", refresh), null))
+            } catch (e: HttpException) {
+                if (e.code in 400..499) { p.edit().remove("refresh_token").apply(); throw SignedOutException() }
+                throw e
+            }
+            p.edit().putString("access_token", s.getString("access_token"))
+                .putString("refresh_token", s.getString("refresh_token"))
+                .putLong("expires_at", s.optLong("expires_at", System.currentTimeMillis() / 1000 + s.optLong("expires_in", 3600)))
+                .apply()
+            return s.getString("access_token")
+        }
+    }
+
+    class HttpException(val code: Int) : IOException("Supabase returned $code")
+
+    private fun request(method: String, path: String, body: JSONObject?, token: String?): String {
+        val c = URL(SB_URL + path).openConnection() as HttpURLConnection
+        c.requestMethod = method
+        c.setRequestProperty("apikey", SB_KEY)
+        c.setRequestProperty("Content-Type", "application/json")
+        if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
         c.connectTimeout = 15_000
         c.readTimeout = 15_000
         try {
-            if (c.responseCode != 200) throw IOException("GitHub returned ${c.responseCode}")
-            val body = c.inputStream.bufferedReader().use { it.readText() }
-            return JSONObject(body).getJSONObject("files").getJSONObject("usage.json").getString("content")
+            if (body != null) {
+                c.doOutput = true
+                OutputStreamWriter(c.outputStream).use { it.write(body.toString()) }
+            }
+            if (c.responseCode !in 200..299) throw HttpException(c.responseCode)
+            return c.inputStream.bufferedReader().use { it.readText() }
         } finally {
             c.disconnect()
         }

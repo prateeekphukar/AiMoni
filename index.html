@@ -140,6 +140,9 @@
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; font-variant-numeric: tabular-nums; }
   th, td { text-align: right; padding: 5px 0; border-top: 1px solid var(--hair); font-weight: normal; }
   th { color: var(--ink-2); } th:first-child, td:first-child { text-align: left; }
+  .btns { display: flex; gap: 8px; }
+  .primary { background: var(--accent); border-color: transparent; color: #fff; }
+  .primary:hover { background: var(--accent); filter: brightness(1.1); }
   footer { margin-top: 28px; text-align: center; }
   footer a { color: var(--ink-2); }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -153,7 +156,7 @@
     <button id="refresh" aria-label="Refresh now" title="Refresh now">↻</button>
   </header>
   <div id="app"><div class="skeleton"></div></div>
-  <footer class="muted"><a href="https://github.com/prateeekphukar/claude-usage-monitor">claude-usage-monitor</a> · refreshes every minute<span id="getapp" hidden> · <a href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest">Android app</a></span></footer>
+  <footer class="muted"><a href="https://github.com/prateeekphukar/claude-usage-monitor">claude-usage-monitor</a> · refreshes every minute<span id="acct" hidden> · <span id="who"></span> · <a href="#" id="so">Sign out</a></span><span id="getapp" hidden> · <a href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest">Android app</a></span></footer>
 </main>
 <script>
 const WINDOW_MS = { five_hour: 5 * 3600e3 };          // everything else is a 7-day window
@@ -163,14 +166,61 @@ const STALE_MS = 3 * 60e3;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-// ---------- data source: local monitor, or secret gist when hosted on GitHub Pages ----------
+// ---------- data source: the local monitor, or your Supabase account anywhere else ----------
+const SB_URL = "https://txrfeuamdnpwnerwbvxk.supabase.co", SB_KEY = "sb_publishable_bxI7pkqh6zHMkxrZWdBFhA_PLPYag7D";
+const PAGES = "https://prateeekphukar.github.io/claude-usage-monitor/";
 const local = location.protocol === "http:" && !location.hostname.endsWith("github.io");
-let gist = new URLSearchParams(location.search).get("gist") || localStorage.getItem("gist");
-if (gist) localStorage.setItem("gist", gist);
-let svcOpen = null; // user's choice for the services list, kept across re-renders
-let data = null, etag = null, fetchError = null, rateLimitedUntil = 0;
-try { data = JSON.parse(localStorage.getItem("lastData")); } catch {}   // show last numbers instantly / offline
 const inApp = !!window.AndroidApp;
+let svcOpen = null; // user's choice for the services list, kept across re-renders
+let data = null, fetchError = null, histAt = 0, histRange = 0, refreshing = null;
+let sess = null;
+try { sess = JSON.parse(localStorage.getItem("sb_session")); data = JSON.parse(localStorage.getItem("lastData")); } catch {}
+localStorage.removeItem("gist");   // from the old gist-based version
+
+async function sb(path, { method = "GET", body, auth = true } = {}) {
+  const headers = { apikey: SB_KEY, "Content-Type": "application/json" };
+  if (auth) headers.Authorization = "Bearer " + await accessToken();
+  const r = await fetch(SB_URL + path, { method, headers, body: body && JSON.stringify(body), cache: "no-store" });
+  const j = r.status === 204 ? null : await r.json().catch(() => null);
+  if (!r.ok) {
+    const e = new Error(j?.msg || j?.message || j?.error_description || `Supabase returned ${r.status}`);
+    e.status = r.status;
+    throw e;
+  }
+  return j;
+}
+
+function keepSession(s) {
+  sess = { access_token: s.access_token, refresh_token: s.refresh_token,
+    expires_at: s.expires_at || Date.now() / 1000 + s.expires_in, email: s.user?.email ?? sess?.email };
+  localStorage.setItem("sb_session", JSON.stringify(sess));
+}
+
+function signOut() {
+  sess = null; data = null;
+  localStorage.removeItem("sb_session"); localStorage.removeItem("lastData");
+  if (inApp) window.AndroidApp.signOut();
+  renderSignIn();
+}
+
+async function accessToken() {
+  if (!sess) throw new Error("Signed out");
+  if (sess.expires_at - Date.now() / 1000 < 60) {
+    refreshing ??= sb("/auth/v1/token?grant_type=refresh_token",
+      { method: "POST", body: { refresh_token: sess.refresh_token }, auth: false })
+      .then(keepSession).finally(() => { refreshing = null; });
+    try { await refreshing; }
+    catch (e) { if (e.status) signOut(); throw e; }   // rejected by Supabase (not just offline): sign in again
+  }
+  return sess.access_token;
+}
+
+async function loadHistory(d) {
+  const rows = await sb("/rest/v1/rpc/usage_history", { method: "POST", body: { p_minutes: range } });
+  d.history = rows.map(r => [Math.floor(new Date(r.t) / 6e4),
+    r.five_hour == null ? null : +r.five_hour, r.seven_day == null ? null : +r.seven_day]);
+  histAt = Date.now(); histRange = range;
+}
 
 async function load() {
   if (local) {
@@ -178,30 +228,23 @@ async function load() {
     if (!r.ok) throw new Error("Monitor returned " + r.status);
     return r.json();
   }
-  if (Date.now() < rateLimitedUntil) return data;
-  const r = await fetch("https://api.github.com/gists/" + gist.split("/").pop(),
-    { cache: "no-store", headers: etag ? { "If-None-Match": etag } : {} });
-  if (r.status === 304) return data;
-  if (r.status === 403 || r.status === 429) {
-    rateLimitedUntil = (+r.headers.get("x-ratelimit-reset") || Date.now() / 1000 + 600) * 1000;
-    throw new Error(`GitHub rate limit reached (60 checks/hour per network). Resumes at ${fmtTime(rateLimitedUntil)}.`);
-  }
-  if (r.status === 404) throw new Error("Gist not found. Check the link from your PC's monitor.");
-  if (!r.ok) throw new Error("GitHub returned " + r.status);
-  etag = r.headers.get("etag");
-  return JSON.parse((await r.json()).files["usage.json"].content);
+  const rows = await sb("/rest/v1/usage_latest?select=updated_at,data");
+  if (!rows.length) throw new Error(`No usage yet for ${sess.email}. On your PC, run python monitor.py login and sign in with this account.`);
+  const d = { ...rows[0].data, updated: rows[0].updated_at, history: data?.history };
+  if (Date.now() - histAt > 5 * 60e3 || histRange !== range) await loadHistory(d);
+  return d;
 }
 
 async function tick() {
-  if (!local && !gist) return renderSetup();
+  if (!local && !sess) return renderSignIn();
   $("refresh").disabled = true;
   try {
     data = await load(); fetchError = null;
-    if (data) localStorage.setItem("lastData", JSON.stringify(data));
-    if (inApp && gist) window.AndroidApp.setGist(gist.split("/").pop());
+    localStorage.setItem("lastData", JSON.stringify(data));
   }
   catch (e) { fetchError = e.message; }
   $("refresh").disabled = false;
+  if (!local && !sess) return;   // signed out while refreshing
   render();
 }
 
@@ -302,10 +345,10 @@ function render() {
     </details></section>`;
   }
 
-  if (local && s.share_url) html += `<h2>Open on your phone</h2><section class="card">
-    <div class="muted">Works anywhere, not only on your Wi‑Fi. On Android, open it in Chrome, then use ⋮ → Add to Home screen.</div>
-    <div class="share"><code>${esc(s.share_url)}</code><button onclick="navigator.clipboard.writeText('${esc(s.share_url)}').then(()=>this.textContent='Copied')">Copy</button></div></section>`;
-  if (local && s.publish_error) html += `<div class="note">Not publishing for the phone: ${esc(s.publish_error)}</div>`;
+  if (local && s.sync) html += `<h2>On your phone</h2><section class="card"><div class="muted">
+    Syncing to <b style="color:var(--ink)">${esc(s.sync)}</b>. Open the Android app, or <a href="${PAGES}">${PAGES.replace("https://", "")}</a>
+    on any phone, and sign in with the same account.</div></section>`;
+  else if (local && s.sync_error) html += `<div class="note">Not syncing to your phone: ${esc(s.sync_error)}</div>`;
 
   $("app").innerHTML = html;
   const slot = $("chart-slot");
@@ -325,7 +368,8 @@ chartEl.innerHTML = `<h2>History</h2><section class="card">
 chartEl.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
   range = +b.dataset.r;
   chartEl.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
-  drawChart(true);
+  if (local || !data) return drawChart(true);
+  loadHistory(data).then(() => drawChart(true), e => { fetchError = e.message; render(); });
 });
 const H = 190, M = { l: 36, r: 80, t: 18, b: 22 };
 let geo = null;
@@ -432,30 +476,81 @@ svgEl.addEventListener("pointermove", e => {
 svgEl.addEventListener("pointerleave", hideTip);
 window.addEventListener("resize", () => { if (chartEl.isConnected) drawChart(true); });
 
-function renderSetup() {
-  $("fresh").className = "pill stale"; $("fresh-text").textContent = "Not connected";
-  $("app").innerHTML = `<section class="card"><b>Connect to your PC</b>
-    <p class="muted">This page shows the usage that the monitor on your PC publishes. On your PC, run the monitor, open
-    <code>http://localhost:8765</code> and copy the link under “Open on your phone”. Open that link here, or paste it below.</p>
-    <form id="f"><input id="g" placeholder="Paste the link or gist ID" autocomplete="off"><button>Connect</button></form></section>`;
-  $("f").onsubmit = e => {
+function renderSignIn() {
+  $("fresh").className = "pill stale"; $("fresh-text").textContent = "Signed out";
+  $("acct").hidden = true;
+  $("app").innerHTML = `<section class="card"><b>Sign in</b>
+    <p class="muted">Use the account you signed in with on your PC (<code>python monitor.py login</code>).
+    New here? Create an account, then sign in with it on your PC too.</p>
+    <form id="f"><input id="em" type="email" autocomplete="username" placeholder="Email" required>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" required minlength="6">
+    <div class="btns"><button class="primary">Sign in</button><button type="button" id="su">Create account</button></div>
+    <p id="msg" class="muted" role="status"></p></form></section>`;
+  const msg = t => { $("msg").textContent = t; };
+  const creds = () => ({ email: $("em").value.trim(), password: $("pw").value });
+  $("f").onsubmit = async e => {
     e.preventDefault();
-    const m = $("g").value.match(/[0-9a-f]{20,}/);
-    if (!m) return alert("That doesn't look like a monitor link.");
-    gist = m[0]; localStorage.setItem("gist", gist); tick();
+    msg("Signing in…");
+    try { await signIn(creds()); }
+    catch (err) { msg(/confirm/i.test(err.message) ? "Confirm your email first: click the link we sent you, then sign in." : err.message); }
+  };
+  $("su").onclick = async () => {
+    if (!$("f").reportValidity()) return;
+    msg("Creating account…");
+    try {
+      const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(PAGES), { method: "POST", body: creds(), auth: false });
+      if (s.access_token) { keepSession(s); await afterSignIn(creds()); }
+      else msg("Account created. Click the confirmation link in your email, then sign in here.");
+    } catch (err) { msg(err.message); }
   };
 }
 
+async function signIn(c) {
+  keepSession(await sb("/auth/v1/token?grant_type=password", { method: "POST", body: c, auth: false }));
+  await afterSignIn(c);
+}
+
+// The Android app's widget and alerts get their own session, so the page and the app never
+// invalidate each other's refresh tokens.
+async function afterSignIn(c) {
+  if (inApp) {
+    const s = await sb("/auth/v1/token?grant_type=password", { method: "POST", body: c, auth: false });
+    window.AndroidApp.setSession(s.refresh_token);
+  }
+  showAccount();
+  tick();
+}
+
+function showAccount() {
+  $("acct").hidden = local || !sess;
+  if (sess) $("who").textContent = sess.email || "";
+}
+
+// Returning from the email confirmation link: Supabase puts the session in the URL fragment.
+async function sessionFromUrl() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.get("access_token")) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  keepSession({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_at: +h.get("expires_at") });
+  try { sess.email = (await sb("/auth/v1/user")).email; keepSession(sess); } catch {}
+}
+
 $("refresh").onclick = tick;
+$("so").onclick = e => { e.preventDefault(); signOut(); };
 document.addEventListener("toggle", e => { if (e.target.id === "svc") svcOpen = e.target.open; }, true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
-setInterval(() => { if (!document.hidden) tick(); }, 60e3);   // only poll while visible (saves GitHub rate limit)
+setInterval(() => { if (!document.hidden) tick(); }, 60e3);   // only poll while visible
 setInterval(() => { if (data && !document.hidden) render(); }, 15e3); // keep countdowns current
 if (!inApp && !/iPhone|iPad/.test(navigator.userAgent)) $("getapp").hidden = false;
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
   navigator.serviceWorker.register("sw.js");
-if (data) render();
-tick();
+(async () => {
+  if (!local) await sessionFromUrl();
+  if (inApp && sess && !window.AndroidApp.hasSession()) return signOut();   // give the app its own session
+  showAccount();
+  if (data && (local || sess)) render();
+  tick();
+})();
 </script>
 </body>
 </html>

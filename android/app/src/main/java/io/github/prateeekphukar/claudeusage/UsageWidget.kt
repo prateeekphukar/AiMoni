@@ -39,7 +39,7 @@ class UsageWidget : AppWidgetProvider() {
             row(ctx, v, R.id.label2, R.id.pct2, R.id.bar2, R.id.reset2, u?.limits?.getOrNull(1), "Weekly")
             val updated = u?.updated
             v.setTextViewText(R.id.footer, when {
-                UsageRepo.gist(ctx) == null -> "Tap to connect to your PC"
+                !UsageRepo.signedIn(ctx) -> "Tap to sign in"
                 updated == null -> "Loading…"
                 System.currentTimeMillis() - updated > UsageRepo.STALE_MS -> "⚠ PC offline · last update ${Format.time(ctx, updated)}"
                 else -> "Updated ${Format.time(ctx, updated)}"

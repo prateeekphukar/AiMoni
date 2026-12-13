@@ -16,8 +16,15 @@ import java.util.concurrent.TimeUnit
 class UsageWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
     override fun doWork(): Result {
         val ctx = applicationContext
-        val gist = UsageRepo.gist(ctx) ?: return Result.success()
-        val raw = try { UsageRepo.fetch(gist) } catch (e: Exception) { return Result.retry() }
+        if (!UsageRepo.signedIn(ctx)) return Result.success()
+        val raw = try {
+            UsageRepo.fetch(ctx) ?: return Result.success()   // signed in, but the PC hasn't synced yet
+        } catch (e: SignedOutException) {
+            UsageWidget.updateAll(ctx)
+            return Result.success()
+        } catch (e: Exception) {
+            return Result.retry()
+        }
         val usage = try { UsageRepo.parse(raw) } catch (e: Exception) { return Result.failure() }
         UsageRepo.prefs(ctx).edit().putString("last", raw).apply()
         UsageWidget.updateAll(ctx)

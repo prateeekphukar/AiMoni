@@ -1,0 +1,55 @@
+-- Claude Usage Monitor: run this in your Supabase project's SQL Editor to host your own copy.
+
+-- Latest snapshot per user: overwritten every minute by the PC monitor, read by the phone apps.
+create table public.usage_latest (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  updated_at timestamptz not null default now(),
+  data jsonb not null
+);
+
+-- Every reading, kept for history: written when the numbers change, and at least every 5 minutes.
+create table public.usage_readings (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  recorded_at timestamptz not null default now(),
+  five_hour numeric,
+  five_hour_resets_at timestamptz,
+  seven_day numeric,
+  seven_day_resets_at timestamptz,
+  seven_day_opus numeric,
+  seven_day_sonnet numeric,
+  subscription jsonb not null           -- full raw response, so no detail is lost
+);
+create index usage_readings_user_time on public.usage_readings (user_id, recorded_at desc);
+
+-- Each account can only see and write its own rows.
+alter table public.usage_latest enable row level security;
+alter table public.usage_readings enable row level security;
+
+create policy "own latest: read" on public.usage_latest for select to authenticated using ((select auth.uid()) = user_id);
+create policy "own latest: insert" on public.usage_latest for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "own latest: update" on public.usage_latest for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "own readings: read" on public.usage_readings for select to authenticated using ((select auth.uid()) = user_id);
+create policy "own readings: insert" on public.usage_readings for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "own readings: delete" on public.usage_readings for delete to authenticated using ((select auth.uid()) = user_id);
+
+revoke all on public.usage_latest, public.usage_readings from anon;
+grant select, insert, update on public.usage_latest to authenticated;
+grant select, insert, delete on public.usage_readings to authenticated;
+
+-- History for the chart, bucketed so 7 days stays under the API's 1,000-row limit.
+create function public.usage_history(p_minutes int default 1440)
+returns table (t timestamptz, five_hour numeric, seven_day numeric)
+language sql stable security invoker set search_path = ''
+as $$
+  select date_bin(make_interval(mins => greatest(5, p_minutes / 700)), r.recorded_at, timestamptz '2000-01-01') as t,
+         max(r.five_hour), max(r.seven_day)
+  from public.usage_readings r
+  where r.user_id = (select auth.uid())
+    and r.recorded_at > now() - make_interval(mins => least(p_minutes, 527040))
+  group by 1
+  order by 1
+$$;
+revoke execute on function public.usage_history(int) from public, anon;
+grant execute on function public.usage_history(int) to authenticated;

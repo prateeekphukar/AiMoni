@@ -17,7 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
-/** Shows the hosted dashboard. The page hands the gist ID to the app so the widget and alerts can use it. */
+/** Shows the hosted dashboard. When you sign in there, the page gives the app its own session for the widget and alerts. */
 class MainActivity : Activity() {
     private lateinit var web: WebView
 
@@ -67,6 +67,11 @@ class MainActivity : Activity() {
         if (intent.data != null) web.loadUrl(startUrl(intent))
     }
 
+    override fun onStop() {
+        super.onStop()
+        UsageWidget.updateAll(this)
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
@@ -77,19 +82,27 @@ class MainActivity : Activity() {
         if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
     }
 
+    /** Opens links to the site (such as the email confirmation link, with its sign-in fragment) inside the app. */
     private fun startUrl(i: Intent?): String {
-        i?.data?.getQueryParameter("gist")?.substringAfterLast('/')?.let { saveGist(it) }
-        return UsageRepo.SITE + (UsageRepo.gist(this)?.let { "?gist=$it" } ?: "")
+        val u = i?.data
+        return if (u != null && u.host == "prateeekphukar.github.io") u.toString() else UsageRepo.SITE
     }
 
-    private fun saveGist(id: String) {
-        if (!id.matches(Regex("[0-9a-f]{20,40}")) || id == UsageRepo.gist(this)) return
-        UsageRepo.prefs(this).edit().putString("gist", id).remove("last").apply()
-        UsageWorker.runNow(this)
-    }
-
+    /** Called by the page. The app keeps its own Supabase session for the widget and alerts. */
     inner class Bridge {
         @JavascriptInterface
-        fun setGist(id: String) = saveGist(id)
+        fun setSession(refreshToken: String) {
+            UsageRepo.saveSession(this@MainActivity, refreshToken)
+            UsageWorker.runNow(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun hasSession(): Boolean = UsageRepo.signedIn(this@MainActivity)
+
+        @JavascriptInterface
+        fun signOut() {
+            UsageRepo.signOut(this@MainActivity)
+            UsageWidget.updateAll(this@MainActivity)
+        }
     }
 }

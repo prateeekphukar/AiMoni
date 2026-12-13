@@ -1,6 +1,6 @@
 """Claude usage monitor: serves a dashboard (PC + Android on same Wi-Fi) that refreshes every 60s.
 
-Data sources:
+Data sources (also uploaded each minute to a secret gist for the GitHub Pages site; PUBLISH=0 disables):
   1. Claude subscription limits (5-hour + weekly) via the OAuth token Claude Code stores in
      ~/.claude/.credentials.json  (same endpoint Claude Code's /usage uses; undocumented, may change).
   2. Anthropic API spend this month (optional) via an Admin API key in env ANTHROPIC_ADMIN_KEY.
@@ -11,6 +11,7 @@ Only usage numbers are served; tokens never leave this process.
 import json
 import os
 import socket
+import subprocess
 import threading
 import time
 import urllib.request
@@ -22,6 +23,8 @@ PORT = int(os.environ.get("PORT", "8765"))
 INTERVAL = 60
 CREDS = Path(os.environ.get("CLAUDE_CREDENTIALS", Path.home() / ".claude" / ".credentials.json"))
 HERE = Path(__file__).parent
+GIST_FILE = HERE / "gist.txt"  # "<user>/<gist id>" of the secret gist we publish to (gitignored)
+PAGES = os.environ.get("PAGES_URL", "https://{user}.github.io/claude-usage-monitor/")
 
 state = {"updated": None}
 
@@ -61,6 +64,36 @@ def fetch_status():
     }
 
 
+_gh_token = None
+
+
+def github(method, path, body=None):
+    global _gh_token
+    if not _gh_token:
+        _gh_token = os.environ.get("GITHUB_TOKEN") or subprocess.run(
+            ["gh", "auth", "token"], capture_output=True, text=True, check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
+    req = urllib.request.Request(
+        "https://api.github.com" + path, method=method, data=json.dumps(body).encode(),
+        headers={"Authorization": f"Bearer {_gh_token}", "Accept": "application/vnd.github+json",
+                 "User-Agent": "claude-usage-monitor"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode())
+
+
+def publish():
+    """Upload usage (numbers only, no tokens) to a secret gist that the GitHub Pages site reads."""
+    files = {"usage.json": {"content": json.dumps({k: v for k, v in state.items() if k != "share_url"})}}
+    if GIST_FILE.exists():
+        gist = GIST_FILE.read_text().strip()
+        github("PATCH", "/gists/" + gist.split("/")[1], {"files": files})
+    else:
+        g = github("POST", "/gists", {"public": False, "description": "Claude usage monitor data", "files": files})
+        gist = f"{g['owner']['login']}/{g['id']}"
+        GIST_FILE.write_text(gist)
+    state["share_url"] = PAGES.format(user=gist.split("/")[0]) + "?gist=" + gist
+
+
 def refresh():
     for name, fn in (("subscription", fetch_subscription), ("api", fetch_api_cost), ("status", fetch_status)):
         try:
@@ -69,6 +102,12 @@ def refresh():
         except Exception as e:  # keep last good value, show the error
             state[name + "_error"] = f"{type(e).__name__}: {e}"
     state["updated"] = datetime.now(timezone.utc).isoformat()
+    if os.environ.get("PUBLISH", "1") != "0":
+        try:
+            publish()
+            state.pop("publish_error", None)
+        except Exception as e:
+            state["publish_error"] = f"{type(e).__name__}: {e}"
 
 
 def loop():

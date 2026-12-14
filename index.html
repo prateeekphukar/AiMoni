@@ -250,6 +250,13 @@
   .heat-key i.h1 { --k: 34%; } .heat-key i.h3 { --k: 67%; } .heat-key i.h5 { --k: 100%; }
   .busy { font-size: 13px; margin: 10px 0 0; }
   .vs { font-size: 12px; margin-top: 3px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+  .chips button { flex: 1; min-width: 0; padding: 6px 0; border-radius: 999px; font-variant-numeric: tabular-nums; }
+  .chips button[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+  .quiet { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .quiet select { font: inherit; font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--hair); background: var(--page); color: var(--ink); }
+  .alerts .small { font-size: 13px; margin: 12px 0 0; }
+  .alerts .device { border-top: 1px solid var(--hair); margin-top: 14px; padding-top: 14px; }
 
   /* Motion: cells sweep in, lines draw and bars grow, but only once you scroll to them */
   .heat.anim i { animation: pop .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--x) * 16ms + var(--y) * 30ms); }
@@ -309,8 +316,9 @@ let sess = null;
 try { sess = JSON.parse(localStorage.getItem("sb_session")); data = JSON.parse(localStorage.getItem("lastData")); } catch {}
 localStorage.removeItem("gist");   // from the old gist-based version
 
-async function sb(path, { method = "GET", body, auth = true } = {}) {
+async function sb(path, { method = "GET", body, auth = true, prefer } = {}) {
   const headers = { apikey: SB_KEY, "Content-Type": "application/json" };
+  if (prefer) headers.Prefer = prefer;
   if (auth) headers.Authorization = "Bearer " + await accessToken();
   const r = await fetch(SB_URL + path, { method, headers, body: body && JSON.stringify(body), cache: "no-store" });
   const j = r.status === 204 ? null : await r.json().catch(() => null);
@@ -572,6 +580,85 @@ function setupHtml() {
     </ol></section>`;
 }
 
+// ---------- alerts: levels and quiet hours (used by Windows, Android and push), and push on this device ----------
+const VAPID = "BOePOHHnIdtTtmpGb-mN1yPHYpLVL_LakhHPVHmBrQLIFhlVE_A9stZGQ7_i4M_aobNCoYtptISFtolaJSfVQVE";
+const LEVELS = [50, 60, 70, 80, 90, 95], QUIET = { "": "Off", "22-7": "10 pm to 7 am", "23-8": "11 pm to 8 am", "0-9": "Midnight to 9 am" };
+let alertCfg = null, pushOn = null, alertMsg = "";
+const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const iosBrowser = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
+async function loadAlerts() {
+  if (local || !sess) return;
+  try { alertCfg = (await sb("/rest/v1/alert_settings?select=levels,quiet_start,quiet_end"))[0] || { levels: [80, 95], quiet_start: null, quiet_end: null }; }
+  catch { alertCfg = { levels: [80, 95], quiet_start: null, quiet_end: null }; }
+  if (canPush && !inApp) {
+    const reg = await navigator.serviceWorker.getRegistration();
+    pushOn = !!(reg && await reg.pushManager.getSubscription()) && Notification.permission === "granted";
+  }
+  render();
+}
+async function saveAlerts(change) {
+  Object.assign(alertCfg, change);
+  render();
+  try {
+    await sb("/rest/v1/alert_settings?on_conflict=user_id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+      body: { levels: alertCfg.levels, quiet_start: alertCfg.quiet_start, quiet_end: alertCfg.quiet_end, tz: Intl.DateTimeFormat().resolvedOptions().timeZone } });
+    alertMsg = "Saved. Your computer and phones use it from their next update.";
+  } catch (e) { alertMsg = "Couldn't save: " + e.message; }
+  render();
+}
+const u8 = b64 => Uint8Array.from(atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4)), c => c.charCodeAt(0));
+async function setPush(on) {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (on) {
+      if (await Notification.requestPermission() !== "granted") throw new Error("notifications are blocked for this site. Allow them in your browser's settings, then try again.");
+      sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VAPID) });
+      const j = sub.toJSON();
+      await sb("/rest/v1/push_subscriptions?on_conflict=endpoint", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+        body: { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth } });
+      alertMsg = "Alerts are on for this device.";
+    } else if (sub) {
+      await sb("/rest/v1/push_subscriptions?endpoint=eq." + encodeURIComponent(sub.endpoint), { method: "DELETE" });
+      await sub.unsubscribe();
+      alertMsg = "Alerts are off for this device.";
+    }
+    pushOn = on;
+  } catch (e) { alertMsg = "Couldn't change alerts: " + e.message; }
+  render();
+}
+function alertsHtml() {
+  if (!alertCfg) return "";
+  const q = alertCfg.quiet_start == null ? "" : `${alertCfg.quiet_start}-${alertCfg.quiet_end}`;
+  const device = inApp ? `<p class="muted flush">This phone uses the Android app's own alerts. You can turn them off in Android's settings.</p>`
+    : iosBrowser ? `<p class="muted flush">To get alerts on iPhone, add this page to your Home Screen first (<b>Share → Add to Home Screen</b>), open it from there, and turn alerts on.</p>`
+    : !canPush ? `<p class="muted flush">This browser can't show alerts. Chrome, Edge, Firefox and Safari can.</p>`
+    : pushOn ? `<div class="btns"><span class="badge s-good"><span class="ic" aria-hidden="true">✓</span>Alerts on for this device</span><button type="button" id="push-off" class="link">Turn off</button></div>`
+    : `<div class="btns"><button type="button" id="push-on" class="primary">Turn on alerts on this device</button></div>`;
+  return `<div class="sec-head"><h2>Alerts</h2></div><section class="card alerts">
+    <div class="muted">Alert me when a limit reaches</div>
+    <div class="chips" role="group" aria-label="Alert levels">${LEVELS.map(l => `<button type="button" data-level="${l}" aria-pressed="${alertCfg.levels.includes(l)}">${l}%</button>`).join("")}</div>
+    <label class="quiet"><span class="muted">Quiet hours</span><select id="quiet">${Object.entries(QUIET).map(([v, t]) => `<option value="${v}" ${v === q ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <p class="muted small">Also when a limit resets after you passed the first level. Used by the Windows and Android apps and by alerts on this device.</p>
+    <div class="device">${device}</div>
+    <p class="muted small" role="status">${esc(alertMsg)}</p></section>`;
+}
+document.addEventListener("click", e => {
+  const l = e.target.closest?.("[data-level]");
+  if (l) {
+    const v = +l.dataset.level, lv = alertCfg.levels.includes(v) ? alertCfg.levels.filter(x => x !== v) : [...alertCfg.levels, v].sort((a, b) => a - b);
+    if (!lv.length) { alertMsg = "Keep at least one level."; return render(); }
+    return saveAlerts({ levels: lv });
+  }
+  if (e.target.id === "push-on") setPush(true);
+  if (e.target.id === "push-off") setPush(false);
+});
+document.addEventListener("change", e => {
+  if (e.target.id !== "quiet") return;
+  const [a, b] = e.target.value ? e.target.value.split("-").map(Number) : [null, null];
+  saveAlerts({ quiet_start: a, quiet_end: b });
+});
+
 // ---------- render ----------
 const PROV = { claude: "Claude", chatgpt: "ChatGPT" };
 const plan = p => p ? p.charAt(0).toUpperCase() + p.slice(1).replace(/_/g, " ") : "";
@@ -669,6 +756,8 @@ codex login</pre>
   if (s.api) add("api", `<h2>Anthropic API</h2><section class="card stat"><span>Spend this month</span>
     <span class="val num">$${s.api.month_usd.toFixed(2)}</span></section>`);
   else if (s.api_error) add("api", `<h2>Anthropic API</h2><div class="note crit">${esc(s.api_error)}</div>`);
+
+  if (!local && sess) add("alerts", alertsHtml());
 
   const st = s.status;
   if (st) {
@@ -1084,6 +1173,7 @@ async function signIn(c) {
 function afterSignIn() {
   showAccount();
   tick();
+  loadAlerts();
 }
 
 function showAccount() {
@@ -1225,6 +1315,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   showAccount();
   if (data && (local || sess)) render();
   tick();
+  loadAlerts();
 })();
 </script>
 </body>

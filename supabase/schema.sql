@@ -74,3 +74,42 @@ $$;
 
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- Alert levels and quiet hours, chosen on any device and used by all of them.
+create table if not exists public.alert_settings (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  levels smallint[] not null default '{80,95}' check (cardinality(levels) between 1 and 6 and 0 < all(levels) and 100 >= all(levels)),
+  quiet_start smallint check (quiet_start between 0 and 23),
+  quiet_end smallint check (quiet_end between 0 and 23),
+  tz text not null default 'UTC' check (length(tz) <= 64),
+  updated_at timestamptz not null default now()
+);
+alter table public.alert_settings enable row level security;
+create policy "own settings: read" on public.alert_settings for select to authenticated using ((select auth.uid()) = user_id);
+create policy "own settings: add" on public.alert_settings for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "own settings: change" on public.alert_settings for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Browsers and iPhones that asked for push alerts. The push function (supabase/functions/push) sends to them.
+create table if not exists public.push_subscriptions (
+  endpoint text primary key check (endpoint like 'https://%' and length(endpoint) <= 1000),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  p256dh text not null check (length(p256dh) <= 200),
+  auth text not null check (length(auth) <= 100),
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subscriptions_user on public.push_subscriptions (user_id);
+alter table public.push_subscriptions enable row level security;
+create policy "own devices: read" on public.push_subscriptions for select to authenticated using ((select auth.uid()) = user_id);
+create policy "own devices: add" on public.push_subscriptions for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "own devices: change" on public.push_subscriptions for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "own devices: remove" on public.push_subscriptions for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- Which push alerts were already sent, per limit and window. Only the push function (service role) uses it.
+create table if not exists public.push_state (
+  user_id uuid not null references auth.users on delete cascade,
+  key text not null,
+  reset_at timestamptz,
+  level smallint not null default 0,
+  primary key (user_id, key)
+);
+alter table public.push_state enable row level security;

@@ -28,6 +28,7 @@ class UsageWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) 
         val usage = try { UsageRepo.parse(raw) } catch (e: Exception) { return Result.failure() }
         UsageRepo.prefs(ctx).edit().putString("last", raw).apply()
         UsageWidget.updateAll(ctx)
+        try { UsageRepo.syncAlertSettings(ctx) } catch (e: Exception) { }   // keep the last settings if this fails
         Alerts.check(ctx, usage)
         return Result.success()
     }

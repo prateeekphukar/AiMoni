@@ -72,6 +72,18 @@ class Alerts(TempFiles):
         self.step(30, in_hours(1))
         self.assertEqual(self.step(1, in_hours(6)), [])
 
+    def test_chosen_levels_and_quiet_hours(self):
+        self.addCleanup(monitor.alert_prefs.update, dict(monitor.alert_prefs))
+        monitor.alert_prefs.update(levels=(50,), quiet_start=None, quiet_end=None)
+        r = in_hours(3)
+        self.assertEqual(self.step(55, r), ["5-hour session usage at 55%"])
+        self.assertEqual(self.step(90, r), [], "80 and 95 aren't chosen")
+        h = monitor.datetime.now().hour   # quiet for the hour we're in: crossed silently, and not repeated afterwards
+        monitor.alert_prefs.update(levels=(50, 95), quiet_start=h, quiet_end=(h + 1) % 24)
+        self.assertEqual(self.step(96, r), [])
+        monitor.alert_prefs.update(quiet_start=None, quiet_end=None)
+        self.assertEqual(self.step(97, r), [])
+
 
 class RateLimit(TempFiles):
     def test_backs_off_and_keeps_last_numbers(self):
@@ -188,7 +200,8 @@ class Sync(TempFiles):
         self.run_minutes(2)
         self.fail = False
         self.run_minutes(1)
-        self.assertEqual(self.calls, ["/rest/v1/usage_latest", "/rest/v1/usage_readings"])
+        self.assertEqual(self.calls, ["/rest/v1/usage_latest", "/rest/v1/usage_readings",
+                                      "/rest/v1/alert_settings", "/functions/v1/push"])   # then settings and phone alerts
 
     def test_rate_limited_save_waits_for_fresh_numbers(self):
         monitor.state["subscription_error"] = "rate-limited"

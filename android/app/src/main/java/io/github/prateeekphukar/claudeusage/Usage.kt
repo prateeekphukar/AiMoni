@@ -76,6 +76,19 @@ object UsageRepo {
         }
     }
 
+    /** Copies the alert levels and quiet hours chosen on the dashboard, for [Alerts]. */
+    fun syncAlertSettings(ctx: Context) {
+        val rows = org.json.JSONArray(request("GET", "/rest/v1/alert_settings?select=levels,quiet_start,quiet_end", null, accessToken(ctx)))
+        val e = prefs(ctx).edit().remove("levels").remove("quiet_start").remove("quiet_end")
+        if (rows.length() > 0) {
+            val o = rows.getJSONObject(0)
+            val l = o.getJSONArray("levels")
+            e.putString("levels", (0 until l.length()).map { l.getInt(it) }.sorted().joinToString(","))
+            if (!o.isNull("quiet_start") && !o.isNull("quiet_end")) e.putInt("quiet_start", o.getInt("quiet_start")).putInt("quiet_end", o.getInt("quiet_end"))
+        }
+        e.apply()
+    }
+
     class HttpException(val code: Int) : IOException("Supabase returned $code")
 
     private fun request(method: String, path: String, body: JSONObject?, token: String?): String {

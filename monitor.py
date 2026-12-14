@@ -209,7 +209,30 @@ def sync():
                "openai_five_hour": openai_pct("five_hour"), "openai_seven_day": openai_pct("seven_day")}
         sb("POST", "/rest/v1/usage_readings", row, s["access_token"], "return=minimal")
         _last_sync = time.time()   # only a fresh history row counts as this 5 minutes' save
+        after_save(s["access_token"])
     state["sync"] = s["email"]
+
+
+def after_save(token):
+    """Load the person's alert settings, and let the push function alert their phones. Neither may stop syncing."""
+    try:
+        rows = sb("GET", "/rest/v1/alert_settings?select=levels,quiet_start,quiet_end", None, token)
+        if rows:
+            alert_prefs.update(rows[0], levels=tuple(sorted(rows[0]["levels"])) or THRESHOLDS)
+    except Exception as e:
+        log.warning("couldn't read alert settings: %s", e)
+    try:
+        sb("POST", "/functions/v1/push", {}, token)
+    except Exception as e:
+        log.warning("push alerts: %s", e)
+
+
+def quiet_now():
+    a, b = alert_prefs["quiet_start"], alert_prefs["quiet_end"]
+    if a is None or b is None:
+        return False
+    h = datetime.now().hour
+    return a <= h < b if a <= b else h >= a or h < b
 
 
 def login():
@@ -349,7 +372,8 @@ _refresh_lock = threading.Lock()
 
 # ---------- Windows notifications: once per window at 80% and 95%, and when a heavily used limit resets ----------
 ALERTS_FILE = HERE / "alerts.json"  # {limit: {"reset": unix seconds, "level": 0/80/95}} (gitignored)
-THRESHOLDS = (80, 95)
+THRESHOLDS = (80, 95)   # default alert levels; the person can choose others on the dashboard (alert_settings)
+alert_prefs = {"levels": THRESHOLDS, "quiet_start": None, "quiet_end": None}
 LABELS = {"five_hour": "5-hour session", "seven_day": "Weekly · all models", "seven_day_opus": "Weekly · Opus",
           "seven_day_sonnet": "Weekly · Sonnet", "seven_day_oauth_apps": "Weekly · apps"}
 
@@ -391,6 +415,7 @@ def check_alerts(sub, name=""):
         seen = json.loads(ALERTS_FILE.read_text())
     except (OSError, ValueError):
         seen = {}
+    levels = alert_prefs["levels"]
     for key, u in sub.items():
         if not isinstance(u, dict) or key == "extra_usage" or not u.get("resets_at") or u.get("utilization") is None:
             continue
@@ -401,14 +426,15 @@ def check_alerts(sub, name=""):
         old = seen.get(store, {"reset": 0, "level": 0})
         level = old["level"]
         if not old["reset"] or reset - old["reset"] > 600:  # a new window has started
-            if old["reset"] and level >= THRESHOLDS[0]:
+            if old["reset"] and level >= levels[0] and not quiet_now():
                 toast(f"{what} limit has reset", f"Your full {label(key).lower()} allowance is back.")
             level = 0
             old["reset"] = reset
-        crossed = max([t for t in THRESHOLDS if pct >= t], default=0)
+        crossed = max([t for t in levels if pct >= t], default=0)
         if crossed > level:
             at = datetime.fromtimestamp(reset).strftime("%a %H:%M")
-            toast(f"{what} usage at {round(pct)}%", f"Resets in {fmt_dur(reset - time.time())}, at {at}")
+            if not quiet_now():
+                toast(f"{what} usage at {round(pct)}%", f"Resets in {fmt_dur(reset - time.time())}, at {at}")
             level = crossed
         seen[store] = {"reset": old["reset"], "level": level}
     ALERTS_FILE.write_text(json.dumps(seen))

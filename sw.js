@@ -1,6 +1,6 @@
 // Offline support: keep the app shell cached. Usage data is never cached here;
 // the page keeps the last numbers itself and shows them when offline.
-const CACHE = "claude-usage-v18";
+const CACHE = "claude-usage-v19";
 const SHELL = ["./", "index.html", "manifest.json", "icons/favicon.png", "icons/icon-192.png",
   "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 
@@ -23,4 +23,16 @@ self.addEventListener("fetch", e => {
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })
     .then(r => r || caches.match("index.html"))));
+});
+
+// Alerts pushed by the server (supabase/functions/push) when a limit passes one of your levels.
+self.addEventListener("push", e => {
+  const m = e.data ? e.data.json() : {};
+  e.waitUntil(self.registration.showNotification(m.title || "Usage Monitor",
+    { body: m.body || "", tag: m.tag, icon: "icons/icon-192.png", badge: "icons/favicon.png", data: { url: m.url || "./" } }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws =>
+    ws.length ? ws[0].focus() : clients.openWindow(e.notification.data?.url || "./")));
 });

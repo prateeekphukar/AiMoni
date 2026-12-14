@@ -239,6 +239,9 @@ const SB_URL = "https://txrfeuamdnpwnerwbvxk.supabase.co", SB_KEY = "sb_publisha
 const PAGES = "https://prateeekphukar.github.io/claude-usage-monitor/";
 const local = location.protocol === "http:" && !location.hostname.endsWith("github.io");
 const inApp = !!window.AndroidApp;
+// Where sign-in links come back to: this same website (GitHub Pages, Vercel or Cloudflare), or, from the PC's own
+// dashboard (which can't show the confirmation page), the public website.
+const SITE = local ? PAGES : location.origin + location.pathname.replace(/[^/]*$/, "");
 let svcOpen = null; // user's choice for the services list, kept across re-renders
 let data = null, fetchError = null, histAt = 0, histRange = 0, refreshing = null;
 let sess = null;
@@ -323,7 +326,7 @@ const providerButtons = () => `<div id="providers" class="providers">${enabledPr
 
 function oauth(provider) {
   if (inApp) return window.AndroidApp.oauth(provider);   // Google refuses sign-in inside app web views
-  const back = local ? location.origin + "/" : PAGES;
+  const back = local ? location.origin + "/" : SITE;
   location.href = `${SB_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(back)}`;
 }
 document.addEventListener("click", e => {
@@ -355,7 +358,7 @@ function wirePcSignIn() {
     if (!f.reportValidity()) return;
     busy(true); msg("Creating account…");
     try {
-      const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(PAGES + "confirmed.html"), { method: "POST", body: creds(), auth: false });
+      const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(SITE + "confirmed.html"), { method: "POST", body: creds(), auth: false });
       if (s.access_token) await handToMonitor(s);
       else msg("Account created. Click the confirmation link in your email, then come back and tap Sign in.");
     } catch (err) { msg(err.message); }
@@ -749,7 +752,7 @@ function renderSignIn() {
     if (!$("f").reportValidity()) return;
     msg("Creating account…"); busy(true);
     try {
-      const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(PAGES + "confirmed.html"), { method: "POST", body: creds(), auth: false });
+      const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(SITE + "confirmed.html"), { method: "POST", body: creds(), auth: false });
       if (s.access_token) { keepSession(s); afterSignIn(); }
       else msg("Account created. Click the confirmation link in your email, then sign in here.");
     } catch (err) { msg(err.message); }
@@ -760,7 +763,7 @@ function renderSignIn() {
     if (!email || !$("em").checkValidity()) { $("em").focus(); return msg("Enter your email above, then tap Forgot password."); }
     msg("Sending…");
     try {
-      await sb("/auth/v1/recover?redirect_to=" + encodeURIComponent(PAGES), { method: "POST", body: { email }, auth: false });
+      await sb("/auth/v1/recover?redirect_to=" + encodeURIComponent(SITE), { method: "POST", body: { email }, auth: false });
       msg(`If ${email} has an account, a link to reset the password is on its way. Open it on this device.`);
     } catch (err) { msg(err.message); }
   };
@@ -850,7 +853,7 @@ function openMyData() {
   dlg.innerHTML = `<button class="x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
     <h3 id="dlg-title">Your data</h3>
     <p class="muted">Signed in as <b style="color:var(--ink)">${esc(sess?.email || "you")}</b>. Your usage readings are stored in Supabase,
-      visible only to you. <a href="${PAGES}privacy.html">Privacy policy</a></p>
+      visible only to you. <a href="${SITE}privacy.html">Privacy policy</a></p>
     <div class="btns"><button id="dl" class="primary">Download my data</button></div>
     <p id="dlmsg" class="muted" role="status"></p>
     <div class="zone"><b>Delete account</b>

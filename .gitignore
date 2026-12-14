@@ -11,3 +11,6 @@ last_usage.json
 alerts.json
 monitor.log
 monitor.log.1
+dist/
+.vercel/
+.wrangler/

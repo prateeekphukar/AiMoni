@@ -199,5 +199,41 @@ class Sync(TempFiles):
         self.assertEqual(self.calls.count("/rest/v1/usage_readings"), 1)
 
 
+
+class ChatGPT(TempFiles):
+    """ChatGPT's usage response (shape from OpenAI's Codex source) becomes the same limits as Claude's."""
+
+    RAW = {"plan_type": "plus", "rate_limit": {
+        "primary_window": {"used_percent": 42, "limit_window_seconds": 18000, "reset_after_seconds": 3600, "reset_at": 1765720800},
+        "secondary_window": {"used_percent": 7, "limit_window_seconds": 604800, "reset_after_seconds": 86400, "reset_at": 1766000000}}}
+
+    def test_windows_become_five_hour_and_weekly(self):
+        o = monitor.parse_openai(self.RAW)
+        self.assertEqual(o["plan"], "plus")
+        self.assertEqual(o["limits"]["five_hour"]["utilization"], 42.0)
+        self.assertEqual(o["limits"]["seven_day"]["utilization"], 7.0)
+        self.assertEqual(o["limits"]["five_hour"]["resets_at"], "2025-12-14T14:00:00+00:00")
+
+    def test_unknown_window_and_missing_parts(self):
+        o = monitor.parse_openai({"rate_limit": {"primary_window": {"used_percent": 5, "limit_window_seconds": 3600, "reset_at": 0},
+                                                 "secondary_window": None}})
+        self.assertEqual(list(o["limits"]), ["window_60m"])
+        self.assertEqual(monitor.parse_openai({})["limits"], {})
+
+    def test_not_connected_without_codex_login(self):
+        self.addCleanup(setattr, monitor, "CODEX_AUTH", monitor.CODEX_AUTH)
+        monitor.CODEX_AUTH = Path(self.dir.name) / "missing.json"
+        self.assertIsNone(monitor.fetch_openai())
+
+    def test_chatgpt_alerts_are_kept_apart_from_claude(self):
+        shown = []
+        self.addCleanup(setattr, monitor, "toast", monitor.toast)
+        monitor.toast = lambda title, text: shown.append(title)
+        limit = {"five_hour": {"utilization": 85, "resets_at": in_hours(2)}}
+        monitor.check_alerts(limit)
+        monitor.check_alerts(limit, name="ChatGPT")
+        self.assertEqual(shown, ["5-hour session usage at 85%", "ChatGPT 5-hour session usage at 85%"])
+
+
 if __name__ == "__main__":
     unittest.main()

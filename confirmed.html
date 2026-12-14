@@ -51,23 +51,17 @@
   .small { font-size: 13px; margin-top: 16px; }
   [hidden] { display: none !important; }
 
-  /* a little confetti on success */
-  .confetti { position: absolute; inset: 0; pointer-events: none; }
-  .confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; opacity: 0;
-    animation: fall 1.8s ease-in forwards; }
-  @keyframes fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(420px) rotate(540deg); } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; }
-    .badge path { stroke-dashoffset: 0; } .confetti { display: none; } }
+    .badge path { stroke-dashoffset: 0; } }
 </style>
 </head>
 <body>
 <main class="card" aria-live="polite">
-  <div class="confetti" id="confetti" aria-hidden="true"></div>
 
   <!-- shown after a successful confirmation -->
   <section id="ok" hidden>
     <div class="badge" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 44 44"><path d="M11 23l7 7 15-16" stroke="var(--good)"/></svg></div>
-    <h1>Email confirmed! 🎉</h1>
+    <h1>Email confirmed</h1>
     <p id="who">Your account is ready.</p>
     <p>Sign in with your email and password to start syncing.</p>
     <div class="timer" id="timer" role="timer" aria-label="Taking you to sign in">
@@ -118,7 +112,6 @@ if (h.get("type") === "recovery") {
   $("why").textContent = error.replace(/\+/g, " ") + ".";
 } else if (token) {
   $("ok").hidden = false;
-  confetti();
   // Show who was confirmed, then end this sign-in: you sign in yourself on the next page, wherever you like.
   fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: "Bearer " + token } })
     .then(r => r.ok ? r.json() : null).then(u => { if (u?.email) $("who").innerHTML = `<b>${u.email.replace(/[<>&"]/g, "")}</b> is ready to go.`; })
@@ -146,17 +139,6 @@ function countdown() {
     $("status").textContent = "Staying here. Tap Sign in now when you're ready.";
     $("stay").hidden = true;
   };
-}
-
-function confetti() {
-  const colors = ["#338ced", "#f47230", "#fbb315", "#a78bfa", "#0aac23", "#f9a8d4"];
-  for (let i = 0; i < 36; i++) {
-    const c = document.createElement("i");
-    c.style.left = Math.random() * 100 + "%";
-    c.style.background = colors[i % colors.length];
-    c.style.animationDelay = Math.random() * .6 + "s";
-    $("confetti").append(c);
-  }
 }
 </script>
 </body>

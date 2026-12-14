@@ -1,14 +1,16 @@
-"""Claude usage monitor: serves a dashboard on this PC and syncs your usage to Supabase every 60s.
+"""Usage monitor: serves a dashboard on this PC and saves your Claude and ChatGPT usage to Supabase every 5 minutes.
 
 Run `python monitor.py login` once to sign in to Supabase; the phone apps then sign in with the same account.
 
 Data sources:
   1. Claude subscription limits (5-hour + weekly) via the OAuth token Claude Code stores in
      ~/.claude/.credentials.json  (same endpoint Claude Code's /usage uses; undocumented, may change).
-  2. Anthropic API spend this month (optional) via an Admin API key in env ANTHROPIC_ADMIN_KEY.
-  3. Claude / Anthropic service status from status.claude.com.
+  2. ChatGPT plan limits (Codex 5-hour + weekly) via the ChatGPT login Codex CLI stores in
+     ~/.codex/auth.json  (same endpoint Codex's /status uses; undocumented, may change). Optional.
+  3. Anthropic API spend this month (optional) via an Admin API key in env ANTHROPIC_ADMIN_KEY.
+  4. Claude / Anthropic service status from status.claude.com.
 
-Only usage numbers are served or synced; your Claude login never leaves this process.
+Only usage numbers are served or synced; your Claude and ChatGPT logins never leave this process.
 """
 import json
 import logging
@@ -31,6 +33,8 @@ PORT = int(os.environ.get("PORT", "8765"))
 HOST = os.environ.get("HOST", "127.0.0.1")
 INTERVAL = 60
 CREDS = Path(os.environ.get("CLAUDE_CREDENTIALS", Path.home() / ".claude" / ".credentials.json"))
+CODEX_AUTH = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "auth.json"
+OPENAI_EVERY = 300  # ask ChatGPT for its limits this often (seconds)
 HERE = Path(__file__).parent
 # Supabase project the readings are stored in. The publishable key is safe to share: row-level
 # security limits every account to its own rows.
@@ -39,7 +43,7 @@ SB_KEY = os.environ.get("SUPABASE_KEY", "sb_publishable_bxI7pkqh6zHMkxrZWdBFhA_P
 SESSION_FILE = HERE / "supabase_session.json"  # your Supabase sign-in (gitignored)
 SYNC_EVERY = 300  # save to the database this often (seconds): the latest numbers and one history row
 PAGES = os.environ.get("PAGES_URL", "https://prateeekphukar.github.io/claude-usage-monitor/")
-HISTORY_FILE = HERE / "history.json"  # [[unix minute, 5-hour %, weekly %], ...] (gitignored)
+HISTORY_FILE = HERE / "history.json"  # [[unix minute, Claude 5-hour %, weekly %, ChatGPT 5-hour %, weekly %], ...] (gitignored)
 HISTORY_STEP_MIN, HISTORY_DAYS = 5, 7
 LAST_FILE = HERE / "last_usage.json"  # last good plan usage, shown straight away after a restart (gitignored)
 
@@ -58,9 +62,12 @@ except (OSError, ValueError):
 try:
     _last = json.loads(LAST_FILE.read_text())
     state["subscription"], state["subscription_at"] = _last["subscription"], _last["at"]
+    if _last.get("openai"):
+        state["openai"], state["openai_at"] = _last["openai"], _last["openai_at"]
 except (OSError, ValueError, KeyError):
     pass
 _usage_retry_at = 0.0  # when Anthropic says "too many requests", don't ask again before this time
+_openai_next = 0.0     # when to ask ChatGPT for its limits next
 
 
 def get_json(url, headers=None):
@@ -80,6 +87,36 @@ def fetch_subscription():
     token = json.loads(raw)["claudeAiOauth"]["accessToken"]
     return get_json("https://api.anthropic.com/api/oauth/usage",
                     {"Authorization": f"Bearer {token}", "anthropic-beta": "oauth-2025-04-20"})
+
+
+def fetch_openai():
+    """ChatGPT plan limits, read with the ChatGPT login Codex CLI saves on this PC.
+    Returns None when Codex isn't installed or is logged in with an API key (which has no plan limits)."""
+    if not CODEX_AUTH.exists():
+        return None
+    tokens = json.loads(CODEX_AUTH.read_text()).get("tokens") or {}
+    if not tokens.get("access_token"):
+        return None
+    headers = {"Authorization": f"Bearer {tokens['access_token']}", "Accept": "application/json"}
+    if tokens.get("account_id"):
+        headers["chatgpt-account-id"] = tokens["account_id"]
+    return parse_openai(get_json("https://chatgpt.com/backend-api/wham/usage", headers))
+
+
+def parse_openai(raw):
+    """Turn ChatGPT's usage response into the same shape as Claude's: {key: {utilization, resets_at}}."""
+    limits = {}
+    windows = raw.get("rate_limit") or {}
+    for w in (windows.get("primary_window"), windows.get("secondary_window")):
+        if not w or w.get("used_percent") is None:
+            continue
+        secs = int(w.get("limit_window_seconds") or 0)
+        key = ("five_hour" if abs(secs - 5 * 3600) <= 600 else
+               "seven_day" if abs(secs - 7 * 86400) <= 3600 else f"window_{secs // 60}m")
+        reset = w.get("reset_at")
+        limits[key] = {"utilization": float(w["used_percent"]), "window_minutes": secs // 60,
+                       "resets_at": datetime.fromtimestamp(reset, timezone.utc).isoformat() if reset else None}
+    return {"plan": raw.get("plan_type"), "limits": limits}
 
 
 def fetch_api_cost():
@@ -155,7 +192,7 @@ def sync():
         return
     s = session()
     snapshot = {k: state[k] for k in ("updated", "subscription", "subscription_at", "api", "status",
-                                      "subscription_error", "api_error")
+                                      "subscription_error", "api_error", "openai", "openai_at", "openai_error")
                 if k in state}
     sb("POST", "/rest/v1/usage_latest?on_conflict=user_id",
        {"user_id": s["user_id"], "updated_at": state["updated"], "data": snapshot},
@@ -167,7 +204,8 @@ def sync():
         row = {"user_id": s["user_id"], "subscription": sub,
                "five_hour": pct("five_hour"), "five_hour_resets_at": reset("five_hour"),
                "seven_day": pct("seven_day"), "seven_day_resets_at": reset("seven_day"),
-               "seven_day_opus": pct("seven_day_opus"), "seven_day_sonnet": pct("seven_day_sonnet")}
+               "seven_day_opus": pct("seven_day_opus"), "seven_day_sonnet": pct("seven_day_sonnet"),
+               "openai_five_hour": openai_pct("five_hour"), "openai_seven_day": openai_pct("seven_day")}
         sb("POST", "/rest/v1/usage_readings", row, s["access_token"], "return=minimal")
         _last_sync = time.time()   # only a fresh history row counts as this 5 minutes' save
     state["sync"] = s["email"]
@@ -194,15 +232,23 @@ def login():
     print(f"Signed in as {email}. The running monitor starts syncing within a minute.")
 
 
+def openai_pct(key):
+    """A ChatGPT limit's %, or None when ChatGPT isn't connected or its last reading failed."""
+    if "openai_error" in state:
+        return None
+    return ((state.get("openai") or {}).get("limits", {}).get(key) or {}).get("utilization")
+
+
 def record_history():
     """Keep one sample every 5 minutes for 7 days (about 2,000 points)."""
-    sub = state.get("subscription") or {}
+    sub = {} if "subscription_error" in state else state.get("subscription") or {}
     pct = lambda k: (sub.get(k) or {}).get("utilization")
     now = int(time.time() // 60)
     h = state["history"]
-    if "subscription_error" in state or (h and now - h[-1][0] < HISTORY_STEP_MIN):
+    row = [now, pct("five_hour"), pct("seven_day"), openai_pct("five_hour"), openai_pct("seven_day")]
+    if all(v is None for v in row[1:]) or (h and now - h[-1][0] < HISTORY_STEP_MIN):
         return
-    h.append([now, pct("five_hour"), pct("seven_day")])
+    h.append(row)
     state["history"] = [x for x in h if x[0] > now - HISTORY_DAYS * 1440]
     HISTORY_FILE.write_text(json.dumps(state["history"], separators=(",", ":")))
 
@@ -216,7 +262,7 @@ def refresh_usage():
         state["subscription"] = fetch_subscription()
         state["subscription_at"] = datetime.now(timezone.utc).isoformat()
         state.pop("subscription_error", None)
-        LAST_FILE.write_text(json.dumps({"subscription": state["subscription"], "at": state["subscription_at"]}))
+        save_last()
         if sys.platform == "win32":
             try:
                 check_alerts(state["subscription"])
@@ -238,8 +284,50 @@ def refresh_usage():
         log.warning("usage: %s", state["subscription_error"])
 
 
+def save_last():
+    """Remember the last good numbers, so they show straight away after a restart."""
+    LAST_FILE.write_text(json.dumps({"subscription": state.get("subscription"), "at": state.get("subscription_at"),
+                                     "openai": state.get("openai"), "openai_at": state.get("openai_at")}))
+
+
+def refresh_openai():
+    """ChatGPT limits every 5 minutes, keeping the last good numbers and backing off when rate-limited."""
+    global _openai_next
+    if time.time() < _openai_next:
+        return
+    _openai_next = time.time() + OPENAI_EVERY
+    try:
+        o = fetch_openai()
+        if o is None:  # not connected: nothing to show
+            for k in ("openai", "openai_at", "openai_error"):
+                state.pop(k, None)
+            return
+        state["openai"], state["openai_at"] = o, datetime.now(timezone.utc).isoformat()
+        state.pop("openai_error", None)
+        save_last()
+        if sys.platform == "win32":
+            try:
+                check_alerts(o["limits"], name="ChatGPT")
+            except Exception as e:
+                log.warning("alerts: %s", e)
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            _openai_next = time.time() + (int(e.headers.get("Retry-After") or 0) or 600)
+            at = datetime.fromtimestamp(_openai_next).strftime("%H:%M")
+            state["openai_error"] = f"ChatGPT is limiting how often usage can be checked. Trying again at {at}."
+        elif e.code in (401, 403):
+            state["openai_error"] = "The ChatGPT login has expired. Run any codex command on this PC to refresh it."
+        else:
+            state["openai_error"] = f"HTTP {e.code}: {e.reason}"
+        log.warning("chatgpt: %s", state["openai_error"])
+    except Exception as e:
+        state["openai_error"] = f"{type(e).__name__}: {e}"
+        log.warning("chatgpt: %s", state["openai_error"])
+
+
 def refresh():
     refresh_usage()
+    refresh_openai()
     for name, fn in (("api", fetch_api_cost), ("status", fetch_status)):
         try:
             state[name] = fn()
@@ -291,7 +379,8 @@ def toast(title, text):
                      creationflags=0x08000000)  # CREATE_NO_WINDOW: no console flash
 
 
-def check_alerts(sub):
+def check_alerts(sub, name=""):
+    """name: "" for Claude, "ChatGPT" for ChatGPT's limits (their alerts are named and remembered separately)."""
     try:
         seen = json.loads(ALERTS_FILE.read_text())
     except (OSError, ValueError):
@@ -299,21 +388,23 @@ def check_alerts(sub):
     for key, u in sub.items():
         if not isinstance(u, dict) or key == "extra_usage" or not u.get("resets_at") or u.get("utilization") is None:
             continue
+        what = f"{name} {label(key)}" if name else label(key)
+        store = f"{name.lower()}:{key}" if name else key
         reset = datetime.fromisoformat(u["resets_at"].replace("Z", "+00:00")).timestamp()  # "Z": Python < 3.11
         pct = u["utilization"]
-        old = seen.get(key, {"reset": 0, "level": 0})
+        old = seen.get(store, {"reset": 0, "level": 0})
         level = old["level"]
         if not old["reset"] or reset - old["reset"] > 600:  # a new window has started
             if old["reset"] and level >= THRESHOLDS[0]:
-                toast(f"{label(key)} limit has reset", f"Your full {label(key).lower()} allowance is back.")
+                toast(f"{what} limit has reset", f"Your full {label(key).lower()} allowance is back.")
             level = 0
             old["reset"] = reset
         crossed = max([t for t in THRESHOLDS if pct >= t], default=0)
         if crossed > level:
             at = datetime.fromtimestamp(reset).strftime("%a %H:%M")
-            toast(f"{label(key)} usage at {round(pct)}%", f"Resets in {fmt_dur(reset - time.time())}, at {at}")
+            toast(f"{what} usage at {round(pct)}%", f"Resets in {fmt_dur(reset - time.time())}, at {at}")
             level = crossed
-        seen[key] = {"reset": old["reset"], "level": level}
+        seen[store] = {"reset": old["reset"], "level": level}
     ALERTS_FILE.write_text(json.dumps(seen))
 
 

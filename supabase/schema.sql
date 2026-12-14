@@ -7,7 +7,7 @@ create table public.usage_latest (
   data jsonb not null
 );
 
--- Every reading, kept for history: written when the numbers change, and at least every 5 minutes.
+-- Every reading, kept for history: one row every 5 minutes.
 create table public.usage_readings (
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -18,6 +18,8 @@ create table public.usage_readings (
   seven_day_resets_at timestamptz,
   seven_day_opus numeric,
   seven_day_sonnet numeric,
+  openai_five_hour numeric,             -- ChatGPT limits, when the PC has Codex logged in with ChatGPT
+  openai_seven_day numeric,
   subscription jsonb not null           -- full raw response, so no detail is lost
 );
 create index usage_readings_user_time on public.usage_readings (user_id, recorded_at desc);
@@ -40,11 +42,11 @@ grant select, insert, delete on public.usage_readings to authenticated;
 
 -- History for the chart, bucketed so 7 days stays under the API's 1,000-row limit.
 create function public.usage_history(p_minutes int default 1440)
-returns table (t timestamptz, five_hour numeric, seven_day numeric)
+returns table (t timestamptz, five_hour numeric, seven_day numeric, openai_five_hour numeric, openai_seven_day numeric)
 language sql stable security invoker set search_path = ''
 as $$
   select date_bin(make_interval(mins => greatest(5, p_minutes / 700)), r.recorded_at, timestamptz '2000-01-01') as t,
-         max(r.five_hour), max(r.seven_day)
+         max(r.five_hour), max(r.seven_day), max(r.openai_five_hour), max(r.openai_seven_day)
   from public.usage_readings r
   where r.user_id = (select auth.uid())
     and r.recorded_at > now() - make_interval(mins => least(p_minutes, 527040))

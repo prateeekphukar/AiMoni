@@ -25,7 +25,7 @@
 
 <br>
 
-Never get surprised by a Claude limit again. 🫶 See how much of your **5-hour session** and **weekly limits** you've used, when each one resets, and whether you're on pace to run out early, on your **Android phone** (with a widget and alerts), your **iPhone**, your **Windows PC** or any browser. Your computer checks every minute and saves a reading to your account every 5 minutes, so you can look back at your history.
+Never get surprised by a Claude limit again. 🫶 See how much of your **5-hour session** and **weekly limits** you've used, for **Claude** and, optionally, **ChatGPT**, when each one resets, and whether you're on pace to run out early, on your **Android phone** (with a widget and alerts), your **iPhone**, your **Windows PC** or any browser. Your computer checks every minute and saves a reading to your account every 5 minutes, so you can look back at your history.
 
 > [!NOTE]
 > An unofficial community project, not made by or affiliated with Anthropic.
@@ -209,6 +209,20 @@ To start it at boot on Linux, add this line with `crontab -e`:
 `@reboot cd /path/to/claude-usage-monitor && python3 monitor.py >/dev/null 2>&1`
 
 > **macOS note:** Claude Code saves its login in the macOS Keychain. The monitor reads it from there. The first time, macOS may ask whether to allow access; click **Always Allow**. The macOS path hasn't been tested yet; please open an issue if it doesn't work.
+
+---
+
+## 🟢 ChatGPT limits (optional)
+
+The monitor can show your ChatGPT Plus or Pro 5-hour and weekly limits next to Claude's. It reads them the way it reads Claude's: with the login [Codex CLI](https://github.com/openai/codex) saves on your computer, using the same request as Codex's `/status`.
+
+1. Install Node.js, then Codex CLI: `npm install -g @openai/codex`
+2. Run `codex login` and sign in with your ChatGPT account.
+3. Within 5 minutes, a **ChatGPT** section appears on the dashboard, in the history charts, and on your phone. Windows alerts work for it too.
+
+Only the usage numbers and your plan name are saved; the ChatGPT login never leaves your computer. If the dashboard says the login has expired, run any `codex` command to refresh it. Like Claude's, this request isn't documented by OpenAI and could change.
+
+> OpenAI doesn't offer "Sign in with OpenAI" to other apps, so you sign in to this app with Google or email, and connect ChatGPT on the computer as above.
 
 ---
 
@@ -406,7 +420,7 @@ The dashboard website is published as a container image. It runs as a non-root u
 docker run -d --name claude-usage -p 8080:8080 --restart unless-stopped ghcr.io/prateeekphukar/claude-usage-monitor:latest
 ```
 
-Open http://localhost:8080 and sign in. To let sign-in links come back to your server, add its address (ending in `/**`) to Supabase's **Redirect URLs**. A new image is published automatically whenever the website changes (`.github/workflows/docker.yml`).
+Open http://localhost:8080 and sign in. Or, from a copy of this repo, `docker compose up -d` runs it read-only with all extra permissions dropped (see [`docker-compose.yml`](docker-compose.yml)). Images are built for x86 and ARM (Raspberry Pi, Apple silicon servers). To let sign-in links come back to your server, add its address (ending in `/**`) to Supabase's **Redirect URLs**. A new image is published automatically whenever the website changes (`.github/workflows/docker.yml`).
 
 ### 💸 Optional: Anthropic API spend
 
@@ -501,8 +515,8 @@ You need a membership of the [Apple Developer Program](https://developer.apple.c
 The confirmation and password-reset emails Supabase sends are plain by default. This repo has branded ones in [`supabase/email-templates/`](supabase/email-templates/).
 
 1. In Supabase: **Authentication → Emails** (or **Email Templates**).
-2. **Confirm signup:** set the subject to `Confirm your email for Claude Usage Monitor 💌`, and paste the whole of [`confirm-signup.html`](supabase/email-templates/confirm-signup.html) as the body.
-3. **Reset password:** set the subject to `Reset your Claude Usage Monitor password 🔑`, and paste [`reset-password.html`](supabase/email-templates/reset-password.html).
+2. **Confirm signup:** set the subject to `Confirm your email for Claude Usage Monitor`, and paste the whole of [`confirm-signup.html`](supabase/email-templates/confirm-signup.html) as the body.
+3. **Reset password:** set the subject to `Reset your Claude Usage Monitor password`, and paste [`reset-password.html`](supabase/email-templates/reset-password.html).
 4. Save, then create a test account to see it.
 
 After confirming, people land on an **Email confirmed** page that takes them to sign in after 10 seconds (or straight away with **Sign in now**). For that page to be allowed, add the `/**` redirect URL in step 1.

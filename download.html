@@ -3,132 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f6fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
-<meta name="description" content="See your Claude 5-hour and weekly limits live on Android, iPhone, Windows and the web, with pace forecasts, alerts, history and a home-screen widget. Free and open source.">
-<meta property="og:title" content="Claude Usage Monitor: never get surprised by a Claude limit again">
-<meta property="og:description" content="Your Claude 5-hour and weekly limits, live on your phone and computer. Free and open source.">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="description" content="See your Claude and ChatGPT 5-hour and weekly limits on Android, iPhone, Windows and the web. Free and open source.">
+<meta property="og:title" content="Claude Usage Monitor">
+<meta property="og:description" content="Your Claude and ChatGPT 5-hour and weekly limits, on your phone and computer. Free and open source.">
 <meta property="og:image" content="https://prateeekphukar.github.io/claude-usage-monitor/docs/screens.png">
 <meta property="og:type" content="website">
 <link rel="icon" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Download Claude Usage Monitor · Android, iPhone, Windows, Mac</title>
+<title>Download · Claude Usage Monitor</title>
 <style>
-  :root { color-scheme: light; --page: #f7f6fb; --surface: #fff; --surface-2: #f1eff7; --ink: #191724; --ink-2: #5d5872; --ring: rgba(25,23,36,.09);
-    --accent: #257de0; --accent-ink: #fff; --violet: #7c5cff; --coffee: #bd5fff; --good: #0aac23; --warn: #e8a400; --bad: #dc3c3d; --code: #191724; --code-ink: #e9e6f5; }
-  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0b0b0f; --surface: #16151c; --surface-2: #1f1d28; --ink: #efedf7; --ink-2: #a19cb5;
-    --ring: rgba(255,255,255,.09); --accent: #338ced; --violet: #9b85ff; --good: #53c556; --code: #0f0e14; } }
+  :root { color-scheme: light; --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --hair: #e7e7e7; --ring: rgba(11,11,11,.10);
+    --accent: #257de0; --claude: #c15f3c; --chatgpt: #0f8f6e; --code: #f3f3f3; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --hair: #303030; --ring: rgba(255,255,255,.10); --accent: #338ced; --claude: #d4704a; --chatgpt: #16a37d; --code: #111; } }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; }
   a { color: var(--accent); }
-  .wrap { width: min(1080px, 100% - 40px); margin: 0 auto; }
-  section { padding: 72px 0; }
-  h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; margin: 0; }
-  h2 { font-size: clamp(26px, 4vw, 34px); text-align: center; }
-  .sub { text-align: center; color: var(--ink-2); margin: 10px auto 40px; max-width: 560px; }
+  .wrap { width: min(1040px, 100% - 40px); margin: 0 auto; }
+  section { padding: 56px 0; border-top: 1px solid var(--hair); }
+  h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: 26px; margin-bottom: 8px; }
+  .lede { color: var(--ink-2); margin: 0 0 28px; max-width: 600px; }
 
-  /* nav */
-  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px);
-    background: color-mix(in srgb, var(--page) 78%, transparent); border-bottom: 1px solid var(--ring); }
-  nav .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); text-decoration: none; }
-  .brand img { width: 30px; height: 30px; border-radius: 8px; }
-  nav .links { margin-left: auto; display: flex; gap: 6px; align-items: center; }
-  nav .links a { color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 600; padding: 7px 11px; border-radius: 9px; }
-  nav .links a:hover { background: var(--surface-2); color: var(--ink); }
-  nav .links a.cta { background: var(--accent); color: var(--accent-ink); }
-  @media (max-width: 640px) { nav .links .hide-sm { display: none; } }
+  nav .wrap { display: flex; align-items: center; gap: 10px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); text-decoration: none; }
+  .brand img { width: 28px; height: 28px; border-radius: 7px; }
+  nav .links { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+  nav .links a { color: var(--ink-2); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+  nav .links a:hover { color: var(--ink); background: var(--hair); }
+  @media (max-width: 600px) { nav .links .opt { display: none; } }
 
-  /* hero */
-  .hero { padding: 64px 0 40px; text-align: center; position: relative; overflow: hidden; }
-  .hero::before { content: ""; position: absolute; inset: -200px -50% auto; height: 560px; z-index: -1;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--violet) 22%, transparent), transparent),
-                radial-gradient(closest-side at 70% 60%, color-mix(in srgb, var(--accent) 18%, transparent), transparent); }
-  .pill { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--surface);
-    border: 1px solid var(--ring); padding: 5px 12px; border-radius: 99px; }
-  .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 20%, transparent); }
-  .hero h1 { font-size: clamp(36px, 6.4vw, 64px); margin: 18px auto 14px; max-width: 820px; }
-  .grad { background: linear-gradient(90deg, var(--accent), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hero p.lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--ink-2); max-width: 640px; margin: 0 auto 28px; }
-  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-weight: 700; font-size: 16px; padding: 13px 22px; border-radius: 14px;
-    text-decoration: none; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s; }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.10); }
-  .btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent); }
-  .btn svg { width: 20px; height: 20px; flex: none; }
-  .meta { font-size: 13px; color: var(--ink-2); margin-top: 14px; }
-  .shots { margin: 44px auto 0; max-width: 940px; }
-  .shots img { width: 100%; height: auto; display: block; filter: drop-shadow(0 24px 50px rgba(40,20,90,.18)); }
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding: 40px 0 56px; }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 24px; } }
+  .hero h1 { font-size: clamp(32px, 4.6vw, 46px); letter-spacing: -.025em; margin-bottom: 16px; }
+  .hero p { color: var(--ink-2); font-size: 18px; margin: 0 0 24px; max-width: 520px; }
+  .who { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 24px; font-size: 14px; color: var(--ink-2); }
+  .who span { display: inline-flex; align-items: center; gap: 7px; }
+  .mark { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .mark.claude { background: var(--claude); } .mark.chatgpt { background: var(--chatgpt); }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600;
+    padding: 11px 18px; border-radius: 10px; text-decoration: none; border: 1px solid var(--hair); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .btn:hover { border-color: var(--ink-2); }
+  .btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .hero .meta { font-size: 13px; color: var(--ink-2); margin: 12px 0 0; }
+  .shot img { width: 100%; height: auto; display: block; }
 
-  /* platform cards */
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; position: relative; min-width: 0; }
-  .card.mine { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .card .tag { position: absolute; top: -11px; right: 18px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; }
+  .steps { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; }
+  .steps li::before { content: counter(s); display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+  .steps h3 { font-size: 17px; margin-bottom: 6px; }
+  .steps p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--ring); padding: 22px; display: flex; flex-direction: column; min-width: 0; }
+  .card.mine { box-shadow: 0 0 0 2px var(--accent); }
   .card .head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .card .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); font-size: 22px; flex: none; }
-  .card h3 { font-size: 19px; }
+  .card .ico { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: var(--page); color: var(--ink); flex: none; }
+  .card .ico svg { width: 20px; height: 20px; }
+  .card h3 { font-size: 17px; }
   .card .kind { font-size: 13px; color: var(--ink-2); }
-  .card p { color: var(--ink-2); margin: 0 0 14px; font-size: 15px; }
-  .card ol { margin: 0 0 16px; padding-left: 20px; color: var(--ink-2); font-size: 14.5px; }
-  .card ol li { margin: 4px 0; }
-  .card b { color: var(--ink); }
-  .card .btn { margin-top: auto; justify-content: center; width: 100%; }
-  .card .btn + .btn { margin-top: 8px; }
-  .card .tiny { font-size: 12.5px; color: var(--ink-2); margin: 10px 0 0; }
+  .card .tag { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--accent); }
+  .card p, .card ol { color: var(--ink-2); margin: 0 0 14px; font-size: 15px; }
+  .card ol { padding-left: 20px; }
+  .card ol li { margin: 3px 0; }
+  .card b { color: var(--ink); font-weight: 600; }
+  .card > .btn { margin-top: auto; width: 100%; }
+  .card .tiny { font-size: 13px; color: var(--ink-2); margin: 10px 0 0; }
 
-  /* code with copy */
-  .code { position: relative; background: var(--code); color: var(--code-ink); border-radius: 12px; padding: 38px 14px 12px; margin: 0 0 14px;
-    font: 12.5px/1.65 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; }
-  .code .c { color: #8f89a8; }
-  .copy { position: absolute; top: 8px; right: 8px; border: 0; border-radius: 8px; padding: 5px 8px; font: 600 12px system-ui, sans-serif; cursor: pointer;
-    background: rgba(255,255,255,.12); color: #fff; }
-  .copy:hover { background: rgba(255,255,255,.22); }
+  .code { position: relative; background: var(--code); border: 1px solid var(--hair); border-radius: 10px; padding: 34px 12px 10px; margin: 0 0 14px;
+    font: 12.5px/1.65 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; color: var(--ink); }
+  .code .c { color: var(--ink-2); }
+  .copy { position: absolute; top: 6px; right: 6px; border: 1px solid var(--hair); border-radius: 7px; padding: 3px 8px; font: 12px system-ui, sans-serif;
+    cursor: pointer; background: var(--surface); color: var(--ink-2); }
+  .copy:hover { color: var(--ink); }
 
-  /* how it works */
-  .steps { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); counter-reset: s; }
-  .step { background: var(--surface); border: 1px solid var(--ring); border-radius: 20px; padding: 22px; }
-  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), var(--violet)); color: #fff; font-weight: 800; margin-bottom: 12px; }
-  .step h3 { font-size: 17px; margin-bottom: 6px; }
-  .step p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .feats { display: grid; gap: 22px 32px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .feats h3 { font-size: 15px; margin-bottom: 4px; }
+  .feats p { margin: 0; font-size: 15px; color: var(--ink-2); }
 
-  /* features */
-  .feats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-  .feat { padding: 18px 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--ring); }
-  .feat .e { font-size: 24px; }
-  .feat h3 { font-size: 16px; margin: 6px 0 4px; }
-  .feat p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+  details { border-bottom: 1px solid var(--hair); max-width: 760px; }
+  summary { cursor: pointer; font-weight: 600; padding: 14px 0; }
+  details p { color: var(--ink-2); margin: 0 0 16px; }
 
-  /* meter demo */
-  .meter { max-width: 460px; margin: 0 auto 40px; background: var(--surface); border: 1px solid var(--ring); border-radius: 20px; padding: 20px 22px; }
-  .meter .row { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 8px; }
-  .meter .row span:last-child { font-variant-numeric: tabular-nums; }
-  .bar { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-bottom: 6px; }
-  .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width 1.4s cubic-bezier(.2,.8,.2,1), background .4s; }
-  .meter small { color: var(--ink-2); }
-  .meter .gap { height: 16px; }
-
-  /* faq + support */
-  details { background: var(--surface); border: 1px solid var(--ring); border-radius: 14px; padding: 4px 18px; margin: 0 auto 10px; max-width: 760px; }
-  summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
-  details p { color: var(--ink-2); margin: 0 0 14px; }
-  .support { text-align: center; background: linear-gradient(135deg, color-mix(in srgb, var(--coffee) 14%, var(--surface)), var(--surface));
-    border: 1px solid var(--ring); border-radius: 24px; padding: 40px 24px; }
-  .support h2 { margin-bottom: 8px; }
-  .support p { color: var(--ink-2); margin: 0 0 20px; }
-  .btn.coffee { background: var(--coffee); color: #fff; border-color: transparent; box-shadow: 0 8px 24px color-mix(in srgb, var(--coffee) 40%, transparent); }
-
-  footer { padding: 36px 0 48px; text-align: center; color: var(--ink-2); font-size: 14px; border-top: 1px solid var(--ring); }
+  footer { padding: 32px 0 48px; color: var(--ink-2); font-size: 14px; border-top: 1px solid var(--hair); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
   footer a { color: var(--ink-2); }
-  footer .dot { margin: 0 8px; opacity: .5; }
-
-  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s, transform .6s; }
-  .reveal.in { opacity: 1; transform: none; }
+  footer .fine { flex-basis: 100%; font-size: 13px; margin: 8px 0 0; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before { transition: none !important; animation: none !important; }
-    .reveal { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -136,114 +102,112 @@
   <div class="wrap">
     <a class="brand" href="#top"><img src="icons/icon-192.png" alt="">Claude Usage Monitor</a>
     <div class="links">
-      <a class="hide-sm" href="#download">Download</a>
-      <a class="hide-sm" href="#how">How it works</a>
-      <a class="hide-sm" href="https://github.com/prateeekphukar/claude-usage-monitor">GitHub</a>
-      <a class="cta" href="./">Open dashboard</a>
+      <a class="opt" href="#download">Download</a>
+      <a class="opt" href="#how">How it works</a>
+      <a class="opt" href="https://github.com/prateeekphukar/claude-usage-monitor">GitHub</a>
+      <a href="./">Open dashboard</a>
     </div>
   </div>
 </nav>
 
-<header class="hero" id="top">
-  <div class="wrap">
-    <span class="pill"><i></i>Free · open source · <span id="ver">latest release</span></span>
-    <h1>Never get surprised by a <span class="grad">Claude limit</span> again</h1>
-    <p class="lead">See how much of your 5-hour session and weekly limits you've used, when they reset, and whether you're on pace to run out, on your phone and your computer.</p>
+<main id="top">
+<div class="wrap hero">
+  <div>
+    <h1>Know how much of your AI plan is left.</h1>
+    <p>Your 5-hour and weekly limits, with when each resets and whether you'll run out first. On your phone, your computer, or any browser.</p>
+    <div class="who"><span><i class="mark claude"></i>Claude Pro and Max</span><span><i class="mark chatgpt"></i>ChatGPT Plus and Pro</span></div>
     <div class="btns">
-      <a class="btn primary" id="heroBtn" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
-        <span id="heroLabel">Download</span></a>
-      <a class="btn" href="./">Try the web dashboard</a>
+      <a class="btn primary" id="heroBtn" href="#download">Download</a>
+      <a class="btn" href="./">Open the web dashboard</a>
     </div>
-    <p class="meta" id="heroMeta">Android, iPhone, Windows, macOS, Linux and any browser</p>
-    <div class="shots"><img src="docs/screens.png" alt="Three phones showing the dashboard with the 5-hour and weekly limits, the usage history chart, and the sign-in page" width="1800" height="1100"></div>
+    <p class="meta">Free and open source · <span id="ver">Android, iPhone, Windows, macOS, Linux</span></p>
   </div>
-</header>
+  <div class="shot"><img src="docs/screens.png" alt="The dashboard on three phones: current limits, the usage history charts, and the sign-in page" width="1468" height="980"></div>
+</div>
 
 <section id="how">
   <div class="wrap">
-    <h2 class="reveal">How it works</h2>
-    <p class="sub reveal">Your computer reads your usage, and your phone shows it. Set it up once in about 10 minutes.</p>
-    <div class="steps">
-      <div class="step reveal"><h3>Install it on your computer</h3><p>A small program reads your usage every minute, using your Claude Code login. The login never leaves your computer.</p></div>
-      <div class="step reveal"><h3>Sign in to sync</h3><p>Create a free account on the computer. Each reading is saved to your private, encrypted history.</p></div>
-      <div class="step reveal"><h3>Check it anywhere</h3><p>Sign in with the same account on your phone: the Android app, the iPhone home-screen app or any browser.</p></div>
-    </div>
+    <h2>How it works</h2>
+    <p class="lede">Plan usage is only shown to apps you're logged in to, so a small program on your computer reads it, and your phone shows what it saves.</p>
+    <ol class="steps">
+      <li><h3>Install the monitor</h3><p>It runs on your computer and reads your usage every minute, using the Claude Code and Codex logins already there. Those logins never leave the computer.</p></li>
+      <li><h3>Sign in once</h3><p>Create a free account on the computer. Every 5 minutes it saves your numbers to your private history.</p></li>
+      <li><h3>Check it anywhere</h3><p>Sign in with the same account on your phone or any browser. Tap refresh whenever you want the newest numbers.</p></li>
+    </ol>
   </div>
 </section>
 
 <section id="download">
   <div class="wrap">
-    <h2 class="reveal">Download</h2>
-    <p class="sub reveal">Start with your computer (Windows, Mac or Linux), then add your phone.</p>
+    <h2>Download</h2>
+    <p class="lede">Start with your computer, then add your phone.</p>
     <div class="grid">
 
-      <article class="card reveal" data-os="windows">
-        <div class="head"><div class="ico">🪟</div><div><h3>Windows</h3><div class="kind">The monitor · start here</div></div></div>
-        <p>Reads your usage every minute, shows it in its own window, alerts you at 80% and 95%, and starts with Windows.</p>
-        <div class="code"><button class="copy" type="button">Copy</button><span class="c"># In PowerShell: install Python and Claude Code</span>
+      <article class="card" data-os="windows">
+        <div class="head"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1 10.4 4v7.3H3zm8.3-1.2L21 2.5v8.8h-9.7zM3 12.7h7.4V20L3 18.9zm8.3 0H21v8.8l-9.7-1.4z"/></svg></div>
+          <div><h3>Windows</h3><div class="kind">The monitor</div></div></div>
+        <p>Its own window, alerts at 80% and 95%, and it starts with Windows.</p>
+        <div class="code"><button class="copy" type="button">Copy</button><span class="c"># In PowerShell: Python and Claude Code</span>
 winget install Python.Python.3.12
 irm https://claude.ai/install.ps1 | iex
-claude   <span class="c"># log in once, then type /exit</span>
+claude   <span class="c"># log in once, then /exit</span>
 
-<span class="c"># Close and reopen PowerShell, then install</span>
+<span class="c"># Reopen PowerShell, then install</span>
 git clone https://github.com/prateeekphukar/claude-usage-monitor.git
 cd claude-usage-monitor
 powershell -ExecutionPolicy Bypass -File install-startup.ps1</div>
         <a class="btn" href="https://github.com/prateeekphukar/claude-usage-monitor#-setup-on-windows">Step-by-step guide</a>
-        <p class="tiny">Needs a Claude Pro or Max plan, and Claude Code logged in.</p>
       </article>
 
-      <article class="card reveal" data-os="mac">
-        <div class="head"><div class="ico">🍎</div><div><h3>macOS and Linux</h3><div class="kind">The monitor</div></div></div>
-        <p>The same monitor, in your terminal. Open <b>http://localhost:8765</b> to see it.</p>
-        <div class="code"><button class="copy" type="button">Copy</button><span class="c"># Install Claude Code and log in</span>
+      <article class="card" data-os="mac">
+        <div class="head"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+          <div><h3>macOS and Linux</h3><div class="kind">The monitor</div></div></div>
+        <p>The same monitor, from a terminal. It shows at <b>localhost:8765</b>.</p>
+        <div class="code"><button class="copy" type="button">Copy</button><span class="c"># Claude Code, then log in</span>
 curl -fsSL https://claude.ai/install.sh | bash
 claude
 
-<span class="c"># Download and run</span>
 git clone https://github.com/prateeekphukar/claude-usage-monitor.git
 cd claude-usage-monitor
 python3 monitor.py</div>
         <a class="btn" href="https://github.com/prateeekphukar/claude-usage-monitor#-setup-on-macos-or-linux">Step-by-step guide</a>
-        <p class="tiny">The first time on a Mac, allow access to the Keychain when asked.</p>
       </article>
 
-      <article class="card reveal" data-os="android">
-        <div class="head"><div class="ico">🤖</div><div><h3>Android</h3><div class="kind">App · widget · alerts</div></div></div>
-        <p>The full dashboard, a home-screen widget, and notifications when a limit passes 80% or 95%.</p>
+      <article class="card" data-os="android">
+        <div class="head"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 9.5 19.3 6.4a.5.5 0 0 0-.9-.5l-1.8 3.2A10.6 10.6 0 0 0 12 8.2c-1.7 0-3.3.3-4.6.9L5.6 5.9a.5.5 0 0 0-.9.5l1.8 3.1A8.6 8.6 0 0 0 2 16.5h20a8.6 8.6 0 0 0-4.5-7zM7.5 13.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg></div>
+          <div><h3>Android</h3><div class="kind">App, widget and alerts</div></div></div>
         <ol>
           <li>Tap <b>Download APK</b> and open the file.</li>
-          <li>If asked, allow your browser to <b>install unknown apps</b>, then <b>Install</b>.</li>
+          <li>If asked, allow your browser to install unknown apps.</li>
           <li>Sign in with the same account as your computer.</li>
         </ol>
-        <a class="btn primary" id="apkBtn" href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest/download/ClaudeUsage.apk">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
-          <span>Download APK</span></a>
-        <p class="tiny" id="apkMeta">Android 8 or newer. Not on the Play Store yet, so Android asks before installing.</p>
+        <a class="btn primary" href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest/download/ClaudeUsage.apk">Download APK</a>
+        <p class="tiny" id="apkMeta">Android 8 or newer. Not on the Play Store yet, so Android asks first.</p>
       </article>
 
-      <article class="card reveal" data-os="ios">
-        <div class="head"><div class="ico">📱</div><div><h3>iPhone and iPad</h3><div class="kind">Home-screen web app</div></div></div>
-        <p>Installs from Safari with its own icon, opens full-screen, and keeps your last numbers when you're offline.</p>
+      <article class="card" data-os="ios">
+        <div class="head"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
+          <div><h3>iPhone and iPad</h3><div class="kind">Home-screen app</div></div></div>
         <ol>
           <li>Open the dashboard in <b>Safari</b>.</li>
-          <li>Tap <b>Share</b> (the square with an arrow) → <b>Add to Home Screen</b> → <b>Add</b>.</li>
+          <li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
           <li>Open it from your home screen and sign in.</li>
         </ol>
-        <a class="btn primary" href="./">Open in Safari</a>
+        <a class="btn primary" href="./">Open the dashboard</a>
         <p class="tiny">No widget or alerts on iPhone: iOS only allows those for App Store apps.</p>
       </article>
 
-      <article class="card reveal" data-os="web">
-        <div class="head"><div class="ico">🌐</div><div><h3>Any browser</h3><div class="kind">Nothing to install</div></div></div>
-        <p>Open the dashboard on any phone, tablet or computer and sign in. In Chrome or Edge you can also install it as an app.</p>
+      <article class="card" data-os="web">
+        <div class="head"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg></div>
+          <div><h3>Any browser</h3><div class="kind">Nothing to install</div></div></div>
+        <p>Open the dashboard on any device and sign in. Chrome and Edge can also install it as an app.</p>
         <a class="btn" href="./">Open the dashboard</a>
       </article>
 
-      <article class="card reveal" data-os="docker">
-        <div class="head"><div class="ico">🐳</div><div><h3>Self-host</h3><div class="kind">Docker</div></div></div>
-        <p>Run your own copy of the website, served by nginx as a non-root user.</p>
+      <article class="card" data-os="docker">
+        <div class="head"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="11" width="18" height="8" rx="2"/><path d="M6 11V8h3v3M9 11V8h3v3M12 11V8h3v3M9 8V5h3v3"/></svg></div>
+          <div><h3>Self-host</h3><div class="kind">Docker</div></div></div>
+        <p>Run your own copy of the website.</p>
         <div class="code"><button class="copy" type="button">Copy</button>docker run -d -p 8080:8080 \
   ghcr.io/prateeekphukar/claude-usage-monitor</div>
         <a class="btn" href="https://github.com/prateeekphukar/claude-usage-monitor#-self-host-the-website-with-docker">Docker guide</a>
@@ -254,53 +218,35 @@ python3 monitor.py</div>
 
 <section id="features">
   <div class="wrap">
-    <h2 class="reveal">Everything at a glance</h2>
-    <p class="sub reveal">Each limit turns amber at 75% and red at 90%, with the exact time it resets.</p>
-    <div class="meter reveal" aria-hidden="true">
-      <div class="row"><span>5-hour session</span><span data-to="42">0%</span></div>
-      <div class="bar"><i data-to="42"></i></div><small>Resets in 2 h 14 min</small>
-      <div class="gap"></div>
-      <div class="row"><span>Weekly · all models</span><span data-to="78">0%</span></div>
-      <div class="bar"><i data-to="78"></i></div><small>On pace to run out 6 hours early</small>
-    </div>
+    <h2>What you see</h2>
+    <p class="lede">Bars turn amber at 75% and red at 90%. Every number says when it was saved.</p>
     <div class="feats">
-      <div class="feat reveal"><div class="e">⏱️</div><h3>Live 5-hour session</h3><p>Checked every minute, saved every 5 minutes, with a countdown to the reset.</p></div>
-      <div class="feat reveal"><div class="e">📅</div><h3>Weekly limits</h3><p>All models and each model's own limit, side by side.</p></div>
-      <div class="feat reveal"><div class="e">🧭</div><h3>Pace forecast</h3><p>See whether you'll run out before the limit resets.</p></div>
-      <div class="feat reveal"><div class="e">📈</div><h3>History</h3><p>24-hour and 7-day charts of every reading.</p></div>
-      <div class="feat reveal"><div class="e">🔔</div><h3>Alerts</h3><p>At 80% and 95%, and when a limit resets.</p></div>
-      <div class="feat reveal"><div class="e">🧩</div><h3>Android widget</h3><p>Your limits on the home screen, no app opening needed.</p></div>
-      <div class="feat reveal"><div class="e">🟢</div><h3>Claude status</h3><p>Know straight away when Claude itself is having trouble.</p></div>
-      <div class="feat reveal"><div class="e">🌙</div><h3>Dark mode and offline</h3><p>Follows your system theme and keeps your last numbers.</p></div>
+      <div><h3>5-hour and weekly limits</h3><p>For Claude and ChatGPT side by side, with the time each one resets.</p></div>
+      <div><h3>Pace</h3><p>Whether you'll hit a limit before it resets, and roughly when.</p></div>
+      <div><h3>History</h3><p>Charts for the last 24 hours and 7 days, including how high each 5-hour window went.</p></div>
+      <div><h3>Alerts</h3><p>On Windows and Android, when a limit passes 80% and 95%, and when it resets.</p></div>
+      <div><h3>Android widget</h3><p>Your limits on the home screen without opening the app.</p></div>
+      <div><h3>Your data, your call</h3><p>Download everything or delete your account from the dashboard at any time.</p></div>
     </div>
   </div>
 </section>
 
 <section id="faq">
   <div class="wrap">
-    <h2 class="reveal" style="margin-bottom:32px">Questions</h2>
-    <details class="reveal"><summary>Is it free?</summary><p>Yes, completely, and the code is open source under the MIT license.</p></details>
-    <details class="reveal"><summary>Is my Claude login safe?</summary><p>Your Claude Code login stays on your computer and is only used to read your usage. Only the usage numbers are synced, to a private database that only your account can read. You can download or delete your data at any time from the dashboard. See the <a href="privacy.html">privacy policy</a>.</p></details>
-    <details class="reveal"><summary>Why does it need a computer?</summary><p>Claude shows your usage only to a signed-in Claude Code. The computer program reads it with Claude Code's login and syncs the numbers to your phone, so your phone never needs your Claude login.</p></details>
-    <details class="reveal"><summary>Which plans does it work with?</summary><p>Claude Pro and Max, the plans with 5-hour and weekly limits.</p></details>
-    <details class="reveal"><summary>Is it made by Anthropic?</summary><p>No. It's an unofficial community project, not made by or affiliated with Anthropic.</p></details>
+    <h2 style="margin-bottom:16px">Questions</h2>
+    <details><summary>Is it free?</summary><p>Yes. The code is open source under the MIT license.</p></details>
+    <details><summary>Is my login safe?</summary><p>Your Claude Code and Codex logins stay on your computer and are only used to read usage. Only the numbers are saved, to a database where your account can read only its own rows. See the <a href="privacy.html">privacy policy</a>.</p></details>
+    <details><summary>Why does it need a computer?</summary><p>Claude and ChatGPT only show plan usage to apps you're logged in to. The computer reads it with those logins, so your phone never needs them.</p></details>
+    <details><summary>How do I add ChatGPT?</summary><p>Install Codex CLI on the computer that runs the monitor (<code>npm install -g @openai/codex</code>) and run <code>codex login</code> with your ChatGPT account. The monitor picks it up within 5 minutes.</p></details>
+    <details><summary>Is it made by Anthropic or OpenAI?</summary><p>No. It's an independent project, not affiliated with either.</p></details>
   </div>
 </section>
-
-<section>
-  <div class="wrap">
-    <div class="support reveal">
-      <h2>Enjoying it? ☕</h2>
-      <p>It's free and made in spare time. A coffee keeps it going.</p>
-      <a class="btn coffee" href="https://www.buymeacoffee.com/peedeefff">☕ Buy me a coffee</a>
-    </div>
-  </div>
-</section>
+</main>
 
 <footer>
   <div class="wrap">
-    <a href="./">Dashboard</a><span class="dot">·</span><a href="https://github.com/prateeekphukar/claude-usage-monitor">GitHub</a><span class="dot">·</span><a href="https://github.com/prateeekphukar/claude-usage-monitor/releases">Releases</a><span class="dot">·</span><a href="privacy.html">Privacy</a><span class="dot">·</span><a href="terms.html">Terms</a>
-    <p>An unofficial community project, not affiliated with Anthropic. MIT license.</p>
+    <a href="./">Dashboard</a><a href="https://github.com/prateeekphukar/claude-usage-monitor">GitHub</a><a href="https://github.com/prateeekphukar/claude-usage-monitor/releases">Releases</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.buymeacoffee.com/peedeefff">Support this project</a>
+    <p class="fine">An independent project, not affiliated with Anthropic or OpenAI. MIT license.</p>
   </div>
 </footer>
 
@@ -311,19 +257,18 @@ const os = /android/i.test(ua) ? "android"
   : /iphone|ipad|ipod/i.test(ua) || (/mac/i.test(plat) && navigator.maxTouchPoints > 1) ? "ios"
   : /win/i.test(plat) ? "windows" : /mac|linux/i.test(plat) ? "mac" : "";
 const hero = {
-  android: ["Download for Android", "https://github.com/prateeekphukar/claude-usage-monitor/releases/latest/download/ClaudeUsage.apk", "Set up the monitor on your computer first, then sign in with the same account."],
-  ios: ["Get it on iPhone", "#download", "Installs from Safari: Share → Add to Home Screen."],
-  windows: ["Get it for Windows", "#download", "Free · Windows 10 and 11 · needs a Claude Pro or Max plan"],
-  mac: ["Get it for Mac and Linux", "#download", "Free · needs a Claude Pro or Max plan"],
+  android: ["Download for Android", "https://github.com/prateeekphukar/claude-usage-monitor/releases/latest/download/ClaudeUsage.apk"],
+  ios: ["Set up on iPhone", "#download"],
+  windows: ["Set up on Windows", "#download"],
+  mac: ["Set up on Mac or Linux", "#download"],
 }[os];
 if (hero) {
-  document.getElementById("heroLabel").textContent = hero[0];
+  document.getElementById("heroBtn").textContent = hero[0];
   document.getElementById("heroBtn").href = hero[1];
-  document.getElementById("heroMeta").textContent = hero[2];
   const card = document.querySelector(`.card[data-os="${os}"]`);
   if (card) {
     card.classList.add("mine");
-    card.insertAdjacentHTML("afterbegin", '<span class="tag">Your device</span>');
+    card.querySelector(".head").insertAdjacentHTML("beforeend", '<span class="tag">Your device</span>');
     card.parentNode.prepend(card);
   }
 }
@@ -332,10 +277,10 @@ if (hero) {
 fetch("https://api.github.com/repos/prateeekphukar/claude-usage-monitor/releases/latest")
   .then(r => r.ok ? r.json() : null).then(rel => {
     if (!rel?.tag_name) return;
-    document.getElementById("ver").textContent = rel.tag_name;
+    document.getElementById("ver").textContent = "Android app " + rel.tag_name;
     const apk = (rel.assets || []).find(a => a.name === "ClaudeUsage.apk");
     if (apk) document.getElementById("apkMeta").textContent =
-      `${rel.tag_name} · ${(apk.size / 1048576).toFixed(1)} MB · Android 8 or newer. Not on the Play Store yet, so Android asks before installing.`;
+      `${rel.tag_name} · ${(apk.size / 1048576).toFixed(1)} MB · Android 8 or newer. Not on the Play Store yet, so Android asks first.`;
   }).catch(() => {});
 
 // Copy buttons copy the commands without the comments.
@@ -343,25 +288,9 @@ document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", asyn
   const box = b.parentNode.cloneNode(true);
   box.querySelectorAll(".copy, .c").forEach(n => n.remove());
   const text = box.textContent.split("\n").map(l => l.trimEnd()).filter(Boolean).join("\n");
-  try { await navigator.clipboard.writeText(text); b.textContent = "Copied ✓"; } catch { b.textContent = "Select and copy"; }
+  try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Select and copy"; }
   setTimeout(() => b.textContent = "Copy", 1800);
 }));
-
-// Fade sections in, and fill the demo meter, as they scroll into view.
-const color = p => p >= 90 ? "var(--bad)" : p >= 75 ? "var(--warn)" : "var(--accent)";
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  e.target.classList.add("in");
-  e.target.querySelectorAll("i[data-to]").forEach(i => { i.style.width = i.dataset.to + "%"; i.style.background = color(+i.dataset.to); });
-  e.target.querySelectorAll("span[data-to]").forEach(s => {
-    const to = +s.dataset.to, t0 = performance.now();
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const step = t => { const k = reduce ? 1 : Math.min(1, (t - t0) / 1400); s.textContent = Math.round(to * (1 - (1 - k) ** 3)) + "%"; if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  });
-  io.unobserve(e.target);
-}), { threshold: .15 });
-document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 </script>
 </body>
 </html>

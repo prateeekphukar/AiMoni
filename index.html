@@ -20,7 +20,7 @@
     --hair: #e7e7e7; --ring: rgba(11,11,11,.10);
     --accent: #257de0; --good: #0aac23; --good-text: #006c10;
     --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
-    --s1: #257de0; --s2: #f47230;
+    --claude: #c15f3c; --chatgpt: #0f8f6e;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -28,7 +28,7 @@
       --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
       --hair: #303030; --ring: rgba(255,255,255,.10);
       --accent: #338ced; --good-text: #53c556;
-      --s1: #338ced; --s2: #e76624;
+      --claude: #d4704a; --chatgpt: #16a37d;
     }
   }
   * { box-sizing: border-box; }
@@ -44,8 +44,13 @@
   header.scrolled { background: color-mix(in srgb, var(--page) 82%, transparent);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--hair); }
   h1 { font-size: 20px; margin: 0; flex: 1; letter-spacing: -.01em; }
-  h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
-    color: var(--ink-2); margin: 24px 2px 8px; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 26px 2px 8px; }
+  .prov-head, .sec-head { display: flex; align-items: center; gap: 8px; margin: 26px 2px 8px; }
+  .prov-head h2, .sec-head h2 { margin: 0; color: var(--ink); font-size: 15px; }
+  .prov-head .muted { font-size: 13px; }
+  .sec-head .seg { margin-left: auto; }
+  .mark { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; }
+  .mark.claude { background: var(--claude); } .mark.chatgpt { background: var(--chatgpt); }
   .card { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--ring);
     padding: 16px; }
   .muted { color: var(--ink-2); font-size: 13px; }
@@ -68,15 +73,25 @@
   .pill.stale .dot { background: var(--warning); }
   .pill.err .dot { background: var(--critical); }
 
-  /* Hero */
-  .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .hero-fig { font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
-  .hero-fig small { font-size: 24px; font-weight: 500; color: var(--ink-2); margin-left: 2px; }
-  .hero-reset { text-align: right; }
-  .hero-reset b { display: block; font-size: 17px; font-weight: 600; }
+  /* A limit: name and % on one line, the bar, then when it resets and how the pace looks */
+  .limit + .limit { border-top: 1px solid var(--hair); margin-top: 16px; padding-top: 16px; }
+  .limit-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .limit-name { font-weight: 500; }
+  .limit-val { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+  .limit-val small { font-size: 15px; font-weight: 500; color: var(--ink-2); margin-left: 1px; }
+  .limit-meta { margin-bottom: 4px; }
+  .more { border-top: 1px solid var(--hair); margin-top: 16px; padding-top: 12px; }
+  .more summary { font-size: 14px; font-weight: 500; }
+  .more[open] summary { margin-bottom: 14px; }
+  .note.first { margin: 0 0 14px; }
+  .connect p { margin: 0 0 10px; }
+  .cmd { font: 13px/1.6 ui-monospace, Consolas, monospace; background: var(--page); border: 1px solid var(--hair);
+    border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; overflow-x: auto; }
+  .hint { display: flex; align-items: center; gap: 8px; margin: 18px 2px 0; }
+  .flush { margin: 0; }
 
   /* Meter: fill carries severity, track is a tint of the same color */
-  .meter { position: relative; height: 10px; border-radius: 999px; margin: 14px 0 10px;
+  .meter { position: relative; height: 8px; border-radius: 999px; margin: 12px 0 8px;
     background: color-mix(in srgb, var(--c) 20%, var(--surface)); }
   .meter .fill { height: 100%; border-radius: 999px; background: var(--c); min-width: 4px;
     transition: width .8s cubic-bezier(.22, 1, .36, 1), background-color .4s; }
@@ -90,11 +105,6 @@
   .pace.good .ic { color: var(--good-text); } .pace.warn .ic { color: #b07a00; } .pace.crit .ic { color: var(--critical); }
   @media (prefers-color-scheme: dark) { .pace.warn .ic { color: var(--warning); } }
 
-  /* Meter list */
-  .row + .row { border-top: 1px solid var(--hair); margin-top: 14px; padding-top: 14px; }
-  .row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .row-top .val { font-size: 20px; font-weight: 600; }
-  .row .meter { height: 8px; margin: 10px 0 8px; }
 
   /* Status */
   .svc-head { display: flex; align-items: center; gap: 8px; font-weight: 600; }
@@ -113,7 +123,7 @@
   .incident { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px;
     background: color-mix(in srgb, var(--critical) 12%, var(--surface)); }
 
-  .saved { font-size: 13px; color: var(--ink-2); text-align: center; margin: 2px 0 4px; line-height: 1.5; }
+  .saved { font-size: 13px; color: var(--ink-2); margin: 0 2px 4px; line-height: 1.5; }
   .saved b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .note { font-size: 13px; padding: 10px 12px; border-radius: 10px; margin-top: 10px;
     background: color-mix(in srgb, var(--warning) 16%, var(--surface)); }
@@ -142,27 +152,31 @@
   #ptr.ready { color: var(--accent); }
   #ptr.back { transition: transform .3s, opacity .3s; }
   /* History chart */
-  .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
-  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 10px; }
+  .legend[hidden] { display: none; }
+  .chart + .chart { margin-top: 14px; }
+  .chart-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .hist { transition: opacity .25s; } .hist.loading { opacity: .4; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .key { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
-  .s1.key, .tip .s1 { background: var(--s1); } .s2.key, .tip .s2 { background: var(--s2); }
+  .key { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .key.claude { background: var(--claude); } .key.chatgpt { background: var(--chatgpt); }
   .seg { display: inline-flex; border: 1px solid var(--hair); border-radius: 999px; padding: 2px; }
   .seg button { border: 0; padding: 3px 10px; }
   .seg button[aria-pressed="true"] { background: var(--hair); font-weight: 600; }
   .plot { position: relative; }
-  .plot svg { display: block; width: 100%; touch-action: pan-y; transition: opacity .25s; }
-  .plot.loading svg { opacity: .35; }
+  .plot svg { display: block; width: 100%; touch-action: pan-y; }
   .line.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s cubic-bezier(.22, 1, .36, 1) forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   .grid { stroke: var(--hair); stroke-width: 1; }
-  .ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .ref { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 4; opacity: .8; }
   .ax { fill: var(--ink-2); font-size: 11px; }
   .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-  .line.s1 { stroke: var(--s1); } .line.s2 { stroke: var(--s2); }
+  .line.claude { stroke: var(--claude); } .line.chatgpt { stroke: var(--chatgpt); }
+  .line.peak { stroke-width: 3; stroke-linecap: round; }
+  .end { stroke: var(--surface); stroke-width: 2; } .end.claude { fill: var(--claude); } .end.chatgpt { fill: var(--chatgpt); }
   .lbl { fill: var(--ink); font-size: 12px; }
   .xh { stroke: var(--ink-2); stroke-width: 1; }
-  .dotm { stroke: var(--surface); stroke-width: 2; } .dotm.s1 { fill: var(--s1); } .dotm.s2 { fill: var(--s2); }
+  .dotm { stroke: var(--surface); stroke-width: 2; } .dotm.claude { fill: var(--claude); } .dotm.chatgpt { fill: var(--chatgpt); }
   .tip { position: absolute; top: 0; pointer-events: none; background: var(--surface); border-radius: 8px;
     box-shadow: 0 0 0 1px var(--ring), 0 4px 14px rgba(0,0,0,.25); padding: 6px 10px; font-size: 12px; white-space: nowrap; }
   .tip .r { display: flex; align-items: center; gap: 6px; } .tip .r b { min-width: 34px; }
@@ -171,20 +185,23 @@
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; font-variant-numeric: tabular-nums; }
   th, td { text-align: right; padding: 5px 0; border-top: 1px solid var(--hair); font-weight: normal; }
   th { color: var(--ink-2); } th:first-child, td:first-child { text-align: left; }
-  .providers { display: grid; gap: 8px; margin: 14px 0; }
+  .signin { padding: 24px 20px; }
+  .signin-logo { width: 44px; height: 44px; border-radius: 11px; display: block; margin-bottom: 14px; }
+  .signin h3 { font-size: 20px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .signin > .muted { margin: 0; }
+  .providers { display: grid; gap: 8px; margin: 18px 0 14px; }
   .providers:empty { display: none; }
   .prov { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
     padding: 11px 14px; border-radius: 10px; font-size: 15px; font-weight: 500; background: var(--surface); }
   .prov svg { flex: none; }
   .prov:hover { background: var(--hair); }
   .or { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 12px; margin: 4px 0 -2px; }
-  .or[hidden] { display: none; }
   .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--hair); }
   .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .link { border: 0; padding: 6px 4px; color: var(--ink-2); text-decoration: underline; margin-left: auto; }
   .primary { background: var(--accent); border-color: transparent; color: #fff; }
   .primary:hover { background: var(--accent); filter: brightness(1.1); }
-  footer { margin-top: 28px; text-align: center; }
+  footer { margin-top: 32px; text-align: center; line-height: 1.8; }
   /* "Your data" dialog: download everything, or delete the account (required by Google Play and the App Store) */
   dialog { border: 0; border-radius: 16px; padding: 20px; width: min(420px, calc(100vw - 32px)); background: var(--surface);
     color: var(--ink); box-shadow: 0 0 0 1px var(--ring), 0 20px 60px rgba(0,0,0,.35); }
@@ -196,11 +213,9 @@
   .danger:hover { background: var(--critical); filter: brightness(1.1); }
   .x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; }
   /* Buy me a coffee: a plain link (no third-party script), so it also works offline and can't see your session */
-  .bmc { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 18px 9px 14px;
-    border-radius: 999px; background: #BD5FFF; color: #fff !important; text-decoration: none; font-size: 15px;
-    font-weight: 600; box-shadow: 0 4px 14px rgba(189,95,255,.35); transition: transform .15s, box-shadow .15s; }
-  .bmc:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(189,95,255,.45); }
-  .bmc:active { transform: scale(.97); }
+  .bmc { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 12px 6px 10px;
+    border-radius: 999px; border: 1px solid var(--hair); color: var(--ink-2); text-decoration: none; font-size: 13px; }
+  .bmc:hover { color: var(--ink); border-color: var(--ink-2); }
   .bmc svg { flex: none; }
   footer a { color: var(--ink-2); }
   @media (prefers-reduced-motion: reduce) {
@@ -211,7 +226,7 @@
 <body>
 <main>
   <header>
-    <h1>Claude usage</h1>
+    <h1>Usage</h1>
     <span class="pill" id="fresh" role="status"><span class="dot"></span><span id="fresh-text">Loading…</span></span>
     <button id="refresh" aria-label="Refresh now" title="Refresh now"><span aria-hidden="true">↻</span></button>
   </header>
@@ -222,18 +237,21 @@
   </div>
   <footer class="muted"><a href="https://github.com/prateeekphukar/claude-usage-monitor">claude-usage-monitor</a> · <span id="cadence">refreshes every minute</span><span id="acct" hidden> · <span id="who"></span> · <a href="#" id="mydata">Your data</a> · <a href="#" id="so">Sign out</a></span><span id="getapp" hidden> · <a href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest">Android app</a></span>
     <br><a href="https://prateeekphukar.github.io/claude-usage-monitor/privacy.html">Privacy</a> · <a href="https://prateeekphukar.github.io/claude-usage-monitor/terms.html">Terms</a>
-    <br><a class="bmc" href="https://www.buymeacoffee.com/peedeefff" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 7h14l-1.6 12.2A2 2 0 0 1 15.4 21H8.6a2 2 0 0 1-2-1.8z" fill="#FFDD00" stroke="#1f1633" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 11.5c2.2-.9 3.6.9 5.8 0s3.4-.6 4.6-.2l-.9 7.5a1.2 1.2 0 0 1-1.2 1H8.7a1.2 1.2 0 0 1-1.2-1z" fill="#fff"/><rect x="4" y="4.4" width="16" height="3" rx="1.5" fill="#1f1633"/></svg>Buy me a coffee</a></footer>
+    <br><a class="bmc" href="https://www.buymeacoffee.com/peedeefff" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 7h14l-1.6 12.2A2 2 0 0 1 15.4 21H8.6a2 2 0 0 1-2-1.8z" fill="#FFDD00" stroke="#1f1633" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 11.5c2.2-.9 3.6.9 5.8 0s3.4-.6 4.6-.2l-.9 7.5a1.2 1.2 0 0 1-1.2 1H8.7a1.2 1.2 0 0 1-1.2-1z" fill="#fff"/><rect x="4" y="4.4" width="16" height="3" rx="1.5" fill="#1f1633"/></svg>Support this project</a></footer>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-title"></dialog>
 <script>
 // Length of each limit's window. Unknown limits have no pace estimate, since their window isn't known.
-const windowMs = k => k === "five_hour" ? 5 * 3600e3 : k.startsWith("seven_day") ? 7 * 864e5 : null;
-const LABELS = { five_hour: "5-hour session", seven_day: "Weekly · all models",
+const windowMs = k => k === "five_hour" ? 5 * 3600e3 : k.startsWith("seven_day") ? 7 * 864e5
+  : k.startsWith("window_") ? parseInt(k.slice(7)) * 6e4 : null;
+const LABELS = { five_hour: "5-hour window", seven_day: "Weekly",
   seven_day_opus: "Weekly · Opus", seven_day_sonnet: "Weekly · Sonnet", seven_day_oauth_apps: "Weekly · apps" };
 // The PC monitor updates every minute; the website and app show what the PC saves to the database every 5 minutes.
 const STALE_MS = (location.protocol === "http:" && !location.hostname.endsWith("github.io") && !document.querySelector('meta[name="hosted"]') ? 3 : 11) * 60e3;
 // A limit this page doesn't know yet: "seven_day_x" -> "Weekly · x"; anything else is "Other limit".
-const label = k => LABELS[k] || (k.startsWith("seven_day_") ? "Weekly · " + k.slice(10).replace(/_/g, " ") : "Other limit");
+const label = k => LABELS[k] || (k.startsWith("seven_day_") ? "Weekly · " + k.slice(10).replace(/_/g, " ")
+  : k.startsWith("window_") ? windowName(parseInt(k.slice(7))) : "Other limit");
+const windowName = m => m % 1440 === 0 ? `${m / 1440}-day window` : m % 60 === 0 ? `${m / 60}-hour window` : `${m}-minute window`;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -247,7 +265,6 @@ const inApp = !!window.AndroidApp;
 // Where sign-in links come back to: this same website (GitHub Pages, Vercel or Cloudflare), or, from the PC's own
 // dashboard (which can't show the confirmation page), the public website.
 const SITE = local ? PAGES : location.origin + location.pathname.replace(/[^/]*$/, "");
-let svcOpen = null; // user's choice for the services list, kept across re-renders
 let data = null, fetchError = null, histAt = 0, histRange = 0, refreshing = null;
 let sess = null;
 try { sess = JSON.parse(localStorage.getItem("sb_session")); data = JSON.parse(localStorage.getItem("lastData")); } catch {}
@@ -319,14 +336,11 @@ fetch(SB_URL + "/auth/v1/settings", { headers: { apikey: SB_KEY } }).then(r => r
   if (now.join() === enabledProviders.join()) return;
   enabledProviders = now;
   localStorage.setItem("providers", JSON.stringify(now));
-  if ($("providers")) {
-    $("providers").outerHTML = providerButtons();
-    document.querySelector(".or")?.toggleAttribute("hidden", !now.length);
-  }
+  if ($("providers")) $("providers").outerHTML = providerButtons();
   else if (local && data) render();
 }).catch(() => {});
 
-const providerButtons = () => `<div id="providers" class="providers">${enabledProviders.map(p =>
+const providerButtons = () => `<div id="providers" class="providers">${["google", ...enabledProviders.filter(p => p !== "google")].map(p =>
   `<button type="button" class="prov" data-provider="${p}">${PROVIDERS[p][1]}<span>Continue with ${PROVIDERS[p][0]}</span></button>`).join("")}</div>`;
 
 function oauth(provider) {
@@ -336,7 +350,13 @@ function oauth(provider) {
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-provider]");
-  if (b) { b.disabled = true; oauth(b.dataset.provider); }
+  if (!b) return;
+  if (!enabledProviders.includes(b.dataset.provider)) {   // shown before it's switched on in Supabase: say so, don't fail
+    const m = b.closest("section")?.querySelector("[role=status]");
+    if (m) m.textContent = `Sign-in with ${PROVIDERS[b.dataset.provider][0]} isn't switched on yet. Please use email for now.`;
+    return;
+  }
+  b.disabled = true; oauth(b.dataset.provider);
 });
 
 // On this computer's dashboard: sign the monitor in with email and password, without the terminal.
@@ -385,8 +405,8 @@ async function signInMonitorFromUrl() {
 
 async function loadHistory(d) {
   const rows = await sb("/rest/v1/rpc/usage_history", { method: "POST", body: { p_minutes: range } });
-  d.history = rows.map(r => [Math.floor(new Date(r.t) / 6e4),
-    r.five_hour == null ? null : +r.five_hour, r.seven_day == null ? null : +r.seven_day]);
+  const n = v => v == null ? null : +v;
+  d.history = rows.map(r => [Math.floor(new Date(r.t) / 6e4), n(r.five_hour), n(r.seven_day), n(r.openai_five_hour), n(r.openai_seven_day)]);
   histAt = Date.now(); histRange = range;
 }
 
@@ -457,12 +477,12 @@ function pace(key, u) {
 
 // Bars and figures start from what was on screen and glide to the new value.
 const shownPct = new Map(), shownNum = new Map();
-function meter(key, u) {
+function meter(id, key, u, name) {
   const p = Math.max(0, Math.min(100, exact(u))), pc = pace(key, u);
   const tick = pc ? `<div class="tick" style="left:${pc.elapsed * 100}%" title="${Math.round(pc.elapsed * 100)}% of time window elapsed"></div>` : "";
   return `<div class="meter lvl-${level(p)}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"
-    aria-label="${esc(label(key))}" title="${p.toFixed(1)}% used"><div class="fill" data-k="${key}" data-to="${p}"
-    style="width:${shownPct.get(key) ?? 0}%"></div>${tick}</div>`;
+    aria-label="${esc(name)}" title="${p.toFixed(1)}% used"><div class="fill" data-k="${id}" data-to="${p}"
+    style="width:${shownPct.get(id) ?? 0}%"></div>${tick}</div>`;
 }
 const count = (key, v) => `<span data-n="${key}" data-to="${v}">${shownNum.get(key) ?? 0}</span>`;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -489,6 +509,21 @@ const paceLine = pc => pc ? `<div class="pace ${pc.cls}"><span class="ic" aria-h
 const resetText = u => u.resets_at ? `Resets in ${fmtDur(new Date(u.resets_at) - Date.now())} · ${fmtTime(new Date(u.resets_at))}` : "";
 
 // ---------- render ----------
+const PROV = { claude: "Claude", chatgpt: "ChatGPT" };
+const plan = p => p ? p.charAt(0).toUpperCase() + p.slice(1).replace(/_/g, " ") : "";
+const order = ([a], [b]) => (a === "five_hour" ? 0 : a === "seven_day" ? 1 : 2) - (b === "five_hour" ? 0 : b === "seven_day" ? 1 : 2);
+const openState = {};   // which collapsible lists the person opened or closed, kept across re-renders
+const provHead = (pv, name, extra = "") => `<div class="prov-head"><span class="mark ${pv}" aria-hidden="true"></span><h2>${esc(name)}</h2>${extra ? `<span class="muted">${esc(extra)}</span>` : ""}</div>`;
+function limitRow(pv, k, u) {
+  const id = pv + ":" + k;
+  return `<div class="limit"><div class="limit-top"><span class="limit-name">${esc(label(k))}</span>
+    <span class="limit-val num">${count(id, Math.round(u.utilization ?? 0))}<small>%</small></span></div>
+    ${meter(id, k, u, PROV[pv] + " " + label(k))}
+    <div class="limit-meta muted num">${resetText(u)}</div>${dollars(u)}${paceLine(pace(k, u))}</div>`;
+}
+const fold = (id, title, n, hot, body) => `<details class="more" id="${id}" ${(openState[id] ?? hot) ? "open" : ""}>
+  <summary>${esc(title)} <span class="muted">${n}</span></summary>${body}</details>`;
+
 function render() {
   const s = data || {};
   const age = s.updated ? Date.now() - new Date(s.updated) : Infinity;
@@ -501,42 +536,51 @@ function render() {
 
   const sub = s.subscription || {};
   if (sub.meter?.warning && sub.meter?.critical) METER = { warning: sub.meter.warning, critical: sub.meter.critical };
-  const limits = Object.entries(sub).filter(([k, v]) => v && typeof v === "object" && "utilization" in v && k !== "extra_usage");
-  const hero = limits.find(([k]) => k === "five_hour") || limits[0];
+  const limits = Object.entries(sub).filter(([k, v]) => v && typeof v === "object" && "utilization" in v && k !== "extra_usage").sort(order);
   const secs = [];   // [key, html]: each section is only touched when its html changes
   const add = (k, html) => html && secs.push([k, html]);
 
   if (local && pcNote) add("pcnote", `<div class="note">${esc(pcNote)}</div>`);
   // The website and app don't update by themselves: say exactly when these numbers were saved, and how to get newer ones.
-  if (!local && s.updated) add("saved", `<div class="saved">Saved by your PC at <b>${new Date(s.updated).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</b> · ${fmtDur(age)} ago<br>Your PC saves every 5 minutes. Tap ↻ or pull down to get the newest.</div>`);
+  if (!local && s.updated) add("saved", `<p class="saved">Saved by your PC <b class="num">${new Date(s.updated).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</b> · ${fmtDur(age)} ago. Tap ↻ or pull down for newer numbers.</p>`);
   add("err", fetchError ? `<div class="note crit">${esc(fetchError)}${data ? " Showing the last numbers received." : ""}</div>` : "");
-  add("stale", s.updated && stale ? `<div class="note">No update from your PC for ${fmtDur(age)}. Numbers may be out of date. Is the PC on and the monitor running?</div>` : "");
-  if (s.subscription_error) {
-    const from = s.subscription_at ? Date.now() - new Date(s.subscription_at) : 0;
-    add("suberr", `<div class="note crit">Couldn't read plan usage: ${esc(s.subscription_error)}${
-      /401/.test(s.subscription_error) ? "<br>Run any <code>claude</code> command on your PC to refresh the login." : ""}${
-      from > STALE_MS && limits.length ? ` Showing numbers from ${fmtDur(from)} ago.` : ""}</div>`);
+  add("stale", s.updated && stale ? `<div class="note">No update from your PC for ${fmtDur(age)}. Is the PC on and the monitor running?</div>` : "");
+
+  // Claude: the 5-hour and weekly limits up front; per-model and extra limits folded away unless they need attention.
+  if (limits.length || s.subscription_error) {
+    const main = limits.filter(([k]) => k === "five_hour" || k === "seven_day");
+    const shownMain = main.length ? main : limits.slice(0, 2);
+    const more = limits.filter(l => !shownMain.includes(l)), ex = sub.extra_usage;
+    let html = provHead("claude", "Claude") + `<section class="card">`;
+    if (s.subscription_error) {
+      const from = s.subscription_at ? Date.now() - new Date(s.subscription_at) : 0;
+      html += `<div class="note crit first">${esc(s.subscription_error)}${
+        /401/.test(s.subscription_error) ? " Run any <code>claude</code> command on your PC to refresh the login." : ""}${
+        from > STALE_MS && limits.length ? ` Showing numbers from ${fmtDur(from)} ago.` : ""}</div>`;
+    }
+    html += shownMain.map(([k, u]) => limitRow("claude", k, u)).join("");
+    let extra = more.map(([k, u]) => limitRow("claude", k, u)).join("");
+    if (ex?.is_enabled) extra += `<div class="limit"><div class="limit-top"><span class="limit-name">Extra usage · this month</span>
+      <span class="limit-val num">${count("claude:extra", Math.round(ex.utilization ?? 0))}<small>%</small></span></div>
+      ${meter("claude:extra", "extra_usage", { utilization: ex.utilization }, "Extra usage")}
+      <div class="limit-meta muted num">${esc(ex.used_credits ?? "?")} of ${esc(ex.monthly_limit ?? "?")} credits used</div></div>`;
+    if (extra) html += fold("more-claude", "More Claude limits", more.length + (ex?.is_enabled ? 1 : 0),
+      more.some(([, u]) => exact(u) >= METER.warning), extra);
+    add("claude", html + `</section>`);
   }
 
-  if (hero) {
-    const [k, u] = hero, pc = pace(k, u);
-    add("hero", `<h2>${esc(label(k))}</h2><section class="card">
-      <div class="hero-top"><div class="hero-fig num">${count("hero", Math.round(u.utilization ?? 0))}<small>%</small></div>
-      <div class="hero-reset muted">${u.resets_at ? `Resets in<b class="num" style="color:var(--ink)">${fmtDur(new Date(u.resets_at) - Date.now())}</b>at ${fmtTime(new Date(u.resets_at))}` : ""}</div></div>
-      ${meter(k, u)}${paceLine(pc)}</section>`);
-  }
-  const rest = limits.filter(l => l !== hero);
-  const ex = sub.extra_usage;
-  if (rest.length || ex?.is_enabled) {
-    let html = `<h2>${rest.every(([k]) => k.startsWith("seven_day")) ? "Weekly limits" : "More limits"}</h2><section class="card">`;
-    for (const [k, u] of rest) html += `<div class="row"><div class="row-top"><span>${esc(label(k))}</span>
-      <span class="val num">${count(k, Math.round(u.utilization ?? 0))}%</span></div>${meter(k, u)}
-      <div class="muted num">${resetText(u)}</div>${dollars(u)}${paceLine(pace(k, u))}</div>`;
-    if (ex?.is_enabled) html += `<div class="row"><div class="row-top"><span>Extra usage · this month</span>
-      <span class="val num">${count("extra", Math.round(ex.utilization ?? 0))}%</span></div>${meter("extra_usage", { utilization: ex.utilization })}
-      <div class="muted num">${esc(ex.used_credits ?? "?")} of ${esc(ex.monthly_limit ?? "?")} credits used</div></div>`;
-    add("limits", html + `</section>`);
-  }
+  // ChatGPT: read on the PC from the Codex CLI login, when there is one.
+  const oa = s.openai?.limits && Object.entries(s.openai.limits).sort(order);
+  if (oa?.length) add("chatgpt", provHead("chatgpt", "ChatGPT", plan(s.openai.plan)) + `<section class="card">${
+    s.openai_error ? `<div class="note first">${esc(s.openai_error)}</div>` : ""}${oa.map(([k, u]) => limitRow("chatgpt", k, u)).join("")}</section>`);
+  else if (s.openai_error) add("chatgpt", provHead("chatgpt", "ChatGPT") + `<div class="note crit">${esc(s.openai_error)}</div>`);
+  else if (local) add("chatgpt", provHead("chatgpt", "ChatGPT", "not connected") + `<section class="card connect">
+    <p>To see your ChatGPT limits here too, log in to Codex CLI on this PC with your ChatGPT account. The monitor finds the login within 5 minutes.</p>
+    <pre class="cmd">npm install -g @openai/codex
+codex login</pre>
+    <p class="muted">Codex CLI needs <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>. Only the usage numbers leave this PC, never the login.</p></section>`);
+  else add("chatgpt", `<p class="hint muted"><span class="mark chatgpt" aria-hidden="true"></span>ChatGPT limits appear here once Codex CLI is logged in on your PC.</p>`);
+
   if (Array.isArray(s.history)) add("chart", "chart");
 
   if (s.api) add("api", `<h2>Anthropic API</h2><section class="card stat"><span>Spend this month</span>
@@ -552,7 +596,7 @@ function render() {
     };
     const down = st.components.filter(c => c.status !== "operational");
     const allOk = !down.length && !st.incidents.length;
-    add("svc", `<h2>Claude services</h2><section class="card"><details id="svc" ${(svcOpen ?? !allOk) ? "open" : ""}>
+    add("svc", `<h2>Claude status</h2><section class="card"><details id="svc" ${(openState.svc ?? !allOk) ? "open" : ""}>
       <summary><span class="badge ${allOk ? "s-good" : "s-warn"}"><span class="ic" aria-hidden="true">${allOk ? "✓" : "!"}</span></span>
       <span>${esc(st.overall)}</span></summary>
       ${st.incidents.map(i => `<div class="incident">${esc(i)}</div>`).join("")}
@@ -561,12 +605,12 @@ function render() {
     </details></section>`);
   }
 
-  if (local && s.sync) add("sync", `<h2>On your phone</h2><section class="card"><div class="muted">
-    Syncing to <b style="color:var(--ink)">${esc(s.sync)}</b>. Open the Android app, or <a href="${PAGES}">${PAGES.replace("https://", "")}</a>
-    on any phone, and sign in with the same account.</div></section>`);
+  if (local && s.sync) add("sync", `<h2>On your phone</h2><section class="card"><p class="muted flush">
+    Saving to <b style="color:var(--ink)">${esc(s.sync)}</b> every 5 minutes. Open the Android app, or <a href="${PAGES}">${PAGES.replace("https://", "")}</a>
+    on any phone, and sign in with the same account.</p></section>`);
   else if (local && /Not signed in|Signed out/.test(s.sync_error || "")) add("sync", `<h2>Sync to your phone</h2><section class="card">
-    <div class="muted">Sign in to see your usage on your phone and keep your full history.</div>${providerButtons()}
-    <div class="or" ${enabledProviders.length ? "" : "hidden"}><span>or with email</span></div>
+    <p class="muted flush">Sign in to see your usage on your phone and keep your history.</p>${providerButtons()}
+    <div class="or"><span>or with email</span></div>
     <form id="pcf"><input id="pcem" type="email" autocomplete="username" placeholder="Email" required>
     <input id="pcpw" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" required minlength="6">
     <div class="btns"><button class="primary">Sign in</button><button type="button" id="pcsu">Create account</button></div>
@@ -593,7 +637,7 @@ function patch(secs) {
     if (!el) {
       el = document.createElement("div");
       el.dataset.k = k; el.className = "sec enter";
-      if (firstPaint) el.style.animationDelay = i * 45 + "ms";
+      if (firstPaint) el.style.animationDelay = i * 40 + "ms";
       el.addEventListener("animationend", () => el.classList.remove("enter"), { once: true });
       if (k === "chart") el.append(chartEl); else el.innerHTML = html;
       el._html = html;
@@ -606,31 +650,33 @@ function patch(secs) {
   firstPaint = false;
 }
 
-// ---------- history chart: 5-hour and weekly % over the last 24 h or 7 days ----------
-const SERIES = [{ i: 1, name: "5-hour", cls: "s1" }, { i: 2, name: "Weekly", cls: "s2" }];
-let range = 1440, chartKey = "", shown = [];   // range in minutes
+// ---------- history: one chart per window, so the 5-hour sawtooth doesn't hide the slow weekly climb.
+// Claude and ChatGPT share each chart's 0-100% scale; the dashed line is the limit.
+const CHARTS = [{ title: "5-hour window", col: { claude: 1, chatgpt: 3 } }, { title: "Weekly", col: { claude: 2, chatgpt: 4 } }];
+let range = 1440, chartKey = "", shown = [], present = [];   // range in minutes
 const chartEl = document.createElement("div");
-chartEl.innerHTML = `<h2>History</h2><section class="card">
-  <div class="chart-head"><div class="legend">${SERIES.map(s => `<span><i class="key ${s.cls}"></i>${s.name}</span>`).join("")}</div>
-  <div class="seg" role="group" aria-label="Time range"><button data-r="1440" aria-pressed="true">24h</button><button data-r="10080" aria-pressed="false">7d</button></div></div>
-  <div class="plot"><svg role="img" aria-label="Usage history chart"></svg><div class="tip" hidden></div></div>
-  <details class="tbl"><summary>Show as table</summary><table><thead><tr><th>Time</th><th>5-hour</th><th>Weekly</th></tr></thead><tbody></tbody></table></details>
-</section>`;
+chartEl.innerHTML = `<div class="sec-head"><h2>History</h2>
+  <div class="seg" role="group" aria-label="Time range"><button data-r="1440" aria-pressed="true">24 hours</button><button data-r="10080" aria-pressed="false">7 days</button></div></div>
+  <section class="card hist"><div class="legend" hidden></div>
+  ${CHARTS.map(c => `<div class="chart"><div class="chart-title">${c.title}</div>
+    <div class="plot"><svg role="img" aria-label="${c.title} usage over time"></svg><div class="tip" hidden></div></div></div>`).join("")}
+  <details class="tbl"><summary>Show as table</summary><table><thead></thead><tbody></tbody></table></details></section>`;
 chartEl.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
   range = +b.dataset.r;
   chartEl.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
   drawIn = true;
   if (local || !data) return drawChart(true);
-  const plot = chartEl.querySelector(".plot");
-  plot.classList.add("loading");
+  const card = chartEl.querySelector(".hist");
+  card.classList.add("loading");
   loadHistory(data).then(() => drawChart(true), e => { fetchError = e.message; render(); })
-    .finally(() => plot.classList.remove("loading"));
+    .finally(() => card.classList.remove("loading"));
 });
-const H = 190, M = { l: 36, r: 80, t: 18, b: 22 };
+const H = 128, M = { l: 34, r: 86, t: 8, b: 20 };
 let geo = null, drawIn = true;   // drawIn: animate the lines on the first draw and after switching range
+const plots = [...chartEl.querySelectorAll(".chart")];
 
 function drawChart(force) {
-  const svg = chartEl.querySelector("svg"), W = chartEl.querySelector(".plot").clientWidth || 340;
+  const W = chartEl.querySelector(".plot").clientWidth || 340;
   const h = data?.history || [];
   const key = [h.length, h.at(-1)?.[0], range, W].join();
   if (!force && key === chartKey) return;
@@ -639,50 +685,73 @@ function drawChart(force) {
   const x = t => M.l + (t - t0) / range * iw, y = v => M.t + ih - Math.min(v, 100) / 100 * ih;
   geo = { x, y, t0, iw };
   shown = h.filter(p => p[0] >= t0);
-  let g = "";
-  for (const v of [0, 25, 50, 75]) g += `<line class="grid" x1="${M.l}" x2="${M.l + iw}" y1="${y(v)}" y2="${y(v)}"/>
-    <text class="ax" x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
-  g += `<line class="ref" x1="${M.l}" x2="${M.l + iw}" y1="${y(100)}" y2="${y(100)}"/>
-    <text class="ax" x="${M.l - 6}" y="${y(100) + 4}" text-anchor="end">100%</text>
-    <text class="ax" x="${M.l + iw}" y="${y(100) - 3}" text-anchor="end">Limit</text>`;
-  // x ticks at local 6-hour marks (24h) or local midnights (7d)
+  present = Object.keys(PROV).filter(pv => shown.some(p => CHARTS.some(c => p[c.col[pv]] != null)));
+  const gap = range <= 1440 ? 20 : 45;   // minutes without a reading that count as "PC was off": the line breaks
+
+  const lg = chartEl.querySelector(".legend");
+  lg.hidden = present.length < 2;
+  lg.innerHTML = present.map(pv => `<span><i class="key ${pv}"></i>${PROV[pv]}</span>`).join("");
+
+  // x ticks at local 6-hour marks (24 hours) or local midnights (7 days)
+  let xt = "";
   const step = range <= 1440 ? 360 : 1440, d = new Date(t0 * 6e4);
   d.setMinutes(0, 0, 0);
   if (step === 1440) d.setHours(24); else d.setHours(Math.ceil(d.getHours() / 6) * 6);
   for (let t = d.getTime() / 6e4; t <= now; t += step) {
     const lbl = step === 1440 ? new Date(t * 6e4).toLocaleDateString([], { weekday: "short" })
       : new Date(t * 6e4).toLocaleTimeString([], { hour: "numeric" });
-    g += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${M.t + ih}" y2="${M.t + ih + 4}"/>
+    xt += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${M.t + ih}" y2="${M.t + ih + 4}"/>
       <text class="ax" x="${x(t)}" y="${H - 4}" text-anchor="middle">${esc(lbl)}</text>`;
   }
-  // lines, broken where the PC was off (gap > 20 min) or a value is missing
-  const ends = [];
-  for (const s of SERIES) {
-    let path = "", prev = null, last = null;
-    for (const p of shown) {
-      const v = p[s.i];
-      if (v == null) { prev = null; continue; }
-      path += (prev == null || p[0] - prev > 20 ? "M" : "L") + x(p[0]).toFixed(1) + "," + y(v).toFixed(1);
-      prev = p[0]; last = p;
+
+  // Over 7 days the 5-hour line is ~30 saw teeth; show each window's highest use as a flat bar instead.
+  geo.peaks = range > 1440 ? Object.fromEntries(present.map(pv => [pv, windows(CHARTS[0].col[pv])])) : null;
+  plots[0].querySelector(".chart-title").textContent = geo.peaks ? "5-hour windows · highest use in each" : CHARTS[0].title;
+  CHARTS.forEach((c, ci) => {
+    const svg = plots[ci].querySelector("svg"), peaks = ci === 0 && geo.peaks;
+    let g = `<line class="grid" x1="${M.l}" x2="${M.l + iw}" y1="${y(0)}" y2="${y(0)}"/><text class="ax" x="${M.l - 6}" y="${y(0) + 4}" text-anchor="end">0%</text>
+      <line class="grid" x1="${M.l}" x2="${M.l + iw}" y1="${y(50)}" y2="${y(50)}"/><text class="ax" x="${M.l - 6}" y="${y(50) + 4}" text-anchor="end">50%</text>
+      <line class="ref" x1="${M.l}" x2="${M.l + iw}" y1="${y(100)}" y2="${y(100)}"/><text class="ax" x="${M.l - 6}" y="${y(100) + 4}" text-anchor="end">100%</text>` + xt;
+    const ends = [];
+    for (const pv of present) {
+      const col = c.col[pv];
+      if (peaks) {
+        const ws = peaks[pv], w = ws.at(-1);
+        // each window a short bar, with a small gap so neighbouring windows stay apart
+        const bar = w => [x(w.t0) + 2, Math.max(x(w.t1) - 2, x(w.t0) + 4)];
+        if (ws.length) g += `<path class="line peak ${pv}" d="${ws.map(w => `M${bar(w)[0].toFixed(1)},${y(w.peak).toFixed(1)}H${bar(w)[1].toFixed(1)}`).join("")}"/>`;
+        if (w) ends.push({ pv, x: bar(w)[1], y: y(w.peak), v: w.peak });
+        continue;
+      }
+      let path = "", prev = null, last = null;
+      for (const p of shown) {
+        const v = p[col];
+        if (v == null) { prev = null; continue; }
+        path += (prev == null || p[0] - prev > gap ? "M" : "L") + x(p[0]).toFixed(1) + "," + y(v).toFixed(1);
+        prev = p[0]; last = p;
+      }
+      if (path) g += `<path class="line ${pv}${drawIn ? " draw" : ""}" pathLength="1" d="${path}"/>`;
+      if (last) ends.push({ pv, x: x(last[0]), y: y(last[col]), v: last[col] });
     }
-    g += `<path class="line ${s.cls}${drawIn ? " draw" : ""}" pathLength="1" d="${path}"/>`;
-    if (last) ends.push({ s, x: x(last[0]), y: y(last[s.i]), v: last[s.i] });
-  }
-  // direct labels at line ends, nudged apart if they'd overlap
-  if (ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 14) {
-    const [a, b] = ends[0].y <= ends[1].y ? ends : [ends[1], ends[0]], mid = (a.y + b.y) / 2;
-    a.ly = mid - 7; b.ly = mid + 7;
-  }
-  for (const e of ends) g += `<text class="lbl" x="${e.x + 6}" y="${(e.ly ?? e.y) + 4}">${e.s.name} ${Math.round(e.v)}%</text>`;
-  g += `<line class="xh" y1="${M.t}" y2="${M.t + ih}" visibility="hidden"/>` +
-    SERIES.map(s => `<circle class="dotm ${s.cls}" r="4" visibility="hidden"/>`).join("");
-  if (!shown.length) g += `<text class="ax" x="${W / 2}" y="${H / 2}" text-anchor="middle">History fills in as the monitor runs</text>`;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("height", H);
-  svg.innerHTML = g;
+    // the latest value, named at the end of each line; labels nudged apart when they'd overlap
+    if (ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 14) {
+      const [a, b] = ends[0].y <= ends[1].y ? ends : [ends[1], ends[0]], mid = (a.y + b.y) / 2;
+      a.ly = mid - 7; b.ly = mid + 7;
+    }
+    for (const e of ends) g += `<circle class="end ${e.pv}" cx="${e.x}" cy="${e.y}" r="4"/>
+      <text class="lbl" x="${e.x + 9}" y="${(e.ly ?? e.y) + 4}">${present.length > 1 ? PROV[e.pv] + " " : ""}<tspan class="num">${Math.round(e.v)}%</tspan></text>`;
+    g += `<line class="xh" y1="${M.t}" y2="${M.t + ih}" visibility="hidden"/>` +
+      present.map(pv => `<circle class="dotm ${pv}" data-pv="${pv}" r="4" visibility="hidden"/>`).join("");
+    if (!shown.length) g += `<text class="ax" x="${M.l + iw / 2}" y="${M.t + ih / 2}" text-anchor="middle">Fills in as your PC saves readings</text>`;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("height", H);
+    svg.innerHTML = g;
+  });
   if (shown.length) drawIn = false;
 
-  // table view: one row per hour (24h) or per 6 hours (7d), newest first
+  // table view: one row per hour (24 hours) or per 6 hours (7 days), newest first
+  const cols = present.flatMap(pv => CHARTS.map(c => [`${PROV[pv]} ${c.title === "Weekly" ? "weekly" : "5-hour"}`, c.col[pv]]));
+  chartEl.querySelector("thead").innerHTML = `<tr><th>Time</th>${cols.map(([n]) => `<th>${n}</th>`).join("")}</tr>`;
   const tb = chartEl.querySelector("tbody"), every = range <= 1440 ? 60 : 360;
   tb.textContent = "";
   let lastT = Infinity;
@@ -690,57 +759,81 @@ function drawChart(force) {
     if (lastT - p[0] < every) continue;
     lastT = p[0];
     const tr = tb.insertRow();
-    for (const v of [range > 1440 ? new Date(p[0] * 6e4).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : fmtTime(p[0] * 6e4), p[1] == null ? "–" : Math.round(p[1]) + "%", p[2] == null ? "–" : Math.round(p[2]) + "%"])
-      tr.insertCell().textContent = v;
+    tr.insertCell().textContent = range > 1440 ? new Date(p[0] * 6e4).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : fmtTime(p[0] * 6e4);
+    for (const [, col] of cols) tr.insertCell().textContent = p[col] == null ? "–" : Math.round(p[col]) + "%";
   }
 }
 
-// crosshair + tooltip: snaps to the nearest sample, lists both series
-const svgEl = chartEl.querySelector("svg"), tip = chartEl.querySelector(".tip");
-function hideTip() {
-  tip.hidden = true;
-  svgEl.querySelectorAll(".xh, .dotm").forEach(e => e.setAttribute("visibility", "hidden"));
+// Split readings into 5-hour windows: a new one starts when usage drops (the limit reset) or 5 hours have passed.
+function windows(col) {
+  const out = [];
+  let cur = null, prevV = null;
+  for (const p of shown) {
+    const v = p[col];
+    if (v == null) continue;
+    if (!cur || v < prevV - 5 || p[0] - cur.t0 >= 300) out.push(cur = { t0: p[0], t1: p[0], peak: v });
+    cur.t1 = p[0]; cur.peak = Math.max(cur.peak, v); prevV = v;
+  }
+  return out;
 }
-function showTip(e) {
+
+// Crosshair + tooltip: snaps to the nearest reading, on both charts at once; the tooltip shows on the chart under the pointer.
+function hideTip() {
+  plots.forEach(pl => {
+    pl.querySelector(".tip").hidden = true;
+    pl.querySelectorAll(".xh, .dotm").forEach(e => e.setAttribute("visibility", "hidden"));
+  });
+}
+function showTip(e, active) {
   if (!geo || !shown.length) return;
-  const r = svgEl.getBoundingClientRect(), px = (e.clientX - r.left) * (svgEl.viewBox.baseVal.width / r.width);
+  const svg = plots[active].querySelector("svg"), r = svg.getBoundingClientRect();
+  const px = (e.clientX - r.left) * (svg.viewBox.baseVal.width / r.width);
   const t = geo.t0 + (px - M.l) / geo.iw * range;
   const p = shown.reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a);
   const cx = geo.x(p[0]);
-  const xh = svgEl.querySelector(".xh");
-  xh.setAttribute("x1", cx); xh.setAttribute("x2", cx); xh.setAttribute("visibility", "visible");
-  svgEl.querySelectorAll(".dotm").forEach((c, i) => {
-    const v = p[SERIES[i].i];
-    c.setAttribute("visibility", v == null ? "hidden" : "visible");
-    if (v != null) { c.setAttribute("cx", cx); c.setAttribute("cy", geo.y(v)); }
+  plots.forEach((pl, ci) => {
+    const s = pl.querySelector("svg"), tip = pl.querySelector(".tip"), col = CHARTS[ci].col;
+    const xh = s.querySelector(".xh");
+    xh.setAttribute("x1", cx); xh.setAttribute("x2", cx); xh.setAttribute("visibility", "visible");
+    const val = pv => ci === 0 && geo.peaks ? geo.peaks[pv].find(w => w.t0 <= p[0] && p[0] <= w.t1)?.peak ?? null : p[col[pv]];
+    s.querySelectorAll(".dotm").forEach(c => {
+      const v = val(c.dataset.pv);
+      c.setAttribute("visibility", v == null ? "hidden" : "visible");
+      if (v != null) { c.setAttribute("cx", cx); c.setAttribute("cy", geo.y(v)); }
+    });
+    if (ci !== active) { tip.hidden = true; return; }
+    tip.textContent = "";
+    const head = document.createElement("div");
+    head.className = "muted"; head.textContent = fmtTime(p[0] * 6e4);
+    tip.append(head);
+    for (const pv of present) {
+      const row = document.createElement("div"), k = document.createElement("i"), b = document.createElement("b");
+      row.className = "r"; k.className = "key " + pv;
+      b.textContent = val(pv) == null ? "–" : Math.round(val(pv)) + "%";
+      row.append(k, b, document.createTextNode(PROV[pv]));
+      tip.append(row);
+    }
+    tip.hidden = false;
+    const left = cx * r.width / s.viewBox.baseVal.width;
+    tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, left + (left > r.width / 2 ? -tip.offsetWidth - 12 : 12))) + "px";
   });
-  tip.textContent = "";
-  const head = document.createElement("div");
-  head.className = "muted"; head.textContent = fmtTime(p[0] * 6e4);
-  tip.append(head);
-  for (const s of SERIES) {
-    const row = document.createElement("div"), k = document.createElement("i"), b = document.createElement("b");
-    row.className = "r"; k.className = "key " + s.cls;
-    b.textContent = p[s.i] == null ? "–" : Math.round(p[s.i]) + "%";
-    row.append(k, b, document.createTextNode(s.name));
-    tip.append(row);
-  }
-  tip.hidden = false;
-  const left = cx * r.width / svgEl.viewBox.baseVal.width;
-  tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, left + (left > r.width / 2 ? -tip.offsetWidth - 10 : 10))) + "px";
 }
-svgEl.addEventListener("pointermove", showTip);
-svgEl.addEventListener("pointerdown", showTip);
-svgEl.addEventListener("pointerleave", hideTip);
+plots.forEach((pl, i) => {
+  const s = pl.querySelector("svg");
+  s.addEventListener("pointermove", e => showTip(e, i));
+  s.addEventListener("pointerdown", e => showTip(e, i));
+  s.addEventListener("pointerleave", hideTip);
+});
 window.addEventListener("resize", () => { if (chartEl.isConnected) drawChart(true); });
 
 function renderSignIn() {
   $("fresh").className = "pill stale"; $("fresh-text").textContent = "Signed out";
   $("acct").hidden = true;
-  $("app").innerHTML = `<section class="card signin"><b>Sign in</b>
-    <p class="muted">Use the same account as on your PC, so your phone shows the usage your PC records.</p>
+  $("app").innerHTML = `<section class="card signin"><img class="signin-logo" src="icons/icon-192.png" alt="">
+    <h3>Sign in</h3>
+    <p class="muted">Use the same account as on your PC. This device then shows the usage your PC saves.</p>
     ${providerButtons()}
-    <div class="or" ${enabledProviders.length ? "" : "hidden"}><span>or with email</span></div>
+    <div class="or"><span>or with email</span></div>
     <form id="f"><input id="em" type="email" autocomplete="username" placeholder="Email" required>
     <input id="pw" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" required minlength="6">
     <div class="btns"><button class="primary">Sign in</button><button type="button" id="su">Create account</button>
@@ -913,7 +1006,7 @@ async function deleteAccount() {
     signOut();
   } catch (e) { $("delmsg").textContent = "Couldn't delete your account: " + e.message; $("del").disabled = false; }
 }
-document.addEventListener("toggle", e => { if (e.target.id === "svc") svcOpen = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (e.target.id) openState[e.target.id] = e.target.open; }, true);
 // The PC's own dashboard stays live. The website and app load once, then refresh only when you tap ↻ or pull down.
 if (local) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });

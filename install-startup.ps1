@@ -17,9 +17,9 @@ $old = @((Join-Path ([Environment]::GetFolderPath("Startup")) "Claude Usage Moni
          (Join-Path ([Environment]::GetFolderPath("Programs")) "Claude Usage.lnk"),
          (Join-Path ([Environment]::GetFolderPath("Desktop")) "Claude Usage.lnk"))
 
-# Stop a running copy, so it restarts on the current code below.
+# Stop any running monitor, this copy or another one (say, a git folder), so this one can start on port 8765.
 Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" |
-    Where-Object { $_.CommandLine -like "*$script*" -and $_.CommandLine -notlike "* open" } |
+    Where-Object { $_.CommandLine -like "*monitor.py*" -and $_.CommandLine -notlike "* open" } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 Remove-Item $old -ErrorAction SilentlyContinue
 

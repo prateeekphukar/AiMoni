@@ -32,7 +32,7 @@ Usage Monitor shows how much of your **Claude** plan you've used, and optionally
 
 A small program on your computer reads your usage with the Claude Code login already there, and saves the numbers to your account. Your phone signs in to the same account to show them.
 
-1. **On your computer**, install the monitor: [Windows](docs/setup-windows.md) (about 10 minutes) or [macOS and Linux](docs/setup-mac-linux.md). You need a Claude Pro or Max plan and Claude Code logged in.
+1. **On your computer**, install the monitor: [Windows](docs/setup-windows.md) (about 5 minutes, one command) or [macOS and Linux](docs/setup-mac-linux.md). You need a Claude Pro or Max plan and Claude Code logged in.
 2. **Sign in** in the monitor's window, with Google, GitHub or email.
 3. **On your phone**, install the [Android app](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest) or add the [dashboard](https://prateeekphukar.github.io/claude-usage-monitor/) to your iPhone's home screen, and sign in with the same account. See [Phones and other devices](docs/phone.md).
 
@@ -41,18 +41,14 @@ Optional: [add your ChatGPT limits](docs/chatgpt.md).
 <details>
 <summary><b>Windows, in short</b></summary>
 
-In PowerShell:
+In PowerShell, log in to Claude Code once, then install:
 
 ```powershell
-winget install Python.Python.3.12
-irm https://claude.ai/install.ps1 | iex
-claude          # log in with your Pro or Max account, then type /exit
-
-# close and reopen PowerShell, then:
-git clone https://github.com/prateeekphukar/claude-usage-monitor.git
-cd claude-usage-monitor
-powershell -ExecutionPolicy Bypass -File install-startup.ps1
+irm https://claude.ai/install.ps1 | iex        # then run: claude, log in, type /exit
+irm https://raw.githubusercontent.com/prateeekphukar/claude-usage-monitor/main/install.ps1 | iex
 ```
+
+Run the second line again any time to update.
 
 </details>
 

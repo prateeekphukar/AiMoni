@@ -1032,7 +1032,10 @@ let urlError = "";
 async function sessionFromUrl() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("error_description")) {
-    urlError = h.get("error_description") + ". Please try again.";
+    // "Unable to exchange external code" means the app's Google/GitHub settings are wrong, not the person's account.
+    urlError = /exchange external code/i.test(h.get("error_description"))
+      ? "That sign-in option isn't working right now (a setup problem on our side, not your account). Please sign in with email or another option."
+      : h.get("error_description") + ". Please try again.";
     history.replaceState(null, "", location.pathname + location.search);
   }
   if (!h.get("access_token")) return null;

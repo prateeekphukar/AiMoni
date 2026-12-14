@@ -1,0 +1,10 @@
+*
+!index.html
+!confirmed.html
+!privacy.html
+!terms.html
+!manifest.json
+!sw.js
+!icons/
+!scripts/build-site.sh
+!docker/nginx.conf

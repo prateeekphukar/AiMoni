@@ -113,3 +113,11 @@ create table if not exists public.push_state (
   primary key (user_id, key)
 );
 alter table public.push_state enable row level security;
+
+-- Table access for the alert tables (this project doesn't grant it by default). RLS still limits the rows.
+grant select, insert, update on public.alert_settings to authenticated;
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+-- The push function (service role) reads the latest numbers and settings, removes dead devices, and remembers what it sent.
+grant select on public.usage_latest, public.alert_settings to service_role;
+grant select, delete on public.push_subscriptions to service_role;
+grant select, insert, update on public.push_state to service_role;

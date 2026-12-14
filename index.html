@@ -355,7 +355,7 @@ function wirePcSignIn() {
     if (!f.reportValidity()) return;
     busy(true); msg("Creating account…");
     try {
-      const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(PAGES), { method: "POST", body: creds(), auth: false });
+      const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(PAGES + "confirmed.html"), { method: "POST", body: creds(), auth: false });
       if (s.access_token) await handToMonitor(s);
       else msg("Account created. Click the confirmation link in your email, then come back and tap Sign in.");
     } catch (err) { msg(err.message); }
@@ -749,7 +749,7 @@ function renderSignIn() {
     if (!$("f").reportValidity()) return;
     msg("Creating account…"); busy(true);
     try {
-      const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(PAGES), { method: "POST", body: creds(), auth: false });
+      const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(PAGES + "confirmed.html"), { method: "POST", body: creds(), auth: false });
       if (s.access_token) { keepSession(s); afterSignIn(); }
       else msg("Account created. Click the confirmation link in your email, then sign in here.");
     } catch (err) { msg(err.message); }

@@ -1,6 +1,6 @@
 // Offline support: keep the app shell cached. Usage data is never cached here;
 // the page keeps the last numbers itself and shows them when offline.
-const CACHE = "claude-usage-v9";
+const CACHE = "claude-usage-v10";
 const SHELL = ["./", "index.html", "manifest.json", "icons/favicon.png", "icons/icon-192.png",
   "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 

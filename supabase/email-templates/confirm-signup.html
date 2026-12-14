@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Confirm your email 💌</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f1fa;">
+<!-- preview text shown in the inbox list -->
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">One tap to confirm your email and start tracking your Claude limits.&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f1fa;">
+<tr><td align="center" style="padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+
+    <!-- header -->
+    <tr><td align="center" style="padding:0 0 18px;">
+      <img src="https://prateeekphukar.github.io/claude-usage-monitor/icons/icon-192.png" width="64" height="64" alt="Claude Usage Monitor" style="display:block;border:0;border-radius:16px;">
+      <div style="font:600 15px/1.4 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#5d5872;padding-top:10px;">Claude Usage Monitor</div>
+    </td></tr>
+
+    <!-- card -->
+    <tr><td style="background:#ffffff;border-radius:20px;padding:34px 30px;box-shadow:0 8px 30px rgba(80,60,120,.10);">
+      <h1 style="margin:0 0 12px;font:700 24px/1.3 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#231f33;letter-spacing:-.3px;">Confirm your email 💌</h1>
+      <p style="margin:0 0 24px;font:16px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4b4560;">Welcome! You're one tap away from seeing your Claude 5-hour and weekly limits on your phone and computer.</p>
+
+      <!-- button (works in Outlook too) -->
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td align="center" style="padding:0 0 24px;">
+        <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{ .ConfirmationURL }}" style="height:50px;v-text-anchor:middle;width:280px;" arcsize="24%" stroke="f" fillcolor="#257de0"><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">Confirm my email</center></v:roundrect><![endif]-->
+        <!--[if !mso]><!--><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#257de0;color:#ffffff;text-decoration:none;font:700 16px/50px -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding:0 34px;border-radius:12px;">Confirm my email</a><!--<![endif]-->
+      </td></tr></table>
+
+      <p style="margin:0 0 20px;font:15px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4b4560;">After confirming, you'll be taken to sign in. Use the same email and password on your computer and your phone, so your phone shows the usage your computer records.</p>
+
+      <div style="border-top:1px solid #ece6f3;padding-top:18px;">
+        <p style="margin:0 0 6px;font:13px/1.5 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8a849c;">Button not working? Copy this link into your browser:</p>
+        <p style="margin:0;font:12px/1.5 Menlo,Consolas,monospace;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#257de0;">{{ .ConfirmationURL }}</a></p>
+      </div>
+    </td></tr>
+
+    <!-- footer -->
+    <tr><td align="center" style="padding:22px 10px 0;font:12px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#8a849c;">
+      Didn't sign up? You can ignore this email; no account is created until it's confirmed.<br>
+      Sent to {{ .Email }} · <a href="https://prateeekphukar.github.io/claude-usage-monitor/privacy.html" style="color:#8a849c;">Privacy</a> · <a href="https://prateeekphukar.github.io/claude-usage-monitor/" style="color:#8a849c;">Dashboard</a><br>
+      An unofficial community project, not affiliated with Anthropic.
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

@@ -20,6 +20,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -185,7 +186,8 @@ def login():
             sys.exit("Confirm your email first: click the link Supabase sent you, then run this again.")
         if input("No account with that email and password. Create one? [y/N] ").strip().lower() != "y":
             sys.exit(1)
-        s = sb("POST", "/auth/v1/signup", {"email": email, "password": password})
+        s = sb("POST", "/auth/v1/signup?redirect_to=" + urllib.parse.quote(PAGES + "confirmed.html", safe=""),
+               {"email": email, "password": password})
         if not s.get("access_token"):
             sys.exit("Account created. Click the confirmation link in your email, then run this again.")
     save_session(s)

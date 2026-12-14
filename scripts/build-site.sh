@@ -5,8 +5,9 @@ set -eu
 cd "$(dirname "$0")/.."
 rm -rf dist
 mkdir -p dist
-cp index.html confirmed.html privacy.html terms.html manifest.json sw.js dist/
+cp index.html confirmed.html download.html privacy.html terms.html manifest.json sw.js dist/
 cp -R icons dist/icons
+mkdir -p dist/docs && cp docs/screens.png dist/docs/
 
 # Mark the page as a hosted website, so it never acts as the PC monitor's dashboard (see "const local" in index.html).
 sed -i.bak 's|<meta charset="utf-8">|<meta charset="utf-8">\n<meta name="hosted" content="1">|' dist/index.html && rm dist/index.html.bak

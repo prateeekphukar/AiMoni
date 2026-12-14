@@ -4,8 +4,9 @@
 
 FROM alpine:3.20 AS build
 WORKDIR /src
-COPY index.html confirmed.html privacy.html terms.html manifest.json sw.js ./
+COPY index.html confirmed.html download.html privacy.html terms.html manifest.json sw.js ./
 COPY icons ./icons
+COPY docs/screens.png ./docs/
 COPY scripts/build-site.sh ./scripts/
 RUN sh scripts/build-site.sh && rm dist/_headers
 

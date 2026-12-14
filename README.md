@@ -234,7 +234,7 @@ Sign in with the same account in the Android app, or at https://prateeekphukar.g
 
 - Each account only sees its own data. If your phone says **No usage yet**, you signed in with a different account than your computer.
 - Signing in with Google and then with GitHub creates two separate accounts, unless both use the same email address.
-- To sign out on a phone or browser, tap **Sign out** at the bottom of the dashboard. To sign the computer out, delete `supabase_session.json` from the project folder.
+- To sign out on a phone or browser, tap **Sign out** at the bottom of the dashboard. **Your data** next to it lets you download everything or delete your account. To sign the computer out, delete `supabase_session.json` from the project folder.
 
 ---
 
@@ -516,13 +516,15 @@ order by r.recorded_at desc;
 
 **Looking at or exporting your data:**
 - *Project owner:* in the [Supabase dashboard](https://supabase.com/dashboard), open the project → **Table Editor** → `usage_readings`, then **Export → CSV**. Or run SQL in the **SQL Editor**, for example: `select recorded_at, five_hour, seven_day from usage_readings order by recorded_at desc;`
-- *Everyone else:* the dashboard shows your history. Ask the project owner for an export, or host your own copy (see [How it works](#-how-it-works)).
+- *Everyone:* sign in to the dashboard or the Android app, tap **Your data** at the bottom, then **Download my data**. You get every reading as a JSON file.
 
 > **The hosted dashboard stores everyone's data in one Supabase project, owned by this repo's author.** If you'd rather keep your data in your own database, host your own copy (see [How it works](#-how-it-works)).
 
 ---
 
 ## 🔒 Privacy and security
+
+Read the full [privacy policy](https://prateeekphukar.github.io/claude-usage-monitor/privacy.html) and [terms of use](https://prateeekphukar.github.io/claude-usage-monitor/terms.html). Store and platform compliance (Google Play, Apple, Google sign-in) is tracked in [docs/compliance.md](docs/compliance.md).
 
 - **Your Claude login never leaves your computer.** The monitor uses it to ask Anthropic for your usage, the same way Claude Code's `/usage` does. It is never uploaded or shown.
 - **Only these numbers are synced to Supabase:** usage percentages, reset times, the raw usage response from Anthropic (percentages and reset times only), API spend if enabled, service status, and the time of each reading. Never a token.
@@ -551,7 +553,7 @@ This stops the monitor and removes it from startup, the Start menu and the deskt
 
 **Stop syncing from this computer:** delete `supabase_session.json` from the project folder.
 
-**Delete your synced data:** the project owner can delete your account in the Supabase dashboard (**Authentication → Users**), which deletes all its readings too.
+**Delete your account and synced data:** sign in to the dashboard or the Android app, tap **Your data → Delete account**, and type DELETE. Your account and every reading are deleted immediately. Your Claude account isn't affected.
 
 Then delete the project folder.
 

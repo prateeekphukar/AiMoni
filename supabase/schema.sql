@@ -53,3 +53,22 @@ as $$
 $$;
 revoke execute on function public.usage_history(int) from public, anon;
 grant execute on function public.usage_history(int) to authenticated;
+
+-- Lets a signed-in person delete their own account (Google Play and App Store require this in the app).
+-- Their usage rows go with it (on delete cascade).
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

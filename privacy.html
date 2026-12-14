@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon.png">
+<title>Privacy policy · Claude Usage Monitor</title>
+<style>
+  :root { color-scheme: light; --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --hair: #e7e7e7; --accent: #257de0; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --accent: #338ced; } }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 20px 48px; }
+  h1 { font-size: 28px; letter-spacing: -.02em; margin: 8px 0 4px; }
+  h2 { font-size: 19px; margin: 32px 0 8px; }
+  a { color: var(--accent); }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  .card { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--hair); padding: 4px 20px; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 8px 10px 0; border-top: 1px solid var(--hair); }
+  th { font-weight: 600; width: 34%; }
+  tr:first-child th, tr:first-child td { border-top: 0; }
+  code { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← Back to the dashboard</a></p>
+<h1>Privacy policy</h1>
+<p class="muted">Claude Usage Monitor · last updated 14 December 2026</p>
+
+<p>Claude Usage Monitor ("the app") shows how much of your Claude plan you've used. It's a free, open-source community project by
+<a href="https://github.com/prateeekphukar">prateeekphukar</a>, not made by or affiliated with Anthropic. This policy covers the website, the Android app,
+the iPhone home-screen app and the Windows app. The short version: <b>we collect only what's needed to show you your own usage, we never sell or share it,
+and you can download or delete it at any time.</b></p>
+
+<h2>What we collect</h2>
+<div class="card"><table>
+<tr><th>Account</th><td>Your email address. If you sign in with Google, Apple or GitHub, also the name and account ID that service shares, and which service you used. Never that service's password.</td></tr>
+<tr><th>Usage readings</th><td>The percentage of each Claude limit you've used, when each one resets, and the time of each reading, as reported by Anthropic to the monitor on your computer.</td></tr>
+<tr><th>Optional</th><td>Your Anthropic API spend for the month, only if you turn that on with an admin key on your computer. Only the dollar total is stored.</td></tr>
+<tr><th>Service status</th><td>Claude's public service status, stored with your latest reading.</td></tr>
+</table></div>
+
+<h2>What we don't collect</h2>
+<p>We never collect your Claude login or token (it stays on your computer), your conversations, prompts or files, your location, contacts, photos, or device identifiers.
+There are no ads, no analytics and no tracking cookies. The dashboard stores your sign-in and last numbers in your browser's local storage, only so it keeps you signed in and works offline.</p>
+
+<h2>How it's used</h2>
+<p>Only to show you your own usage, history and alerts on your devices. Nothing is used for advertising, profiling or training AI models, and nothing is sold or shared with anyone.</p>
+
+<h2>Where it's stored and who processes it</h2>
+<ul>
+<li><b>Supabase</b> stores your account and readings in its Mumbai, India region (AWS ap-south-1). Row-level security means each account can read and change only its own rows. All traffic is encrypted (HTTPS).</li>
+<li><b>GitHub Pages</b> serves the website and may log your IP address like any web host.</li>
+<li><b>Google, Apple or GitHub</b> handle sign-in if you choose them, under their own privacy policies.</li>
+<li><b>The project owner</b> can see stored data in the Supabase dashboard, only to run and fix the service.</li>
+</ul>
+
+<h2>On your devices</h2>
+<ul>
+<li><b>Android app:</b> keeps its sign-in on your phone so the widget and alerts work. It's excluded from cloud backups and device transfers. Notifications are optional; you can turn them off in Android settings.</li>
+<li><b>Computer:</b> the monitor keeps its sign-in in <code>supabase_session.json</code> and a 7-day history in <code>history.json</code> in its own folder.</li>
+</ul>
+
+<h2>How long we keep it</h2>
+<p>Until you delete your account. Readings aren't deleted automatically, so you keep your full history.</p>
+
+<h2 id="delete">Your choices: download or delete your data</h2>
+<ul>
+<li><b>Download:</b> sign in to the <a href="./">dashboard</a> or the Android app, tap <b>Your data</b> at the bottom, then <b>Download my data</b>. You get every reading as a JSON file.</li>
+<li><b>Delete your account:</b> in the same place, tap <b>Delete account</b>. Your account and every reading are deleted immediately and permanently. Your Claude account isn't affected.</li>
+<li><b>Can't sign in?</b> Ask for deletion by opening an <a href="https://github.com/prateeekphukar/claude-usage-monitor/issues/new?title=Delete%20my%20data">issue on GitHub</a>. Don't post your email there: say you'd like to be contacted, and we'll arrange it privately. Deletion is completed within 30 days.</li>
+<li>Depending on where you live (for example under the GDPR or India's DPDP Act), you may also have the right to correct your data or object to its use. Contact us as below.</li>
+</ul>
+
+<h2>Children</h2>
+<p>The app is for people who have a Claude subscription, which requires being at least 18. It isn't directed at children, and we don't knowingly collect children's data.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, we'll update it here and change the date at the top. Big changes are also noted in the project's
+<a href="https://github.com/prateeekphukar/claude-usage-monitor/commits/main/privacy.html">history</a>.</p>
+
+<h2>Contact</h2>
+<p>Open an <a href="https://github.com/prateeekphukar/claude-usage-monitor/issues">issue on GitHub</a>.</p>
+
+<p class="muted" style="margin-top:32px"><a href="terms.html">Terms of use</a> · <a href="./">Dashboard</a></p>
+</main>
+</body>
+</html>

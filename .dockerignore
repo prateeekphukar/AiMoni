@@ -10,3 +10,4 @@
 !icons/
 !scripts/build-site.sh
 !docker/nginx.conf
+!docker/security-headers.inc

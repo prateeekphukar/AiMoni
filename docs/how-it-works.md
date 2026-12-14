@@ -34,7 +34,7 @@ The pace forecast, history and alerts are worked out from those numbers. Only th
 - **Security:** the monitor only answers this computer (`127.0.0.1`), and refuses requests that use any other host name, so websites can't read it. Your Claude login never leaves your computer; only the numbers are sent to Supabase.
 - **Hosting your own copy, with your own database:**
   1. Create a free project at [supabase.com](https://supabase.com) and run `supabase/schema.sql` in its **SQL Editor**.
-  2. Fork this repo. Put your project's URL and **publishable** key in `index.html` (`SB_URL`, `SB_KEY`), `monitor.py` (or the `SUPABASE_URL` / `SUPABASE_KEY` settings) and `android/.../Usage.kt`. Replace `prateeekphukar.github.io` with your own address.
+  2. Fork this repo. Put your project's URL and **publishable** key in `index.html` (`SB_URL`, `SB_KEY`), `monitor.py` (or the `SUPABASE_URL` / `SUPABASE_KEY` settings) and `android/.../Usage.kt`. Replace `aimoni.dpdns.org` with your own address (your GitHub Pages address works too).
   3. Enable **Settings → Pages → Deploy from branch → main / (root)**, and set `PAGES_URL=https://<you>.github.io/claude-usage-monitor/`.
   4. In Supabase, set **Authentication → URL Configuration → Site URL** to that address, and follow [Project owner: turn on…](owner-setup.md) with your own project's callback URL.
 
@@ -78,7 +78,7 @@ order by r.recorded_at desc;
 
 ## Privacy and security
 
-Read the full [privacy policy](https://prateeekphukar.github.io/claude-usage-monitor/privacy.html) and [terms of use](https://prateeekphukar.github.io/claude-usage-monitor/terms.html). Store and platform compliance (Google Play, Apple, Google sign-in) is tracked in [docs/compliance.md](compliance.md).
+Read the full [privacy policy](https://aimoni.dpdns.org/privacy.html) and [terms of use](https://aimoni.dpdns.org/terms.html). Store and platform compliance (Google Play, Apple, Google sign-in) is tracked in [docs/compliance.md](compliance.md).
 
 - **Your Claude login never leaves your computer.** The monitor uses it to ask Anthropic for your usage, the same way Claude Code's `/usage` does. It is never uploaded or shown.
 - **Only these numbers are synced to Supabase:** usage percentages, reset times, the raw usage response from Anthropic (percentages and reset times only), API spend if enabled, service status, and the time of each reading. Never a token.

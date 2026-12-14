@@ -20,7 +20,7 @@ class SignedOutException : IOException("Signed out")
 
 /** Reads the usage that the PC monitor saves to Supabase, using the app's own sign-in, and keeps the last copy. */
 object UsageRepo {
-    const val SITE = "https://prateeekphukar.github.io/claude-usage-monitor/"
+    const val SITE = "https://aimoni.dpdns.org/"
     const val SB_URL = "https://txrfeuamdnpwnerwbvxk.supabase.co"
     private const val SB_KEY = "sb_publishable_bxI7pkqh6zHMkxrZWdBFhA_PLPYag7D"
     private val lock = Any()

@@ -30,7 +30,7 @@ class MainActivity : Activity() {
     @Volatile private var trusted = false
     private fun isOwnPage(url: String?): Boolean {
         val u = Uri.parse(url ?: return false)
-        return u.scheme == "https" && u.host == SITE_HOST && u.path.orEmpty().startsWith(SITE_PATH)
+        return u.scheme == "https" && (u.host == SITE_HOST || u.host == OLD_HOST && u.path.orEmpty().startsWith(OLD_PATH))
     }
 
     /** "Download my data": the file waiting for the user to pick where to save it. */
@@ -138,7 +138,7 @@ class MainActivity : Activity() {
         val fresh = "?t=" + System.currentTimeMillis()
         return when {
             u.scheme == "claudeusage" -> UsageRepo.SITE + fresh + "#" + (u.encodedFragment ?: u.encodedQuery ?: "")
-            u.host == SITE_HOST ->
+            u.host == SITE_HOST || u.host == OLD_HOST ->
                 u.buildUpon().appendQueryParameter("t", System.currentTimeMillis().toString()).build().toString()
             else -> UsageRepo.SITE
         }
@@ -159,8 +159,9 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        private const val SITE_HOST = "prateeekphukar.github.io"
-        private const val SITE_PATH = "/claude-usage-monitor"
+        private const val SITE_HOST = "aimoni.dpdns.org"
+        private const val OLD_HOST = "prateeekphukar.github.io"   // the site's first address, which now forwards here
+        private const val OLD_PATH = "/claude-usage-monitor"
         private const val SAVE_FILE = 2
     }
 

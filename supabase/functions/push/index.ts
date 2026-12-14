@@ -5,7 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 const VAPID_PUBLIC = "BOePOHHnIdtTtmpGb-mN1yPHYpLVL_LakhHPVHmBrQLIFhlVE_A9stZGQ7_i4M_aobNCoYtptISFtolaJSfVQVE";
-const SITE = "https://prateeekphukar.github.io/claude-usage-monitor/";
+const SITE = "https://aimoni.dpdns.org/";
 const LABELS: Record<string, string> = {
   five_hour: "5-hour", seven_day: "weekly", seven_day_opus: "weekly Opus", seven_day_sonnet: "weekly Sonnet",
 };

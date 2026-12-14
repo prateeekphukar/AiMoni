@@ -92,7 +92,7 @@ jobs:
             echo "| Android 8+ | **UsageMonitor.apk** | Open it on your phone. Installs over earlier versions; you stay signed in. |"
             echo "| Windows | **UsageMonitor-pc.zip** | Easiest: run the one-line installer in the [Windows guide](https://github.com/${{ github.repository }}/blob/main/docs/setup-windows.md), which downloads this for you. |"
             echo "| macOS, Linux | **UsageMonitor-pc.zip** | Unzip and run \`python3 monitor.py\`. See the [guide](https://github.com/${{ github.repository }}/blob/main/docs/setup-mac-linux.md). |"
-            echo "| iPhone, any browser | nothing to download | Open the [dashboard](https://prateeekphukar.github.io/claude-usage-monitor/) and sign in. |"
+            echo "| iPhone, any browser | nothing to download | Open the [dashboard](https://aimoni.dpdns.org/) and sign in. |"
             echo
             echo "**Check a download:** compare its SHA-256 with **SHA256SUMS.txt**. Windows: \`Get-FileHash UsageMonitor.apk\`. macOS/Linux: \`sha256sum -c SHA256SUMS.txt\`."
             echo

@@ -28,6 +28,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="aimoni.dpdns.org" />
                 <data android:scheme="https" android:host="prateeekphukar.github.io"
                     android:pathPrefix="/claude-usage-monitor" />
             </intent-filter>

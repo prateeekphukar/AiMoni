@@ -13,9 +13,10 @@ https://YOUR-PROJECT.supabase.co/auth/v1/callback
 <br>
 
 In the [Supabase dashboard](https://supabase.com/dashboard), open the project → **Authentication → URL Configuration**:
-- **Site URL:** `https://prateeekphukar.github.io/claude-usage-monitor/`
-- **Redirect URLs:** add all three:
-  - `https://prateeekphukar.github.io/claude-usage-monitor/**` (web, iPhone, and the **Email confirmed** page; `**` allows every page of the site)
+- **Site URL:** `https://aimoni.dpdns.org/`
+- **Redirect URLs:** add all four:
+  - `https://aimoni.dpdns.org/**` (web, iPhone, and the **Email confirmed** page; `**` allows every page of the site)
+  - `https://prateeekphukar.github.io/claude-usage-monitor/**` (keep it: older Android apps and links still start there)
   - `http://localhost:8765/` (signing in the computer)
   - `claudeusage://auth` (the Android app)
 

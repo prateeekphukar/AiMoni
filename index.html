@@ -282,7 +282,7 @@
     <div class="skeleton" style="margin-top:40px"><i style="width:50%;height:14px"></i><i style="height:8px;margin-top:14px"></i><i style="width:50%;height:14px;margin-top:22px"></i><i style="height:8px;margin-top:14px"></i></div>
   </div>
   <footer class="muted"><a href="https://github.com/prateeekphukar/claude-usage-monitor">claude-usage-monitor</a> · <span id="cadence">refreshes every minute</span><span id="acct" hidden> · <span id="who"></span> · <a href="#" id="mydata">Your data</a> · <a href="#" id="so">Sign out</a></span><span id="getapp" hidden> · <a href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest">Android app</a></span>
-    <br><a href="https://prateeekphukar.github.io/claude-usage-monitor/privacy.html">Privacy</a> · <a href="https://prateeekphukar.github.io/claude-usage-monitor/terms.html">Terms</a>
+    <br><a href="https://aimoni.dpdns.org/privacy.html">Privacy</a> · <a href="https://aimoni.dpdns.org/terms.html">Terms</a>
     <br><a class="bmc" href="https://www.buymeacoffee.com/peedeefff" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 7h14l-1.6 12.2A2 2 0 0 1 15.4 21H8.6a2 2 0 0 1-2-1.8z" fill="#FFDD00" stroke="#1f1633" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 11.5c2.2-.9 3.6.9 5.8 0s3.4-.6 4.6-.2l-.9 7.5a1.2 1.2 0 0 1-1.2 1H8.7a1.2 1.2 0 0 1-1.2-1z" fill="#fff"/><rect x="4" y="4.4" width="16" height="3" rx="1.5" fill="#1f1633"/></svg>Support this project</a></footer>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-title"></dialog>
@@ -303,7 +303,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 
 // ---------- data source: the local monitor, or your Supabase account anywhere else ----------
 const SB_URL = "https://txrfeuamdnpwnerwbvxk.supabase.co", SB_KEY = "sb_publishable_bxI7pkqh6zHMkxrZWdBFhA_PLPYag7D";
-const PAGES = "https://prateeekphukar.github.io/claude-usage-monitor/";
+const PAGES = "https://aimoni.dpdns.org/";
 // The PC monitor serves this page over plain http. Hosted copies (Docker, Vercel, Cloudflare) carry <meta name="hosted">,
 // added by scripts/build-site.sh, so a self-hosted http://localhost site isn't mistaken for the monitor.
 const local = location.protocol === "http:" && !location.hostname.endsWith("github.io") && !document.querySelector('meta[name="hosted"]');

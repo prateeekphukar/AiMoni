@@ -14,7 +14,7 @@ FROM nginxinc/nginx-unprivileged:1.27-alpine
 LABEL org.opencontainers.image.title="Claude Usage Monitor" \
       org.opencontainers.image.description="See your Claude 5-hour and weekly limits live: the dashboard website, ready to self-host." \
       org.opencontainers.image.source="https://github.com/prateeekphukar/claude-usage-monitor" \
-      org.opencontainers.image.url="https://prateeekphukar.github.io/claude-usage-monitor/" \
+      org.opencontainers.image.url="https://aimoni.dpdns.org/" \
       org.opencontainers.image.licenses="MIT"
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.inc /etc/nginx/conf.d/security-headers.inc

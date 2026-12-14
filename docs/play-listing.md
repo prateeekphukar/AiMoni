@@ -25,7 +25,7 @@ The text and assets to use when the app is submitted to Google Play. The app bun
 
 **Category:** Tools · **Contains ads:** No · **In-app purchases:** No
 
-**Privacy policy:** https://prateeekphukar.github.io/claude-usage-monitor/privacy.html
+**Privacy policy:** https://aimoni.dpdns.org/privacy.html
 
 **Data safety:**
 - Collected: email address (account sign-in), app activity (the usage percentages and reset times your computer saves). Both are used for app functionality only, encrypted in transit, and deleted with your account.

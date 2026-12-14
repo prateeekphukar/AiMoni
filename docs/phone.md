@@ -22,7 +22,7 @@ Enter an email and a password (6+ characters). If you don't have an account yet,
 
 ### On your phone
 
-Sign in with the same account in the Android app, or at https://prateeekphukar.github.io/claude-usage-monitor/ on any device.
+Sign in with the same account in the Android app, or at https://aimoni.dpdns.org/ on any device.
 
 - Each account only sees its own data. If your phone says **No usage yet**, you signed in with a different account than your computer.
 - Signing in with Google and then with GitHub creates two separate accounts, unless both use the same email address.
@@ -64,7 +64,7 @@ New versions appear on the [releases page](https://github.com/prateeekphukar/cla
 Apple only allows apps from the App Store, which needs a paid developer account. Instead, the dashboard installs as a **home-screen web app**: it gets its own icon, opens full-screen without Safari's toolbars, and shows your last numbers when you're offline.
 
 1. Do the computer setup above, including [Sign in and sync](#sign-in-and-sync).
-2. On your iPhone, open https://prateeekphukar.github.io/claude-usage-monitor/ in **Safari**. Other browsers can't add web apps on older iOS versions.
+2. On your iPhone, open https://aimoni.dpdns.org/ in **Safari**. Other browsers can't add web apps on older iOS versions.
 3. Tap **Share** (the square with an arrow) → **Add to Home Screen** → **Add**.
 4. Open it from the home screen and sign in with the same account as your computer.
 
@@ -78,5 +78,5 @@ In **Alerts** on the dashboard, pick the levels you want to hear about (80% and 
 
 ## Other ways to open it on a phone
 
-- **Android without the app:** open https://prateeekphukar.github.io/claude-usage-monitor/ in Chrome, sign in, and tap **⋮ → Add to Home screen**. You get the dashboard as an app icon, without the widget or alerts.
+- **Android without the app:** open https://aimoni.dpdns.org/ in Chrome, sign in, and tap **⋮ → Add to Home screen**. You get the dashboard as an app icon, without the widget or alerts.
 - **Home Wi‑Fi only, no sign-in:** off by default, because anyone on the same network could then see your usage. To turn it on, start the monitor with the setting `HOST=0.0.0.0`; it prints a `http://<computer-address>:8765` address to open on your phone, which must be on the **same Wi‑Fi**. On Windows, allow Python through the firewall on **Private networks** only. Use this only on a network you trust, never on public Wi‑Fi.

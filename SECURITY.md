@@ -11,4 +11,4 @@ Report it privately through [GitHub's security advisories](https://github.com/pr
 - **The local dashboard** (`127.0.0.1:8765`) listens only on your own computer.
 - **Releases** come with `SHA256SUMS.txt`, and the one-line Windows installer refuses a download whose checksum doesn't match.
 
-See [How it works](docs/how-it-works.md) and the [privacy policy](https://prateeekphukar.github.io/claude-usage-monitor/privacy.html) for more.
+See [How it works](docs/how-it-works.md) and the [privacy policy](https://aimoni.dpdns.org/privacy.html) for more.

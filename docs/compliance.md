@@ -4,9 +4,9 @@ Where Claude Usage Monitor stands against Google Play, Apple, Google sign-in and
 answers to paste into the store forms. Last checked: 14 December 2026.
 
 **Public URLs**
-- Privacy policy: https://prateeekphukar.github.io/claude-usage-monitor/privacy.html
-- Terms of use: https://prateeekphukar.github.io/claude-usage-monitor/terms.html
-- Account deletion (web): https://prateeekphukar.github.io/claude-usage-monitor/privacy.html#delete
+- Privacy policy: https://aimoni.dpdns.org/privacy.html
+- Terms of use: https://aimoni.dpdns.org/terms.html
+- Account deletion (web): https://aimoni.dpdns.org/privacy.html#delete
 - Support: https://github.com/prateeekphukar/claude-usage-monitor/issues
 
 ---
@@ -76,9 +76,9 @@ The iPhone version is a home-screen web app, not an App Store app, so App Review
 ## Google sign-in (OAuth consent screen)
 
 - **App name:** must not suggest it's made by Google or another company: see the trademark risk below.
-- **App home page:** https://prateeekphukar.github.io/claude-usage-monitor/
+- **App home page:** https://aimoni.dpdns.org/
 - **Privacy policy / Terms:** the URLs at the top.
-- **Authorized domains:** `supabase.co` and `github.io`. To show a logo, Google verifies the app; verify ownership of `prateeekphukar.github.io` in Google Search Console first (upload its HTML file to the repo root).
+- **Authorized domains:** `supabase.co` and `aimoni.dpdns.org`. To show a logo, Google verifies the app; verify ownership of `aimoni.dpdns.org` in Google Search Console first (upload its HTML file to the repo root).
 - **Scopes:** `openid`, `email`, `profile` only (non-sensitive), so no security assessment is needed.
 
 ---

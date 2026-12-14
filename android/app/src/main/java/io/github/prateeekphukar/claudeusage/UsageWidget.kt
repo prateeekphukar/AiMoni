@@ -8,10 +8,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Build
+import android.view.View
 import android.widget.RemoteViews
 import kotlin.math.roundToInt
 
-/** Home-screen widget: 5-hour and weekly usage, with reset times. */
+/** Home-screen widget: Claude's 5-hour and weekly usage, with reset times, and ChatGPT's beside it when there is any. */
 class UsageWidget : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         render(ctx, mgr, ids)
@@ -37,6 +38,10 @@ class UsageWidget : AppWidgetProvider() {
                 Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             row(ctx, v, R.id.label1, R.id.pct1, R.id.bar1, R.id.reset1, u?.limits?.getOrNull(0), "5-hour")
             row(ctx, v, R.id.label2, R.id.pct2, R.id.bar2, R.id.reset2, u?.limits?.getOrNull(1), "Weekly")
+            val gpt = u?.chatgpt.orEmpty()
+            v.setViewVisibility(R.id.col2, if (gpt.isEmpty()) View.GONE else View.VISIBLE)
+            row(ctx, v, R.id.label3, R.id.pct3, R.id.bar3, R.id.reset3, gpt.getOrNull(0), "5-hour")
+            row(ctx, v, R.id.label4, R.id.pct4, R.id.bar4, R.id.reset4, gpt.getOrNull(1), "Weekly")
             val updated = u?.updated
             v.setTextViewText(R.id.footer, when {
                 !UsageRepo.signedIn(ctx) -> "Tap to sign in"
@@ -48,7 +53,7 @@ class UsageWidget : AppWidgetProvider() {
         }
 
         private fun row(ctx: Context, v: RemoteViews, label: Int, pct: Int, bar: Int, reset: Int, l: Limit?, fallback: String) {
-            v.setTextViewText(label, l?.label ?: fallback)
+            v.setTextViewText(label, l?.label?.removePrefix("ChatGPT ") ?: fallback)   // the column already says which
             v.setTextViewText(pct, l?.let { "${it.pct.roundToInt()}%" } ?: "–")
             v.setProgressBar(bar, 100, l?.pct?.roundToInt()?.coerceIn(0, 100) ?: 0, false)
             if (Build.VERSION.SDK_INT >= 31 && l != null) {

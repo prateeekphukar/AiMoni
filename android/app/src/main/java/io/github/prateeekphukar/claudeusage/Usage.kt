@@ -12,7 +12,8 @@ import java.time.OffsetDateTime
 /** One plan limit, e.g. the 5-hour session. [resetsAt] is epoch milliseconds. */
 data class Limit(val key: String, val label: String, val pct: Double, val resetsAt: Long?)
 
-data class Usage(val limits: List<Limit>, val updated: Long?)
+/** [limits]: Claude's. [chatgpt]: ChatGPT's, when the PC reads them from a Codex CLI login (keys start with "chatgpt_"). */
+data class Usage(val limits: List<Limit>, val updated: Long?, val chatgpt: List<Limit> = emptyList())
 
 /** Thrown when Supabase rejects the saved sign-in, so the user has to sign in again in the app. */
 class SignedOutException : IOException("Signed out")
@@ -108,7 +109,15 @@ object UsageRepo {
             }
         }
         limits.sortBy { ORDER.indexOf(it.key).let { i -> if (i < 0) 99 else i } }
-        return Usage(limits, time(o.optString("updated")))
+        val chatgpt = mutableListOf<Limit>()
+        val oa = if (o.isNull("openai_error")) o.optJSONObject("openai")?.optJSONObject("limits") else null
+        oa?.keys()?.forEach { k ->
+            val v = oa.optJSONObject(k)
+            if (v != null && v.has("utilization") && !v.isNull("utilization"))
+                chatgpt += Limit("chatgpt_$k", "ChatGPT " + (LABELS[k] ?: "limit"), v.getDouble("utilization"), time(v.optString("resets_at")))
+        }
+        chatgpt.sortBy { ORDER.indexOf(it.key.removePrefix("chatgpt_")).let { i -> if (i < 0) 99 else i } }
+        return Usage(limits, time(o.optString("updated")), chatgpt)
     }
 
     /** A limit the app doesn't know yet: "seven_day_x" -> "Weekly · x"; anything else is "Other limit". */

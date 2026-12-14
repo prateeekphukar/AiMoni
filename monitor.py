@@ -363,19 +363,24 @@ def fmt_dur(seconds):
     return f"{d}d {h % 24}h" if d else f"{h}h {m % 60}m" if h else f"{m}m"
 
 
+APP_ID = "prateeekphukar.UsageMonitor"   # set on the Start-menu shortcut by install-startup.ps1
+
+
 def toast(title, text):
-    """Show a Windows notification, through PowerShell's built-in notifier (no extra packages)."""
+    """Show a Windows notification (no extra packages). Once install-startup.ps1 has registered the app, it shows as
+    Usage Monitor with its icon; before that, Windows only lets it show as PowerShell."""
+    shortcut = Path(os.environ.get("APPDATA", "")) / r"Microsoft\Windows\Start Menu\Programs\Usage Monitor.lnk"
+    app = APP_ID if shortcut.is_file() else "{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe"
     ps = ("[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null;"
           "$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent("
           "[Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
           "$t = $x.GetElementsByTagName('text');"
           "$t.Item(0).AppendChild($x.CreateTextNode($env:TOAST_TITLE)) > $null;"
           "$t.Item(1).AppendChild($x.CreateTextNode($env:TOAST_TEXT)) > $null;"
-          "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("
-          "'{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe')"
+          "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($env:TOAST_APP)"
           ".Show([Windows.UI.Notifications.ToastNotification]::new($x))")
     subprocess.Popen(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
-                     env={**os.environ, "TOAST_TITLE": title, "TOAST_TEXT": text},
+                     env={**os.environ, "TOAST_TITLE": title, "TOAST_TEXT": text, "TOAST_APP": app},
                      creationflags=0x08000000)  # CREATE_NO_WINDOW: no console flash
 
 
@@ -518,7 +523,7 @@ def open_app():
     for exe in (Path(os.environ.get(v, "")) / p for v in ("ProgramFiles(x86)", "ProgramFiles", "LocalAppData")
                 for p in (r"Microsoft\Edge\Application\msedge.exe", r"Google\Chrome\Application\chrome.exe")):
         if exe.is_file():  # an app window: no tabs or address bar
-            subprocess.Popen([str(exe), f"--app={url}", "--window-size=460,900"])
+            subprocess.Popen([str(exe), f"--app={url}", "--window-size=500,960"])
             return
     import webbrowser
     webbrowser.open(url)

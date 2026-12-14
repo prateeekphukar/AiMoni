@@ -62,5 +62,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v$VERSION_NAME" ClaudeUsage.apk ClaudeUsage.aab --target "$GITHUB_SHA" \
-            --title "Claude Usage $VERSION_NAME" \
+            --title "Usage Monitor $VERSION_NAME" \
             --notes "Download **ClaudeUsage.apk** below and open it on your Android phone. See the README for setup. (ClaudeUsage.aab is the app bundle for Google Play.)"

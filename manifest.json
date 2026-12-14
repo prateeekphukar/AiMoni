@@ -1,7 +1,7 @@
 {
-  "name": "Claude Usage",
-  "short_name": "Claude Usage",
-  "description": "Your Claude 5-hour and weekly usage limits",
+  "name": "Usage Monitor",
+  "short_name": "Usage Monitor",
+  "description": "Your Claude and ChatGPT 5-hour and weekly limits",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

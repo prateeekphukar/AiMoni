@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Claude Usage Monitor: your 5-hour and weekly Claude limits, live on your PC and phone">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Usage Monitor: your Claude and ChatGPT 5-hour and weekly limits, on your PC and phone">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#FFF3EA"/>
@@ -61,8 +61,8 @@
   </g>
 
   <!-- words -->
-  <text x="470" y="168" font-size="62" font-weight="800" fill="#231f33" letter-spacing="-1.5">Claude Usage Monitor</text>
-  <text x="472" y="222" font-size="25" fill="#5d5872">Your 5-hour &amp; weekly Claude limits, live on your PC &amp; phone</text>
+  <text x="470" y="168" font-size="62" font-weight="800" fill="#231f33" letter-spacing="-1.5">Usage Monitor</text>
+  <text x="472" y="222" font-size="25" fill="#5d5872">Your Claude &amp; ChatGPT 5-hour and weekly limits, on your PC &amp; phone</text>
 
   <g font-size="18" font-weight="600" fill="#3b3650">
     <rect x="470" y="262" width="150" height="42" rx="21" fill="#fff" stroke="#e9def0"/>

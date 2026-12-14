@@ -23,7 +23,7 @@ object Alerts {
         if (System.currentTimeMillis() - updated > UsageRepo.STALE_MS) return  // PC offline: don't alert on old numbers
         val p = UsageRepo.prefs(ctx)
         val e = p.edit()
-        for (l in u.limits) {
+        for (l in u.limits + u.chatgpt) {
             val reset = l.resetsAt ?: continue
             val oldReset = p.getLong("reset_${l.key}", 0)
             var level = p.getInt("level_${l.key}", 0)
@@ -31,7 +31,7 @@ object Alerts {
             if (newWindow) {
                 if (oldReset != 0L && level >= THRESHOLDS.first())
                     notify(ctx, l.key.hashCode() + 1, "${l.label} limit has reset",
-                        "Your full ${l.label.lowercase()} allowance is back.")
+                        "Your full ${l.label.lowercase().replace("chatgpt", "ChatGPT")} allowance is back.")
                 level = 0
                 e.putLong("reset_${l.key}", reset)
             }

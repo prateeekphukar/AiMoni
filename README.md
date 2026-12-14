@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="Claude Usage Monitor: your 5-hour and weekly Claude limits, live on your PC and phone" width="100%">
+<img src="docs/banner.svg" alt="Usage Monitor: your Claude and ChatGPT 5-hour and weekly limits, on your PC and phone" width="100%">
 
 <br>
 
@@ -17,7 +17,7 @@
 
 <br>
 
-<img src="docs/screens.png" alt="Three phones: the dashboard in dark mode with the 5-hour and weekly limits, the usage history chart in light mode, and the sign-in page with Google, Apple and GitHub" width="100%">
+<img src="docs/screens.png" alt="Three phones: the dashboard in dark mode with Claude and ChatGPT limits, the history charts in light mode, and the weekly patterns with an hour-by-day heatmap" width="100%">
 
 <sub>Dark and light mode · usage history · sign in with Google, Apple, GitHub or email</sub>
 
@@ -48,7 +48,10 @@ All models, plus Opus, Sonnet and extra usage if your plan has them.
 *"At this pace you'll hit the limit in ~1h 10m."* Know before you run out.
 
 ### 📈 History
-24-hour and 7-day charts, kept forever in your own account.
+24-hour and 7-day charts, one for the 5-hour window and one for weekly, kept in your own account.
+
+### 🔍 Patterns
+From the last 7 days: how many 5-hour windows you used, your average peak, how often you reached 90%, how much of the weekly limit you use a day, and a heatmap of the hours you use it most.
 
 ### 🟢 Claude status
 Is it you, or is Claude having a moment? Live service status.
@@ -60,7 +63,7 @@ Is it you, or is Claude having a moment? Live service status.
 A nudge at **80%** and **95%**, and a cheer when a limit resets. On Android and Windows.
 
 ### 🧩 Home-screen widget
-Your numbers at a glance on Android, no app opening needed.
+Your numbers at a glance on Android, no app opening needed. Claude and ChatGPT side by side.
 
 ### 🔐 Private by design
 Your Claude login never leaves your PC. Each account sees only its own data.
@@ -98,13 +101,13 @@ winget install Python.Python.3.12
 irm https://claude.ai/install.ps1 | iex
 claude          # log in with your Pro or Max account, then type /exit
 
-# 2. Download and install Claude Usage (close and reopen PowerShell first)
+# 2. Download and install Usage Monitor (close and reopen PowerShell first)
 git clone https://github.com/prateeekphukar/claude-usage-monitor.git
 cd claude-usage-monitor
 powershell -ExecutionPolicy Bypass -File install-startup.ps1
 ```
 
-**3.** The **Claude Usage** window opens. Under **Sync to your phone**, sign in with Google, Apple, GitHub or email. 🎉
+**3.** The **Usage Monitor** window opens. Under **Sync to your phone**, sign in with Google, Apple, GitHub or email. 🎉
 
 **4.** On your phone, install the **[Android app](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** or open the **[dashboard](https://prateeekphukar.github.io/claude-usage-monitor/)**, and sign in with the same account.
 
@@ -173,11 +176,11 @@ Open **http://localhost:8765** in your browser. You should see your usage within
 powershell -ExecutionPolicy Bypass -File install-startup.ps1
 ```
 
-This installs **Claude Usage** as a Windows app:
+This installs **Usage Monitor** as a Windows app:
 
 - The monitor runs in the background with no console window, now and every time you log in to Windows.
-- **Claude Usage** appears in the **Start menu** and on the **desktop**. It opens the dashboard in its own window, without tabs or an address bar, and starts the monitor first if it isn't running. Pin it to the taskbar: right-click the open window's taskbar icon → **Pin to taskbar**.
-- **Windows notifications** tell you when a limit passes **80%** and **95%**, and when a limit you'd used heavily resets. They come from **Windows PowerShell**; to mute them, open **Settings → System → Notifications → Windows PowerShell**.
+- **Usage Monitor** appears in the **Start menu** and on the **desktop**. It opens the dashboard in its own window, without tabs or an address bar, and starts the monitor first if it isn't running. Pin it to the taskbar: right-click the open window's taskbar icon → **Pin to taskbar**.
+- **Windows notifications** tell you when a limit passes **80%** and **95%**, and when a limit you'd used heavily resets. They come from **Usage Monitor**, with its icon; to mute them, open **Settings → System → Notifications → Usage Monitor**. If you installed before the rename, run the installer again: it replaces the old **Claude Usage** shortcuts, whose alerts came from **Windows PowerShell**.
 
 Run it again any time, for example after updating the project, to restart the monitor on the new code.
 
@@ -267,7 +270,7 @@ The app shows the full dashboard, plus two things a web page can't do:
 2. On your phone, open the **[latest release](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** and tap **ClaudeUsage.apk** to download it.
 3. Open the downloaded file. If Android asks, allow your browser to **install unknown apps**, then tap **Install**.
    The app isn't on the Play Store, which is why Android asks. If Play Protect warns about an unknown developer, tap **More details → Install anyway**.
-4. Open **Claude Usage** and allow notifications when asked.
+4. Open **Usage Monitor** and allow notifications when asked.
 
 ### Sign in
 
@@ -275,7 +278,7 @@ Open the app and sign in with **the same account as your computer**. **Continue 
 
 ### Add the widget
 
-Long-press an empty spot on your home screen → **Widgets** → **Claude Usage**, then drag it onto the home screen. Tap the widget to open the app.
+Long-press an empty spot on your home screen → **Widgets** → **Usage Monitor**, then drag it onto the home screen. Tap the widget to open the app.
 
 ### Updates
 
@@ -283,7 +286,7 @@ New versions appear on the [releases page](https://github.com/prateeekphukar/cla
 
 > **Good to know**
 > - Android limits background work, so the widget and alerts refresh **every 15 minutes**, not every 5 minutes. Open the app, or tap ↻ in it, to see the latest saved numbers.
-> - Some phones (Xiaomi, Oppo, Vivo, OnePlus, Samsung) stop background apps to save battery. If the widget stops updating, set **Claude Usage → Battery** to **Unrestricted** in your phone's settings.
+> - Some phones (Xiaomi, Oppo, Vivo, OnePlus, Samsung) stop background apps to save battery. If the widget stops updating, set **Usage Monitor → Battery** to **Unrestricted** in your phone's settings.
 
 ---
 
@@ -389,15 +392,15 @@ The pace forecast, history and alerts are worked out from those numbers. Only th
 | **"Email not confirmed"** | Click the confirmation link Supabase sent when you created the account. Check spam. Then sign in again. |
 | **"Unsupported provider: provider is not enabled"** | That sign-in option is turned off in Supabase. Use another option, or ask the project owner (see [Project owner: turn on…](#-project-owner-turn-on-google-apple-and-github-sign-in)). |
 | **After Google, Apple or GitHub you land on `localhost:3000` or an error page** | The return address isn't allowed in Supabase. Project owner: add it under **Redirect URLs** (step 1 of [Project owner: turn on…](#-project-owner-turn-on-google-apple-and-github-sign-in)). |
-| **Android: after signing in, Chrome stays open instead of returning to the app** | Tap **Open in app**, or switch back to Claude Usage. If it keeps happening, update the app to the latest version. |
+| **Android: after signing in, Chrome stays open instead of returning to the app** | Tap **Open in app**, or switch back to Usage Monitor. If it keeps happening, update the app to the latest version. |
 | **"Anthropic is limiting how often usage can be checked"** | Usually after restarting the monitor several times in a row. It waits and tries again at the time shown, and keeps showing your last numbers meanwhile. |
 | **Something isn't working and there's no error on screen** | Open `monitor.log` in the project folder. The monitor runs hidden, so it writes problems there. |
 | **"Port 8765 is in use"** | The monitor is already running: open http://localhost:8765. To restart it, run `install-startup.ps1` again. |
 | **No Windows notifications** | Check **Settings → System → Notifications**: notifications on, **Windows PowerShell** allowed, and Do not disturb off. |
 | **The confirmation link opens an error page** | Your account is still confirmed. Go back to the app or dashboard and sign in. (Project owner: set **Authentication → URL Configuration → Site URL** to the dashboard address to fix this.) |
 | **Android widget shows "Tap to sign in"** | Open the app and sign in. The widget fills in within a minute. |
-| **Widget or alerts stopped updating** | Set the app's battery usage to **Unrestricted** in Android settings. Check that notifications are allowed for Claude Usage. |
-| **Android says "App not installed" when updating** | Versions before 1.6 were each signed with a temporary key. Uninstall Claude Usage once, install the latest APK, and sign in again. From 1.6 on, every update installs over the last. |
+| **Widget or alerts stopped updating** | Set the app's battery usage to **Unrestricted** in Android settings. Check that notifications are allowed for Usage Monitor. |
+| **Android says "App not installed" when updating** | Versions before 1.6 were each signed with a temporary key. Uninstall the app once, install the latest APK, and sign in again. From 1.6 on, every update installs over the last. |
 | **History chart is empty** | It fills in as the monitor runs. On your phone, check that your computer is signed in with the same account. Update to the latest `monitor.py` if the chart doesn't appear at all. |
 | **A limit shows an odd name, such as "harbor lantern"** | Anthropic added a limit this dashboard doesn't recognize yet, and it shows the internal name Anthropic uses. The number is still correct. Please open an issue so it can get a proper label. |
 | **`localhost:8765` won't open** | The monitor isn't running. Start it with `python monitor.py` and read any error it prints. If another program uses port 8765, set `PORT` to another number. |
@@ -515,8 +518,8 @@ You need a membership of the [Apple Developer Program](https://developer.apple.c
 The confirmation and password-reset emails Supabase sends are plain by default. This repo has branded ones in [`supabase/email-templates/`](supabase/email-templates/).
 
 1. In Supabase: **Authentication → Emails** (or **Email Templates**).
-2. **Confirm signup:** set the subject to `Confirm your email for Claude Usage Monitor`, and paste the whole of [`confirm-signup.html`](supabase/email-templates/confirm-signup.html) as the body.
-3. **Reset password:** set the subject to `Reset your Claude Usage Monitor password`, and paste [`reset-password.html`](supabase/email-templates/reset-password.html).
+2. **Confirm signup:** set the subject to `Confirm your email for Usage Monitor`, and paste the whole of [`confirm-signup.html`](supabase/email-templates/confirm-signup.html) as the body.
+3. **Reset password:** set the subject to `Reset your Usage Monitor password`, and paste [`reset-password.html`](supabase/email-templates/reset-password.html).
 4. Save, then create a test account to see it.
 
 After confirming, people land on an **Email confirmed** page that takes them to sign in after 10 seconds (or straight away with **Sign in now**). For that page to be allowed, add the `/**` redirect URL in step 1.
@@ -592,7 +595,7 @@ This stops the monitor and removes it from startup, the Start menu and the deskt
 
 **macOS/Linux:** `pkill -f monitor.py`, and remove the `crontab` line if you added one.
 
-**Android app:** long-press **Claude Usage → App info → Uninstall**.
+**Android app:** long-press **Usage Monitor → App info → Uninstall**.
 
 **Stop syncing from this computer:** delete `supabase_session.json` from the project folder.
 

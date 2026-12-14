@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Build
+import android.os.Bundle
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import kotlin.math.roundToInt
@@ -18,6 +20,11 @@ class UsageWidget : AppWidgetProvider() {
         render(ctx, mgr, ids)
         UsageWorker.schedule(ctx)
         UsageWorker.runNow(ctx)
+    }
+
+    // Before Android 12 the launcher doesn't pick between sizes itself, so redraw when the widget is resized.
+    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, options: Bundle) {
+        render(ctx, mgr, intArrayOf(id))
     }
 
     companion object {
@@ -33,9 +40,31 @@ class UsageWidget : AppWidgetProvider() {
 
         fun render(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
             val u = UsageRepo.cached(ctx)
+            if (Build.VERSION.SDK_INT >= 31) {   // the launcher shows whichever fits
+                mgr.updateAppWidget(ids, RemoteViews(mapOf(SizeF(110f, 40f) to small(ctx, u), SizeF(180f, 100f) to large(ctx, u))))
+            } else for (id in ids) {
+                val h = mgr.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+                mgr.updateAppWidget(id, if (h < 100) small(ctx, u) else large(ctx, u))
+            }
+        }
+
+        private fun open(ctx: Context) = PendingIntent.getActivity(ctx, 0,
+            Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+        /** One row high: each plan's 5-hour use. */
+        private fun small(ctx: Context, u: Usage?): RemoteViews {
+            val v = RemoteViews(ctx.packageName, R.layout.widget_small)
+            v.setOnClickPendingIntent(R.id.root, open(ctx))
+            v.setTextViewText(R.id.pct1, u?.limits?.getOrNull(0)?.let { "${it.pct.roundToInt()}%" } ?: "–")
+            val gpt = u?.chatgpt?.getOrNull(0)
+            v.setViewVisibility(R.id.col2, if (gpt == null) View.GONE else View.VISIBLE)
+            v.setTextViewText(R.id.pct3, gpt?.let { "${it.pct.roundToInt()}%" } ?: "–")
+            return v
+        }
+
+        private fun large(ctx: Context, u: Usage?): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget)
-            v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(ctx, 0,
-                Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            v.setOnClickPendingIntent(R.id.root, open(ctx))
             row(ctx, v, R.id.label1, R.id.pct1, R.id.bar1, R.id.reset1, u?.limits?.getOrNull(0), "5-hour")
             row(ctx, v, R.id.label2, R.id.pct2, R.id.bar2, R.id.reset2, u?.limits?.getOrNull(1), "Weekly")
             val gpt = u?.chatgpt.orEmpty()
@@ -49,7 +78,7 @@ class UsageWidget : AppWidgetProvider() {
                 System.currentTimeMillis() - updated > UsageRepo.STALE_MS -> "⚠ PC offline · last update ${Format.time(ctx, updated)}"
                 else -> "Updated ${Format.time(ctx, updated)}"
             })
-            mgr.updateAppWidget(ids, v)
+            return v
         }
 
         private fun row(ctx: Context, v: RemoteViews, label: Int, pct: Int, bar: Int, reset: Int, l: Limit?, fallback: String) {

@@ -68,7 +68,13 @@ Apple only allows apps from the App Store, which needs a paid developer account.
 3. Tap **Share** (the square with an arrow) → **Add to Home Screen** → **Add**.
 4. Open it from the home screen and sign in with the same account as your computer.
 
-The iPhone version shows the latest reading your computer saved, with the time it was saved; tap ↻ or pull down to get a newer one. It has no widget or alerts: iOS only allows those for App Store apps or with a push server, which this project doesn't have.
+The iPhone version shows the latest reading your computer saved, with the time it was saved; tap ↻ or pull down to get a newer one.
+
+**Alerts on iPhone** (iOS 16.4 or later): open the app from your Home Screen, scroll to **Alerts** and tap **Turn on alerts on this device**, then **Allow**. You'll get a notification when a limit reaches one of your levels, and when it resets. The same works in Chrome, Edge and Firefox on any computer or Android phone.
+
+## Alert levels and quiet hours
+
+In **Alerts** on the dashboard, pick the levels you want to hear about (80% and 95% to start with) and, if you like, quiet hours. They apply everywhere: Windows notifications, the Android app and alerts on iPhone or in a browser. Alerts that come due in quiet hours are skipped, not saved for later.
 
 ## Other ways to open it on a phone
 

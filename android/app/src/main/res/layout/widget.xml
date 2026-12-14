@@ -15,32 +15,32 @@
             android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/mark_claude" android:contentDescription="@null" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
-                android:text="Claude" android:textColor="#EFEFEF" android:textSize="12sp" android:textStyle="bold" />
+                android:text="Claude" android:textColor="@color/widget_text" android:textSize="12sp" android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="bottom" android:layout_marginTop="6dp">
             <TextView android:id="@+id/label1" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content" android:textColor="#9C9C9C" android:textSize="12sp" android:maxLines="1" />
+                android:layout_height="wrap_content" android:textColor="@color/widget_text2" android:textSize="12sp" android:maxLines="1" />
             <TextView android:id="@+id/pct1" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="–" android:textColor="#EFEFEF" android:textSize="18sp" android:textStyle="bold" />
+                android:text="–" android:textColor="@color/widget_text" android:textSize="18sp" android:textStyle="bold" />
         </LinearLayout>
         <ProgressBar android:id="@+id/bar1" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="3dp"
             android:max="100" android:progress="0" android:progressDrawable="@drawable/widget_progress" />
         <TextView android:id="@+id/reset1" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:textColor="#9C9C9C" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
+            android:layout_marginTop="2dp" android:textColor="@color/widget_text2" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="bottom" android:layout_marginTop="8dp">
             <TextView android:id="@+id/label2" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content" android:textColor="#9C9C9C" android:textSize="12sp" android:maxLines="1" />
+                android:layout_height="wrap_content" android:textColor="@color/widget_text2" android:textSize="12sp" android:maxLines="1" />
             <TextView android:id="@+id/pct2" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="–" android:textColor="#EFEFEF" android:textSize="18sp" android:textStyle="bold" />
+                android:text="–" android:textColor="@color/widget_text" android:textSize="18sp" android:textStyle="bold" />
         </LinearLayout>
         <ProgressBar android:id="@+id/bar2" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="3dp"
             android:max="100" android:progress="0" android:progressDrawable="@drawable/widget_progress" />
         <TextView android:id="@+id/reset2" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:textColor="#9C9C9C" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
+            android:layout_marginTop="2dp" android:textColor="@color/widget_text2" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
     </LinearLayout>
     <LinearLayout android:id="@+id/col2" android:layout_width="0dp" android:layout_weight="1"
         android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="14dp" android:visibility="gone">
@@ -48,35 +48,35 @@
             android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/mark_chatgpt" android:contentDescription="@null" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
-                android:text="ChatGPT" android:textColor="#EFEFEF" android:textSize="12sp" android:textStyle="bold" />
+                android:text="ChatGPT" android:textColor="@color/widget_text" android:textSize="12sp" android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="bottom" android:layout_marginTop="6dp">
             <TextView android:id="@+id/label3" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content" android:textColor="#9C9C9C" android:textSize="12sp" android:maxLines="1" />
+                android:layout_height="wrap_content" android:textColor="@color/widget_text2" android:textSize="12sp" android:maxLines="1" />
             <TextView android:id="@+id/pct3" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="–" android:textColor="#EFEFEF" android:textSize="18sp" android:textStyle="bold" />
+                android:text="–" android:textColor="@color/widget_text" android:textSize="18sp" android:textStyle="bold" />
         </LinearLayout>
         <ProgressBar android:id="@+id/bar3" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="3dp"
             android:max="100" android:progress="0" android:progressDrawable="@drawable/widget_progress" />
         <TextView android:id="@+id/reset3" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:textColor="#9C9C9C" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
+            android:layout_marginTop="2dp" android:textColor="@color/widget_text2" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="bottom" android:layout_marginTop="8dp">
             <TextView android:id="@+id/label4" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content" android:textColor="#9C9C9C" android:textSize="12sp" android:maxLines="1" />
+                android:layout_height="wrap_content" android:textColor="@color/widget_text2" android:textSize="12sp" android:maxLines="1" />
             <TextView android:id="@+id/pct4" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="–" android:textColor="#EFEFEF" android:textSize="18sp" android:textStyle="bold" />
+                android:text="–" android:textColor="@color/widget_text" android:textSize="18sp" android:textStyle="bold" />
         </LinearLayout>
         <ProgressBar android:id="@+id/bar4" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="3dp"
             android:max="100" android:progress="0" android:progressDrawable="@drawable/widget_progress" />
         <TextView android:id="@+id/reset4" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:textColor="#9C9C9C" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
+            android:layout_marginTop="2dp" android:textColor="@color/widget_text2" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
     </LinearLayout>
   </LinearLayout>
     <TextView android:id="@+id/footer" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" android:text="Loading…" android:textColor="#9C9C9C" android:textSize="10sp"
+        android:layout_marginTop="8dp" android:text="Loading…" android:textColor="@color/widget_text2" android:textSize="10sp"
         android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

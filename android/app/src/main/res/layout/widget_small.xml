@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget at its smallest (2 x 1): each plan's 5-hour use. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <ImageView android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/mark_claude" android:contentDescription="@null" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp"
+                android:text="5-hour" android:textColor="@color/widget_text2" android:textSize="11sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/pct1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="–" android:textColor="@color/widget_text" android:textSize="22sp" android:textStyle="bold" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/col2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:orientation="vertical" android:visibility="gone">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <ImageView android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/mark_chatgpt" android:contentDescription="@null" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp"
+                android:text="5-hour" android:textColor="@color/widget_text2" android:textSize="11sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/pct3" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="–" android:textColor="@color/widget_text" android:textSize="22sp" android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

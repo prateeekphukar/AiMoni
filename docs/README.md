@@ -16,5 +16,6 @@
 **Under the hood**
 - [How it works](how-it-works.md): where the numbers come from, your data, privacy and security
 - [Self-hosting and settings](self-hosting.md): Docker, API spend, environment variables
+- [Google Play listing](play-listing.md): store text, data safety answers and assets
 - [Project owner setup](owner-setup.md): sign-in providers and emails
 - [Store and platform compliance](compliance.md)

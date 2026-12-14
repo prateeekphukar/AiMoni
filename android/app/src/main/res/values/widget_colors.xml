@@ -1,0 +1,8 @@
+<resources>
+    <!-- Home-screen widget, light mode. values-night/widget_colors.xml has the dark versions. -->
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_text">#191919</color>
+    <color name="widget_text2">#666666</color>
+    <color name="widget_track">#D6E6F8</color>
+    <color name="widget_bar">#257DE0</color>
+</resources>

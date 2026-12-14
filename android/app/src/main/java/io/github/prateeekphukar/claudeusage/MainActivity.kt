@@ -93,6 +93,7 @@ class MainActivity : Activity() {
         super.onResume()
         web.onResume()
         web.resumeTimers()
+        if (UsageRepo.signedIn(this)) UsageWorker.runNow(this)   // the widget and alert settings catch up too
     }
 
     override fun onPause() {

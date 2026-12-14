@@ -66,6 +66,7 @@ powershell -ExecutionPolicy Bypass -File install-startup.ps1
 | [Self-hosting and settings](docs/self-hosting.md) | Docker, Anthropic API spend, settings |
 | [Project owner setup](docs/owner-setup.md) | Sign-in providers and emails, for running your own copy |
 | [Stop or uninstall](docs/uninstall.md) | Remove it from your computer and phone, or delete your account |
+| [Changelog](CHANGELOG.md) | What changed in each version |
 
 ## Privacy
 

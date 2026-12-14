@@ -38,7 +38,7 @@ The app shows the full dashboard, plus two things a web page can't do:
 ### Install
 
 1. Finish the computer setup above, including [Sign in and sync](#sign-in-and-sync). The app shows what your computer syncs.
-2. On your phone, open the **[latest release](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** and tap **ClaudeUsage.apk** to download it.
+2. On your phone, open the **[latest release](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** and tap **UsageMonitor.apk** to download it.
 3. Open the downloaded file. If Android asks, allow your browser to **install unknown apps**, then tap **Install**.
    The app isn't on the Play Store, which is why Android asks. If Play Protect warns about an unknown developer, tap **More details → Install anyway**.
 4. Open **Usage Monitor** and allow notifications when asked.

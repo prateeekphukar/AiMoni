@@ -184,7 +184,7 @@ python3 monitor.py</div>
           <li>If asked, allow your browser to install unknown apps.</li>
           <li>Sign in with the same account as your computer.</li>
         </ol>
-        <a class="btn primary" href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest/download/ClaudeUsage.apk">Download APK</a>
+        <a class="btn primary" href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest/download/UsageMonitor.apk">Download APK</a>
         <p class="tiny" id="apkMeta">Android 8 or newer. Not on the Play Store yet, so Android asks first.</p>
       </article>
 
@@ -261,7 +261,7 @@ const os = /android/i.test(ua) ? "android"
   : /iphone|ipad|ipod/i.test(ua) || (/mac/i.test(plat) && navigator.maxTouchPoints > 1) ? "ios"
   : /win/i.test(plat) ? "windows" : /mac|linux/i.test(plat) ? "mac" : "";
 const hero = {
-  android: ["Download for Android", "https://github.com/prateeekphukar/claude-usage-monitor/releases/latest/download/ClaudeUsage.apk"],
+  android: ["Download for Android", "https://github.com/prateeekphukar/claude-usage-monitor/releases/latest/download/UsageMonitor.apk"],
   ios: ["Set up on iPhone", "#download"],
   windows: ["Set up on Windows", "#download"],
   mac: ["Set up on Mac or Linux", "#download"],
@@ -282,7 +282,7 @@ fetch("https://api.github.com/repos/prateeekphukar/claude-usage-monitor/releases
   .then(r => r.ok ? r.json() : null).then(rel => {
     if (!rel?.tag_name) return;
     document.getElementById("ver").textContent = "Android app " + rel.tag_name;
-    const apk = (rel.assets || []).find(a => a.name === "ClaudeUsage.apk");
+    const apk = (rel.assets || []).find(a => ["UsageMonitor.apk", "ClaudeUsage.apk"].includes(a.name));
     if (apk) document.getElementById("apkMeta").textContent =
       `${rel.tag_name} · ${(apk.size / 1048576).toFixed(1)} MB · Android 8 or newer. Not on the Play Store yet, so Android asks first.`;
   }).catch(() => {});

@@ -26,7 +26,7 @@ The pace forecast, history and alerts are worked out from those numbers. Only th
 <br>
 
 - `monitor.py` uses Python's standard library only, so there's nothing to `pip install`. Every 60 seconds it fetches your usage, serves the dashboard on port 8765, and saves the numbers to Supabase with your dashboard sign-in.
-- `android/` is the Android app. It shows the hosted dashboard; a background job reads Supabase every 15 minutes to update the widget and send alerts. GitHub Actions builds it and publishes `ClaudeUsage.apk` to Releases on every change (`.github/workflows/android.yml`).
+- `android/` is the Android app. It shows the hosted dashboard; a background job reads Supabase every 15 minutes to update the widget and send alerts. GitHub Actions builds it and publishes `UsageMonitor.apk`, the PC monitor (`UsageMonitor-pc.zip`) and checksums to Releases whenever the apps change (`.github/workflows/android.yml`).
 - `sw.js` caches the dashboard so it opens offline; the page keeps your last numbers in the browser.
 - `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly, and its **Sync to your phone** buttons sign the monitor in. Anywhere else, you sign in and it reads your rows from Supabase. Google, Apple and GitHub sign-in go through Supabase Auth.
 - `supabase/schema.sql` creates the tables, security rules and history function.

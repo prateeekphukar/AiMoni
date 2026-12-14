@@ -1,9 +1,20 @@
-name: Android app
+# Builds and publishes a release whenever the apps change: the Android app, and the monitor for Windows, macOS and Linux.
+# (The file keeps its old name so version numbers carry on from the earlier Android-only releases.)
+name: Release
 
 on:
   push:
     branches: [main]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths:
+      - "android/**"
+      - "monitor.py"
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "icons/**"
+      - "install-startup.ps1"
+      - "install.ps1"
+      - ".github/workflows/android.yml"
   workflow_dispatch:
 
 permissions:
@@ -17,6 +28,8 @@ jobs:
       VERSION_NAME: 1.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the whole history, for the release notes
 
       - uses: actions/setup-java@v4
         with:
@@ -44,23 +57,53 @@ jobs:
         working-directory: android
         run: gradle assembleRelease bundleRelease --no-daemon --stacktrace
 
-      - name: Rename outputs
+      - name: Package
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk ClaudeUsage.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab ClaudeUsage.aab
+          mkdir out
+          cp android/app/build/outputs/apk/release/app-release.apk out/UsageMonitor.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab out/UsageMonitor.aab
+          cp out/UsageMonitor.apk out/ClaudeUsage.apk   # the old name, so existing download links keep working
+          # The monitor for the computer: everything it needs to run, nothing else.
+          mkdir -p pc/usage-monitor/icons
+          cp monitor.py index.html manifest.json sw.js install-startup.ps1 LICENSE pc/usage-monitor/
+          cp icons/*.png icons/app.ico pc/usage-monitor/icons/
+          echo "$VERSION_NAME" > pc/usage-monitor/VERSION
+          (cd pc && zip -qr ../out/UsageMonitor-pc.zip usage-monitor)
+          (cd out && sha256sum UsageMonitor.apk UsageMonitor.aab UsageMonitor-pc.zip ClaudeUsage.apk > SHA256SUMS.txt)
+          cat out/SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ClaudeUsage-${{ env.VERSION_NAME }}
-          path: |
-            ClaudeUsage.apk
-            ClaudeUsage.aab
+          name: UsageMonitor-${{ env.VERSION_NAME }}
+          path: out/
+
+      - name: Release notes
+        run: |
+          prev=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          {
+            echo "## What's new"
+            echo
+            git log --no-merges --pretty='- %s' ${prev:+$prev..}HEAD | head -40
+            echo
+            echo "## Download"
+            echo
+            echo "| | File | How |"
+            echo "|---|---|---|"
+            echo "| Android 8+ | **UsageMonitor.apk** | Open it on your phone. Installs over earlier versions; you stay signed in. |"
+            echo "| Windows | **UsageMonitor-pc.zip** | Easiest: run the one-line installer in the [Windows guide](https://github.com/${{ github.repository }}/blob/main/docs/setup-windows.md), which downloads this for you. |"
+            echo "| macOS, Linux | **UsageMonitor-pc.zip** | Unzip and run \`python3 monitor.py\`. See the [guide](https://github.com/${{ github.repository }}/blob/main/docs/setup-mac-linux.md). |"
+            echo "| iPhone, any browser | nothing to download | Open the [dashboard](https://prateeekphukar.github.io/claude-usage-monitor/) and sign in. |"
+            echo
+            echo "**Check a download:** compare its SHA-256 with **SHA256SUMS.txt**. Windows: \`Get-FileHash UsageMonitor.apk\`. macOS/Linux: \`sha256sum -c SHA256SUMS.txt\`."
+            echo
+            echo "<sub>UsageMonitor.aab is the app bundle for Google Play. ClaudeUsage.apk is the same app under its old name.</sub>"
+          } > notes.md
+          cat notes.md
 
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION_NAME" ClaudeUsage.apk ClaudeUsage.aab --target "$GITHUB_SHA" \
-            --title "Usage Monitor $VERSION_NAME" \
-            --notes "Download **ClaudeUsage.apk** below and open it on your Android phone. See the README for setup. (ClaudeUsage.aab is the app bundle for Google Play.)"
+          gh release create "v$VERSION_NAME" out/* --target "$GITHUB_SHA" \
+            --title "Usage Monitor $VERSION_NAME" --notes-file notes.md

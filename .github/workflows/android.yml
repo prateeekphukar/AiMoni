@@ -39,23 +39,28 @@ jobs:
           echo "SIGNING_STORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "SIGNING_KEY_ALIAS=release" >> "$GITHUB_ENV"
 
-      - name: Build APK
+      # The APK is for installing directly; the AAB (app bundle) is what Google Play takes.
+      - name: Build APK and app bundle
         working-directory: android
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleRelease bundleRelease --no-daemon --stacktrace
 
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk ClaudeUsage.apk
+      - name: Rename outputs
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk ClaudeUsage.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab ClaudeUsage.aab
 
       - uses: actions/upload-artifact@v4
         with:
           name: ClaudeUsage-${{ env.VERSION_NAME }}
-          path: ClaudeUsage.apk
+          path: |
+            ClaudeUsage.apk
+            ClaudeUsage.aab
 
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION_NAME" ClaudeUsage.apk --target "$GITHUB_SHA" \
+          gh release create "v$VERSION_NAME" ClaudeUsage.apk ClaudeUsage.aab --target "$GITHUB_SHA" \
             --title "Claude Usage $VERSION_NAME" \
-            --notes "Download **ClaudeUsage.apk** below and open it on your Android phone. See the README for setup."
+            --notes "Download **ClaudeUsage.apk** below and open it on your Android phone. See the README for setup. (ClaudeUsage.aab is the app bundle for Google Play.)"

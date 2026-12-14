@@ -8,6 +8,8 @@
 [![Live dashboard](https://img.shields.io/badge/dashboard-live-338ced?style=flat-square&logo=githubpages&logoColor=white)](https://prateeekphukar.github.io/claude-usage-monitor/)
 ![Windows · macOS · Linux](https://img.shields.io/badge/PC-Windows%20·%20macOS%20·%20Linux-8b6cf0?style=flat-square)
 ![No dependencies](https://img.shields.io/badge/python-standard%20library%20only-f47230?style=flat-square&logo=python&logoColor=white)
+[![Checks](https://img.shields.io/github/actions/workflow/status/prateeekphukar/claude-usage-monitor/checks.yml?branch=main&label=checks&style=flat-square)](https://github.com/prateeekphukar/claude-usage-monitor/actions/workflows/checks.yml)
+[![Docker image](https://img.shields.io/badge/docker-ghcr.io-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/prateeekphukar/claude-usage-monitor/pkgs/container/claude-usage-monitor)
 [![MIT license](https://img.shields.io/badge/license-MIT-fbb315?style=flat-square)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a-coffee-BD5FFF?style=flat-square&logo=buymeacoffee&logoColor=white)](https://www.buymeacoffee.com/peedeefff)
 
@@ -348,7 +350,7 @@ The pace forecast, history and alerts are worked out from those numbers. Only th
 - `sw.js` caches the dashboard so it opens offline; the page keeps your last numbers in the browser.
 - `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly, and its **Sync to your phone** buttons sign the monitor in. Anywhere else, you sign in and it reads your rows from Supabase. Google, Apple and GitHub sign-in go through Supabase Auth.
 - `supabase/schema.sql` creates the tables, security rules and history function.
-- `tests/` checks the monitor (alerts, rate limits, and that only this computer's dashboard can use it). Run `python -m unittest discover tests`.
+- `tests/` checks the monitor (alerts, rate limits, and that only this computer's dashboard can use it). Run `python -m unittest discover tests`. GitHub Actions runs them on Windows and Linux on every change (`.github/workflows/checks.yml`).
 - **Security:** the monitor only answers this computer (`127.0.0.1`), and refuses requests that use any other host name, so websites can't read it. Your Claude login never leaves your computer; only the numbers are sent to Supabase.
 - **Hosting your own copy, with your own database:**
   1. Create a free project at [supabase.com](https://supabase.com) and run `supabase/schema.sql` in its **SQL Editor**.
@@ -395,6 +397,16 @@ The pace forecast, history and alerts are worked out from those numbers. Only th
 
 - **Android without the app:** open https://prateeekphukar.github.io/claude-usage-monitor/ in Chrome, sign in, and tap **⋮ → Add to Home screen**. You get the dashboard as an app icon, without the widget or alerts.
 - **Home Wi‑Fi only, no sign-in:** off by default, because anyone on the same network could then see your usage. To turn it on, start the monitor with the setting `HOST=0.0.0.0`; it prints a `http://<computer-address>:8765` address to open on your phone, which must be on the **same Wi‑Fi**. On Windows, allow Python through the firewall on **Private networks** only. Use this only on a network you trust, never on public Wi‑Fi.
+
+### 🐳 Self-host the website with Docker
+
+The dashboard website is published as a container image. It runs as a non-root user and holds only the public website files:
+
+```bash
+docker run -d --name claude-usage -p 8080:8080 --restart unless-stopped ghcr.io/prateeekphukar/claude-usage-monitor:latest
+```
+
+Open http://localhost:8080 and sign in. To let sign-in links come back to your server, add its address (ending in `/**`) to Supabase's **Redirect URLs**. A new image is published automatically whenever the website changes (`.github/workflows/docker.yml`).
 
 ### 💸 Optional: Anthropic API spend
 

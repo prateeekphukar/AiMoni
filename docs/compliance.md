@@ -33,7 +33,7 @@ answers to paste into the store forms. Last checked: 14 December 2026.
 | No ads, analytics, trackers or third-party scripts | Data safety / privacy labels | ✅ |
 | Row-level security on all user data | Good practice | ✅ Supabase security advisor: no issues |
 | Release signed with a permanent key | Google Play | ✅ since v1.6 (RSA 4096, valid until 2054); key in GitHub secrets, backup in `signing/` |
-| App bundle (AAB) instead of APK | Google Play uploads | ⚠️ build locally with `gradle bundleRelease` until the build workflow can be updated |
+| App bundle (AAB) instead of APK | Google Play uploads | ✅ every release includes `ClaudeUsage.aab` |
 | App name uses another company's trademark | Play impersonation & IP policy, Apple 5.2.1 | ⚠️ **risk**: see "What's left" |
 | Reads Claude usage through Claude Code's login | Anthropic's terms | ⚠️ **risk**: see "What's left" |
 
@@ -88,4 +88,4 @@ The iPhone version is a home-screen web app, not an App Store app, so App Review
 1. **Back up the signing key.** It's in the gitignored `signing/` folder (`release.p12` and `keystore-password.txt`) and in the GitHub secrets. Copy the folder somewhere safe, such as a password manager: if it's lost, the app can never be updated. On Play, also enrol in Play App Signing.
 2. **App name and trademark.** "Claude" is Anthropic's trademark. Store reviewers can reject names that look like they're from the trademark owner. A descriptive name such as *"Usage Monitor for Claude"* (with "unofficial" in the description) is the usual safe pattern. Renaming changes the app name, icon label, page titles and store listing.
 3. **Anthropic's terms.** The PC monitor reads usage with Claude Code's saved login, through an endpoint Anthropic doesn't document. It only reads usage (no chats, no model calls), but Anthropic could treat use of that login outside Claude Code as against its terms, or change the endpoint. Read Anthropic's current consumer terms before promoting the app widely.
-4. **Build workflow update** (needs the `workflow` permission): upload the AAB alongside the APK, and run the tests on every push.
+

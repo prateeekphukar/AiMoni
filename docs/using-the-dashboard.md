@@ -10,7 +10,10 @@
 - **The pace line** under each bar says what that means:
   - ✓ **On pace:** at your current rate you won't run out before the reset.
   - **! At this pace you'll hit the limit in ~1h 10m:** you'll run out before the reset if you keep going at the same rate.
-- **History** shows the last 24 hours or 7 days; switch with the **24h / 7d** buttons. Drag a finger or the mouse across the chart to read exact values, or tap **Show as table**. Gaps in the lines are times your computer was off. When you're signed in, the chart comes from your readings in Supabase, so the full history is kept (see [Your data in Supabase](how-it-works.md#your-data-in-supabase)).
+- **History** shows the last 24 hours, 7 days or, on your phone and the website, 30 days. Over 7 days, the 5-hour chart shows one bar per 5-hour window at its highest point; over 30 days, one bar per day. Drag across a chart to read exact values, or tap **Show as table**. Gaps are times your computer was off.
+- **Patterns** sums up the last 7 days: how many 5-hour windows you used, your average peak, how many reached 90%, and how much of the weekly limit you use a day (14% a day lasts the whole week). Once there are two weeks of readings, each number also says how it compares with the week before. The heatmap shows which hours you use it most; outlined squares are hours your computer was off.
+- **Tap ? next to a limit** for a short explanation of how it works.
+- **Your data** at the bottom downloads everything as JSON, or your history as a spreadsheet (CSV) for Excel, Numbers or Google Sheets.
 - **The badge at the top right** says **Live** when the numbers are fresh. If it shows **Updated 12m ago**, your computer has stopped sending updates; check that it's on and the monitor is running.
 - **Claude services** collapses to one line when everything is up. It opens automatically during an outage. Tap it to see each service.
 

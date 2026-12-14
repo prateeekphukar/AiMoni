@@ -249,6 +249,7 @@
   .heat-key span { margin: 0 4px; }
   .heat-key i.h1 { --k: 34%; } .heat-key i.h3 { --k: 67%; } .heat-key i.h5 { --k: 100%; }
   .busy { font-size: 13px; margin: 10px 0 0; }
+  .vs { font-size: 12px; margin-top: 3px; }
 
   /* Motion: cells sweep in, lines draw and bars grow, but only once you scroll to them */
   .heat.anim i { animation: pop .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--x) * 16ms + var(--y) * 30ms); }
@@ -445,7 +446,8 @@ async function loadHistory(d) {
   const get = m => sb("/rest/v1/rpc/usage_history", { method: "POST", body: { p_minutes: m } });
   const n = v => v == null ? null : +v;
   const rows = r => r.map(r => [Math.floor(new Date(r.t) / 6e4), n(r.five_hour), n(r.seven_day), n(r.openai_five_hour), n(r.openai_seven_day)]);
-  const [h, week] = await Promise.all([get(range), range === 10080 ? null : get(10080)]);   // Patterns always use 7 days
+  // Patterns compare this week with last, so they use 14 days (the 30-day range already covers that).
+  const [h, week] = await Promise.all([get(range), range >= 20160 ? null : get(20160)]);
   d.history = rows(h); d.week = week ? rows(week) : d.history;
   histAt = Date.now(); histRange = range;
 }
@@ -738,7 +740,7 @@ const CHARTS = [{ title: "5-hour window", col: { claude: 1, chatgpt: 3 } }, { ti
 let range = 1440, chartKey = "", shown = [], present = [];   // range in minutes
 const chartEl = document.createElement("div");
 chartEl.innerHTML = `<div class="sec-head"><h2>History</h2>
-  <div class="seg" role="group" aria-label="Time range"><button data-r="1440" aria-pressed="true">24 hours</button><button data-r="10080" aria-pressed="false">7 days</button></div></div>
+  <div class="seg" role="group" aria-label="Time range"><button data-r="1440" aria-pressed="true">24 hours</button><button data-r="10080" aria-pressed="false">7 days</button>${local ? "" : `<button data-r="43200" aria-pressed="false">30 days</button>`}</div></div>
   <section class="card hist"><div class="legend" hidden></div>
   ${CHARTS.map(c => `<div class="chart"><div class="chart-title">${c.title}</div>
     <div class="plot"><svg role="img" aria-label="${c.title} usage over time"></svg><div class="tip" hidden></div></div></div>`).join("")}
@@ -768,7 +770,7 @@ function drawChart(force) {
   geo = { x, y, t0, iw };
   shown = h.filter(p => p[0] >= t0);
   present = Object.keys(PROV).filter(pv => shown.some(p => CHARTS.some(c => p[c.col[pv]] != null)));
-  const gap = range <= 1440 ? 20 : 45;   // minutes without a reading that count as "PC was off": the line breaks
+  const gap = range <= 1440 ? 20 : range <= 10080 ? 45 : 150;   // minutes without a reading that count as "PC was off": the line breaks
 
   const lg = chartEl.querySelector(".legend");
   lg.hidden = present.length < 2;
@@ -776,19 +778,22 @@ function drawChart(force) {
 
   // x ticks at local 6-hour marks (24 hours) or local midnights (7 days)
   let xt = "";
-  const step = range <= 1440 ? 360 : 1440, d = new Date(t0 * 6e4);
+  const step = range <= 1440 ? 360 : range <= 10080 ? 1440 : 10080, d = new Date(t0 * 6e4);
   d.setMinutes(0, 0, 0);
-  if (step === 1440) d.setHours(24); else d.setHours(Math.ceil(d.getHours() / 6) * 6);
+  if (step >= 1440) d.setHours(24); else d.setHours(Math.ceil(d.getHours() / 6) * 6);
   for (let t = d.getTime() / 6e4; t <= now; t += step) {
-    const lbl = step === 1440 ? new Date(t * 6e4).toLocaleDateString([], { weekday: "short" })
+    const lbl = step === 10080 ? new Date(t * 6e4).toLocaleDateString([], { day: "numeric", month: "short" })
+      : step === 1440 ? new Date(t * 6e4).toLocaleDateString([], { weekday: "short" })
       : new Date(t * 6e4).toLocaleTimeString([], { hour: "numeric" });
     xt += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${M.t + ih}" y2="${M.t + ih + 4}"/>
       <text class="ax" x="${x(t)}" y="${H - 4}" text-anchor="middle">${esc(lbl)}</text>`;
   }
 
   // Over 7 days the 5-hour line is ~30 saw teeth; show each window's highest use as a flat bar instead.
-  geo.peaks = range > 1440 ? Object.fromEntries(present.map(pv => [pv, windows(CHARTS[0].col[pv])])) : null;
-  plots[0].querySelector(".chart-title").textContent = geo.peaks ? "5-hour windows · highest use in each" : CHARTS[0].title;
+  // Over 30 days, ~90 windows would be dots: show each day's highest 5-hour use instead.
+  geo.peaks = range > 1440 ? Object.fromEntries(present.map(pv => [pv, (range > 10080 ? daily : windows)(CHARTS[0].col[pv])])) : null;
+  plots[0].querySelector(".chart-title").textContent = !geo.peaks ? CHARTS[0].title
+    : range > 10080 ? "5-hour window · highest each day" : "5-hour windows · highest use in each";
   CHARTS.forEach((c, ci) => {
     const svg = plots[ci].querySelector("svg"), peaks = ci === 0 && geo.peaks;
     let g = `<line class="grid" x1="${M.l}" x2="${M.l + iw}" y1="${y(0)}" y2="${y(0)}"/><text class="ax" x="${M.l - 6}" y="${y(0) + 4}" text-anchor="end">0%</text>
@@ -800,7 +805,7 @@ function drawChart(force) {
       if (peaks) {
         const ws = peaks[pv], w = ws.at(-1);
         // each window a short bar, with a small gap so neighbouring windows stay apart
-        const bar = w => [x(w.t0) + 2, Math.max(x(w.t1) - 2, x(w.t0) + 4)];
+        const bar = w => { const a = Math.max(M.l, x(w.t0) + 2); return [a, Math.min(M.l + iw, Math.max(x(w.t1) - 2, a + 4))]; };   // kept inside the plot
         if (ws.length) g += `<path class="line peak ${pv}${drawIn ? " draw" : ""}" pathLength="1" d="${ws.map(w => `M${bar(w)[0].toFixed(1)},${y(w.peak).toFixed(1)}H${bar(w)[1].toFixed(1)}`).join("")}"/>`;
         if (w) ends.push({ pv, x: bar(w)[1], y: y(w.peak), v: w.peak });
         continue;
@@ -834,7 +839,7 @@ function drawChart(force) {
   // table view: one row per hour (24 hours) or per 6 hours (7 days), newest first
   const cols = present.flatMap(pv => CHARTS.map(c => [`${PROV[pv]} ${c.title === "Weekly" ? "weekly" : "5-hour"}`, c.col[pv]]));
   chartEl.querySelector("thead").innerHTML = `<tr><th>Time</th>${cols.map(([n]) => `<th>${n}</th>`).join("")}</tr>`;
-  const tb = chartEl.querySelector("tbody"), every = range <= 1440 ? 60 : 360;
+  const tb = chartEl.querySelector("tbody"), every = range <= 1440 ? 60 : range <= 10080 ? 360 : 1440;
   tb.textContent = "";
   let lastT = Infinity;
   for (const p of [...shown].reverse()) {
@@ -844,6 +849,18 @@ function drawChart(force) {
     tr.insertCell().textContent = range > 1440 ? new Date(p[0] * 6e4).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : fmtTime(p[0] * 6e4);
     for (const [, col] of cols) tr.insertCell().textContent = p[col] == null ? "–" : Math.round(p[col]) + "%";
   }
+}
+
+// Each local day's highest reading, as bars from midnight to midnight.
+function daily(col) {
+  const out = [];
+  for (const p of shown) {
+    if (p[col] == null) continue;
+    const d0 = new Date(p[0] * 6e4).setHours(0, 0, 0, 0) / 6e4, cur = out.at(-1);
+    if (cur && cur.t0 === d0) cur.peak = Math.max(cur.peak, p[col]);
+    else out.push({ t0: d0, t1: d0 + 1440, peak: p[col] });
+  }
+  return out;
 }
 
 // Split readings into 5-hour windows: a new one starts when usage drops (the limit reset) or 5 hours have passed.
@@ -861,8 +878,8 @@ function windows(col, rows = shown) {
 
 // ---------- patterns: what the last 7 days of readings say about how you use each plan ----------
 let patPv = "claude", patSeen = false;
-function patterns(rows, c5, c7) {
-  const now = Math.floor(Date.now() / 6e4), r = rows.filter(p => p[0] > now - 10080), pts = r.filter(p => p[c5] != null);
+function patterns(rows, c5, c7, end = Math.floor(Date.now() / 6e4)) {
+  const r = rows.filter(p => p[0] > end - 10080 && p[0] <= end), pts = r.filter(p => p[c5] != null);
   if (pts.length < 12) return null;   // about an hour of readings
   const ws = windows(c5, r).filter(w => w.peak >= 1);
   // Weekly use per day: every rise in the weekly figure, over the days covered. 100/7 = 14.3% a day lasts the week.
@@ -874,7 +891,7 @@ function patterns(rows, c5, c7) {
   let last = null;
   for (const p of pts) {
     const d = new Date(p[0] * 6e4), row = 6 - Math.round((today - new Date(d).setHours(0, 0, 0, 0)) / 864e5), h = d.getHours();
-    if (row >= 0) grid[row][h] = (grid[row][h] ?? 0) + (last && p[0] - last[0] <= 30 && p[c5] > last[c5] ? p[c5] - last[c5] : 0);
+    if (row >= 0) grid[row][h] = (grid[row][h] ?? 0) + (last && p[0] - last[0] <= 90 && p[c5] > last[c5] ? p[c5] - last[c5] : 0);
     last = p;
   }
   return { windows: ws.length, avg: ws.length ? ws.reduce((a, w) => a + w.peak, 0) / ws.length : 0, hits: ws.filter(w => w.peak >= 90).length,
@@ -883,10 +900,15 @@ function patterns(rows, c5, c7) {
 function patternsHtml(rows) {
   if (!Array.isArray(rows)) return "";
   const all = Object.fromEntries(Object.keys(PROV).map(pv => [pv, patterns(rows, CHARTS[0].col[pv], CHARTS[1].col[pv])]).filter(([, a]) => a));
+  // The 7 days before, for "vs last week" (needs 14 days of readings, so only once they exist)
+  const before = Object.fromEntries(Object.keys(all).map(pv => [pv, patterns(rows, CHARTS[0].col[pv], CHARTS[1].col[pv], Math.floor(Date.now() / 6e4) - 10080)]));
   const pvs = Object.keys(all);
   if (!pvs.length) return "";
   if (!all[patPv]) patPv = pvs[0];
-  const pv = patPv, a = all[pv], id = k => `pat:${pv}:${k}`;
+  const pv = patPv, a = all[pv], b = before[pv], id = k => `pat:${pv}:${k}`;
+  // "↑ 4 vs last week": arrows say which way, words say how much. No colour judgement: more use isn't bad by itself.
+  const vs = (now, then, unit = "") => b && now != null && then != null ? `<div class="vs muted">${
+    Math.round(now) === Math.round(then) ? "Same as" : (now > then ? "↑ " : "↓ ") + Math.abs(Math.round(now - then)) + (unit && Math.abs(Math.round(now - then)) === 1 ? unit.slice(0, -1) : unit) + " vs"} last week</div>` : "";
   const tile = (k, v, unit, name, extra = "") => `<div class="tile"><div class="tile-val num">${v == null ? "–" : count(id(k), Math.round(v))}<small>${v == null ? "" : unit}</small></div><div class="muted">${name}</div>${extra}</div>`;
   const ok = a.perDay != null && a.perDay <= 100 / 7;
   const lasts = a.perDay == null ? `<div class="muted">Needs half a day of readings</div>`
@@ -902,20 +924,21 @@ function patternsHtml(rows) {
       v == null ? "no readings (PC off)" : v <= 0 ? "no use" : `+${Math.round(v)}% of the 5-hour limit`}"></i>`);
   });
   const byHour = Array.from({ length: 24 }, (_, h) => a.grid.reduce((t, r) => t + (r[h] ?? 0), 0));
+  const byDay = a.grid.map(r => r.reduce((t, v) => t + (v ?? 0), 0)), busiest = byDay.indexOf(Math.max(...byDay));
   const top = byHour.indexOf(Math.max(...byHour));
   return `<div class="sec-head"><h2>Patterns</h2><span class="muted">last 7 days</span>${pvs.length > 1 ? `<div class="seg" role="group" aria-label="Plan">${
       pvs.map(p => `<button data-patpv="${p}" aria-pressed="${p === pv}">${PROV[p]}</button>`).join("")}</div>` : ""}</div>
     <section class="card pat"><div class="tiles">
-      ${tile("w", a.windows, "", "5-hour windows used")}
-      ${tile("avg", a.windows ? a.avg : null, "%", "Average peak in a window")}
-      ${tile("hits", a.hits, "", "Windows that reached 90%")}
-      ${tile("day", a.perDay, "%", "Of the weekly limit used a day", lasts)}
+      ${tile("w", a.windows, "", "5-hour windows used", vs(a.windows, b?.windows))}
+      ${tile("avg", a.windows ? a.avg : null, "%", "Average peak in a window", vs(a.windows ? a.avg : null, b?.windows ? b.avg : null, " pts"))}
+      ${tile("hits", a.hits, "", "Windows that reached 90%", vs(a.hits, b?.hits))}
+      ${tile("day", a.perDay, "%", "Of the weekly limit used a day", lasts + vs(a.perDay, b?.perDay, " pts"))}
     </div>
     <div class="heat-wrap" style="--pv:var(--${pv})"><div class="chart-title">When you use ${PROV[pv]}</div>
       <div class="heat${patSeen ? "" : " anim"}" role="img" aria-label="Use of the 5-hour limit by hour over the last 7 days">${cells}
         <span></span>${[0, 6, 12, 18].map(h => `<span class="xl">${hour(h)}</span>`).join("")}</div>
       <div class="heat-key"><i class="hn"></i><span>no readings</span><i class="h0"></i><span>none</span><i class="h1"></i><i class="h3"></i><i class="h5"></i><span>more</span></div>
-      ${a.max > 0 ? `<p class="busy muted">You use it most around <b style="color:var(--ink)">${hour(top)}</b>.</p>` : ""}
+      ${a.max > 0 ? `<p class="busy muted">You use it most around <b style="color:var(--ink)">${hour(top)}</b>. Busiest day: <b style="color:var(--ink)">${dayName(busiest)}</b>.</p>` : ""}
     </div></section>`;
 }
 document.addEventListener("click", e => {
@@ -1123,7 +1146,7 @@ function openMyData() {
     <h3 id="dlg-title">Your data</h3>
     <p class="muted">Signed in as <b style="color:var(--ink)">${esc(sess?.email || "you")}</b>. Your usage readings are stored in Supabase,
       visible only to you. <a href="${SITE}privacy.html">Privacy policy</a></p>
-    <div class="btns"><button id="dl" class="primary">Download my data</button></div>
+    <div class="btns"><button id="dl" class="primary">Download my data</button><button id="dlcsv">History as a spreadsheet (CSV)</button></div>
     <p id="dlmsg" class="muted" role="status"></p>
     <div class="zone"><b>Delete account</b>
       <p class="muted">Permanently deletes your account and every usage reading it recorded. This can't be undone.
@@ -1133,13 +1156,14 @@ function openMyData() {
       <div class="btns"><button id="del" class="danger" disabled>Delete my account</button></div>
       <p id="delmsg" class="muted" role="status"></p></div>`;
   $("conf").oninput = () => { $("del").disabled = $("conf").value.trim() !== "DELETE"; };
-  $("dl").onclick = downloadMyData;
+  $("dl").onclick = () => downloadMyData("json");
+  $("dlcsv").onclick = () => downloadMyData("csv");
   $("del").onclick = deleteAccount;
   dlg.showModal();
 }
 
-async function downloadMyData() {
-  $("dl").disabled = true; $("dlmsg").textContent = "Collecting your data…";
+async function downloadMyData(format) {
+  $("dl").disabled = $("dlcsv").disabled = true; $("dlmsg").textContent = "Collecting your data…";
   try {
     const readings = [];
     for (let from = 0; ; from += 1000) {   // Supabase returns at most 1000 rows per request
@@ -1151,18 +1175,26 @@ async function downloadMyData() {
     const out = { exported_at: new Date().toISOString(),
       account: { id: user.id, email: user.email, created_at: user.created_at, signed_in_with: user.app_metadata?.providers },
       latest: await sb("/rest/v1/usage_latest?select=*"), readings };
-    const name = `claude-usage-data-${new Date().toISOString().slice(0, 10)}.json`, text = JSON.stringify(out, null, 2);
+    const day = new Date().toISOString().slice(0, 10);
+    // CSV: one row per reading, the percentages only, for Excel, Numbers or Google Sheets
+    const COLS = [["recorded_at", "time (UTC)"], ["five_hour", "Claude 5-hour %"], ["seven_day", "Claude weekly %"], ["seven_day_opus", "Claude weekly Opus %"],
+      ["seven_day_sonnet", "Claude weekly Sonnet %"], ["openai_five_hour", "ChatGPT 5-hour %"], ["openai_seven_day", "ChatGPT weekly %"],
+      ["five_hour_resets_at", "Claude 5-hour resets"], ["seven_day_resets_at", "Claude weekly resets"]];
+    const cell = v => v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+    const csv = () => [COLS.map(c => c[1]).join(","), ...readings.map(r => COLS.map(([k]) => cell(r[k])).join(","))].join("\r\n");
+    const name = `usage-monitor-${format === "csv" ? "history" : "data"}-${day}.${format}`,
+      text = format === "csv" ? csv() : JSON.stringify(out, null, 2);
     if (inApp) {   // web views can't download files; the app asks where to save
       if (!window.AndroidApp.saveFile) throw new Error("update the Android app to the latest version first.");
       window.AndroidApp.saveFile(name, text);
     }
     else {
-      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: name });
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type: format === "csv" ? "text/csv" : "application/json" })), download: name });
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10e3);
     }
     $("dlmsg").textContent = `Done: ${readings.length.toLocaleString()} readings in ${name}.`;
   } catch (e) { $("dlmsg").textContent = "Couldn't download your data: " + e.message; }
-  $("dl").disabled = false;
+  $("dl").disabled = $("dlcsv").disabled = false;
 }
 
 async function deleteAccount() {

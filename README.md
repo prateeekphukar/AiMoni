@@ -13,7 +13,7 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-fbb315?style=flat-square)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a-coffee-BD5FFF?style=flat-square&logo=buymeacoffee&logoColor=white)](https://www.buymeacoffee.com/peedeefff)
 
-**[🌐 Open the dashboard](https://prateeekphukar.github.io/claude-usage-monitor/)** &nbsp;·&nbsp; **[📱 Get the Android app](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** &nbsp;·&nbsp; **[🚀 Quick start](#-quick-start)** &nbsp;·&nbsp; **[🛟 Help](#-troubleshooting)** &nbsp;·&nbsp; **[☕ Buy me a coffee](https://www.buymeacoffee.com/peedeefff)**
+**[⬇️ Download](https://prateeekphukar.github.io/claude-usage-monitor/download.html)** &nbsp;·&nbsp; **[🌐 Open the dashboard](https://prateeekphukar.github.io/claude-usage-monitor/)** &nbsp;·&nbsp; **[📱 Get the Android app](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** &nbsp;·&nbsp; **[🚀 Quick start](#-quick-start)** &nbsp;·&nbsp; **[🛟 Help](#-troubleshooting)** &nbsp;·&nbsp; **[☕ Buy me a coffee](https://www.buymeacoffee.com/peedeefff)**
 
 <br>
 

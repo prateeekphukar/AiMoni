@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/prateeekphukar/claude-usage-monitor/security/advisories/new
+    about: Report it privately, not in a public issue.
+  - name: Guides
+    url: https://github.com/prateeekphukar/claude-usage-monitor/tree/main/docs
+    about: Setup, phones, alerts and troubleshooting.

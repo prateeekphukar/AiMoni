@@ -1,0 +1,34 @@
+name: Something isn't working
+description: The numbers are wrong or missing, an alert didn't come, or an app misbehaves.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [Troubleshooting](https://github.com/prateeekphukar/claude-usage-monitor/blob/main/docs/troubleshooting.md) first: most problems are covered there.
+        **Never paste tokens, passwords, or the contents of `.credentials.json`, `auth.json` or `supabase_session.json`.**
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options: [Windows, Mac or Linux, Android app, iPhone, Website, Docker]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: On Windows, in the VERSION file in %LOCALAPPDATA%\UsageMonitor. On Android, in Settings → Apps → Usage Monitor.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The last lines of monitor.log next to monitor.py, if it's the computer program. Remove your email first.
+      render: text

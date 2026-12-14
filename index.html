@@ -331,6 +331,38 @@ document.addEventListener("click", e => {
   if (b) { b.disabled = true; oauth(b.dataset.provider); }
 });
 
+// On this computer's dashboard: sign the monitor in with email and password, without the terminal.
+function wirePcSignIn() {
+  const f = $("pcf");
+  if (!f || f.dataset.wired) return;
+  f.dataset.wired = "1";
+  const msg = t => { $("pcmsg").textContent = t; };
+  const creds = () => ({ email: $("pcem").value.trim(), password: $("pcpw").value });
+  const busy = on => f.querySelectorAll("button").forEach(b => { b.disabled = on; });
+  const handToMonitor = async s => {
+    const r = await fetch("api/session", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: s.refresh_token }) });
+    if (!r.ok) throw new Error(await r.text());
+    pcNote = `Signed in as ${(await r.json()).email}. Syncing has started.`;
+    tick();
+  };
+  f.onsubmit = async e => {
+    e.preventDefault(); busy(true); msg("Signing in…");
+    try { await handToMonitor(await sb("/auth/v1/token?grant_type=password", { method: "POST", body: creds(), auth: false })); }
+    catch (err) { busy(false); msg(/confirm/i.test(err.message) ? "Confirm your email first: click the link we sent you, then sign in here." : err.message); }
+  };
+  $("pcsu").onclick = async () => {
+    if (!f.reportValidity()) return;
+    busy(true); msg("Creating account…");
+    try {
+      const s = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(PAGES), { method: "POST", body: creds(), auth: false });
+      if (s.access_token) await handToMonitor(s);
+      else msg("Account created. Click the confirmation link in your email, then come back and tap Sign in.");
+    } catch (err) { msg(err.message); }
+    busy(false);
+  };
+}
+
 // On this computer's dashboard: back from Google, Apple or GitHub, hand the sign-in to the monitor.
 let pcNote = "";
 async function signInMonitorFromUrl() {
@@ -390,7 +422,14 @@ function fmtDur(ms) {
 }
 const fmtTime = t => new Date(t).toLocaleString([], Math.abs(t - Date.now()) > 20 * 3600e3
   ? { weekday: "short", hour: "numeric", minute: "2-digit" } : { hour: "numeric", minute: "2-digit" });
-const level = p => p >= 90 ? "crit" : p >= 70 ? "warn" : "ok";
+// Colors follow Anthropic's own thresholds when the usage response includes them (meter: warning 75, critical 90).
+let METER = { warning: 75, critical: 90 };
+const level = p => p >= METER.critical ? "crit" : p >= METER.warning ? "warn" : "ok";
+// Bars and pace use the precise figure; the big numbers show the rounded one, as Claude itself does.
+const exact = u => u.utilization_precise ?? u.utilization ?? 0;
+const money = n => "$" + (+n).toFixed(2).replace(/\.00$/, "");
+const dollars = u => u.limit_dollars != null && u.used_dollars != null
+  ? `<div class="muted num">${money(u.used_dollars)} of ${money(u.limit_dollars)} used</div>` : "";
 
 // Pace: compare usage with how much of the window has elapsed; project when the limit would be hit.
 function pace(key, u) {
@@ -398,7 +437,7 @@ function pace(key, u) {
   const left = new Date(u.resets_at) - Date.now();
   if (!total || !u.resets_at || left <= 0) return null;
   const elapsed = Math.min(1, Math.max(0, 1 - left / total));
-  const used = u.utilization ?? 0;
+  const used = exact(u);
   if (used >= 100) return { elapsed, cls: "crit", icon: "!", text: `Limit reached. Unlocks in ${fmtDur(left)}.` };
   if (elapsed < 0.1 || used < 1) return { elapsed, cls: used >= 70 ? "warn" : "good", icon: used >= 70 ? "!" : "✓",
     text: used >= 70 ? `${Math.round(100 - used)}% left, and the window has only just started.` : "Plenty left in this window." };
@@ -411,7 +450,7 @@ function pace(key, u) {
 // Bars and figures start from what was on screen and glide to the new value.
 const shownPct = new Map(), shownNum = new Map();
 function meter(key, u) {
-  const p = Math.max(0, Math.min(100, u.utilization ?? 0)), pc = pace(key, u);
+  const p = Math.max(0, Math.min(100, exact(u))), pc = pace(key, u);
   const tick = pc ? `<div class="tick" style="left:${pc.elapsed * 100}%" title="${Math.round(pc.elapsed * 100)}% of time window elapsed"></div>` : "";
   return `<div class="meter lvl-${level(p)}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"
     aria-label="${esc(label(key))}" title="${p.toFixed(1)}% used"><div class="fill" data-k="${key}" data-to="${p}"
@@ -452,6 +491,7 @@ function render() {
   if (!data && !fetchError) return;
 
   const sub = s.subscription || {};
+  if (sub.meter?.warning && sub.meter?.critical) METER = { warning: sub.meter.warning, critical: sub.meter.critical };
   const limits = Object.entries(sub).filter(([k, v]) => v && typeof v === "object" && "utilization" in v && k !== "extra_usage");
   const hero = limits.find(([k]) => k === "five_hour") || limits[0];
   const secs = [];   // [key, html]: each section is only touched when its html changes
@@ -480,7 +520,7 @@ function render() {
     let html = `<h2>${rest.every(([k]) => k.startsWith("seven_day")) ? "Weekly limits" : "More limits"}</h2><section class="card">`;
     for (const [k, u] of rest) html += `<div class="row"><div class="row-top"><span>${esc(label(k))}</span>
       <span class="val num">${count(k, Math.round(u.utilization ?? 0))}%</span></div>${meter(k, u)}
-      <div class="muted num">${resetText(u)}</div>${paceLine(pace(k, u))}</div>`;
+      <div class="muted num">${resetText(u)}</div>${dollars(u)}${paceLine(pace(k, u))}</div>`;
     if (ex?.is_enabled) html += `<div class="row"><div class="row-top"><span>Extra usage · this month</span>
       <span class="val num">${count("extra", Math.round(ex.utilization ?? 0))}%</span></div>${meter("extra_usage", { utilization: ex.utilization })}
       <div class="muted num">${esc(ex.used_credits ?? "?")} of ${esc(ex.monthly_limit ?? "?")} credits used</div></div>`;
@@ -515,10 +555,15 @@ function render() {
     on any phone, and sign in with the same account.</div></section>`);
   else if (local && /Not signed in|Signed out/.test(s.sync_error || "")) add("sync", `<h2>Sync to your phone</h2><section class="card">
     <div class="muted">Sign in to see your usage on your phone and keep your full history.</div>${providerButtons()}
-    <div class="muted">${enabledProviders.length ? "Or with" : "With"} email and password: run <code>python monitor.py login</code> in the project folder.</div></section>`);
+    <div class="or" ${enabledProviders.length ? "" : "hidden"}><span>or with email</span></div>
+    <form id="pcf"><input id="pcem" type="email" autocomplete="username" placeholder="Email" required>
+    <input id="pcpw" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" required minlength="6">
+    <div class="btns"><button class="primary">Sign in</button><button type="button" id="pcsu">Create account</button></div>
+    <p id="pcmsg" class="muted" role="status"></p></form></section>`);
   else if (local && s.sync_error) add("sync", `<div class="note">Not syncing to your phone: ${esc(s.sync_error)}</div>`);
 
   patch(secs);
+  wirePcSignIn();
   animate();
   if (secs.some(([k]) => k === "chart")) drawChart();
 }

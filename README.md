@@ -286,10 +286,10 @@ The iPhone version updates every minute while it's open. It has no widget or ale
 
 ## 🧭 Reading the dashboard
 
-<p align="center"><img src="docs/meter.svg" alt="How to read a meter: the colored fill is how much you've used, the tick is how much of the time window has passed, and the line below is your forecast. Blue below 70 percent, amber from 70, red from 90." width="760"></p>
+<p align="center"><img src="docs/meter.svg" alt="How to read a meter: the colored fill is how much you've used, the tick is how much of the time window has passed, and the line below is your forecast. Blue below 75 percent, amber from 75, red from 90." width="760"></p>
 
 - **The big number** is the share of your current 5-hour session used. The session starts with your first message and resets 5 hours later.
-- **The bar color** shows how close you are: blue below 70%, amber from 70%, red from 90%.
+- **The bar color** shows how close you are: blue below 75%, amber from 75%, red from 90%. These are the same thresholds Anthropic uses.
 - **The white tick on each bar** shows how much of the time window has passed. If the colored fill is to the left of the tick, you're using it more slowly than time is passing.
 - **The pace line** under each bar says what that means:
   - ✓ **On pace:** at your current rate you won't run out before the reset.
@@ -381,7 +381,7 @@ The pace forecast, history and alerts are worked out from those numbers. Only th
 | **The confirmation link opens an error page** | Your account is still confirmed. Go back to the app or dashboard and sign in. (Project owner: set **Authentication → URL Configuration → Site URL** to the dashboard address to fix this.) |
 | **Android widget shows "Tap to sign in"** | Open the app and sign in. The widget fills in within a minute. |
 | **Widget or alerts stopped updating** | Set the app's battery usage to **Unrestricted** in Android settings. Check that notifications are allowed for Claude Usage. |
-| **Android says "App not installed" when updating** | The new APK was signed differently from the one you have (early versions, up to 1.2, were each signed differently). Uninstall Claude Usage, install the new APK, and sign in again. |
+| **Android says "App not installed" when updating** | Versions before 1.6 were each signed with a temporary key. Uninstall Claude Usage once, install the latest APK, and sign in again. From 1.6 on, every update installs over the last. |
 | **History chart is empty** | It fills in as the monitor runs. On your phone, check that your computer is signed in with the same account. Update to the latest `monitor.py` if the chart doesn't appear at all. |
 | **A limit shows an odd name, such as "harbor lantern"** | Anthropic added a limit this dashboard doesn't recognize yet, and it shows the internal name Anthropic uses. The number is still correct. Please open an issue so it can get a proper label. |
 | **`localhost:8765` won't open** | The monitor isn't running. Start it with `python monitor.py` and read any error it prints. If another program uses port 8765, set `PORT` to another number. |

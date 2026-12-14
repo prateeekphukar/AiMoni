@@ -52,7 +52,7 @@ class UsageWidget : AppWidgetProvider() {
             v.setTextViewText(pct, l?.let { "${it.pct.roundToInt()}%" } ?: "–")
             v.setProgressBar(bar, 100, l?.pct?.roundToInt()?.coerceIn(0, 100) ?: 0, false)
             if (Build.VERSION.SDK_INT >= 31 && l != null) {
-                val c = if (l.pct >= 90) CRITICAL else if (l.pct >= 70) WARNING else ACCENT
+                val c = if (l.pct >= 90) CRITICAL else if (l.pct >= 75) WARNING else ACCENT  // Anthropic's own thresholds
                 v.setColorStateList(bar, "setProgressTintList", ColorStateList.valueOf(c))
             }
             v.setTextViewText(reset, l?.resetsAt?.let { "Resets ${Format.time(ctx, it)}" } ?: "")

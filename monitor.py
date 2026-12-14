@@ -37,7 +37,7 @@ HERE = Path(__file__).parent
 SB_URL = os.environ.get("SUPABASE_URL", "https://txrfeuamdnpwnerwbvxk.supabase.co")
 SB_KEY = os.environ.get("SUPABASE_KEY", "sb_publishable_bxI7pkqh6zHMkxrZWdBFhA_PLPYag7D")
 SESSION_FILE = HERE / "supabase_session.json"  # your Supabase sign-in (gitignored)
-READING_EVERY = 300  # save a history row at least this often (seconds), and whenever the numbers change
+SYNC_EVERY = 300  # save to the database this often (seconds): the latest numbers and one history row
 PAGES = os.environ.get("PAGES_URL", "https://prateeekphukar.github.io/claude-usage-monitor/")
 HISTORY_FILE = HERE / "history.json"  # [[unix minute, 5-hour %, weekly %], ...] (gitignored)
 HISTORY_STEP_MIN, HISTORY_DAYS = 5, 7
@@ -142,13 +142,16 @@ def session():
     return s
 
 
-_last_reading = {"key": None, "at": 0.0}
+_last_sync = 0.0  # when the last save to the database succeeded
 
 
 def sync():
-    """Save the latest snapshot (every minute) and a history row (on change, or every 5 minutes) to Supabase."""
+    """Every 5 minutes, save the latest snapshot and one history row to Supabase. A failed save is retried next minute."""
+    global _last_sync
     if not SESSION_FILE.exists():
         raise RuntimeError("Not signed in to Supabase. Run: python monitor.py login")
+    if time.time() - _last_sync < SYNC_EVERY:
+        return
     s = session()
     snapshot = {k: state[k] for k in ("updated", "subscription", "subscription_at", "api", "status",
                                       "subscription_error", "api_error")
@@ -164,12 +167,8 @@ def sync():
                "five_hour": pct("five_hour"), "five_hour_resets_at": reset("five_hour"),
                "seven_day": pct("seven_day"), "seven_day_resets_at": reset("seven_day"),
                "seven_day_opus": pct("seven_day_opus"), "seven_day_sonnet": pct("seven_day_sonnet")}
-        # Reset times can shift by fractions of a second between calls; compare them to the minute.
-        key = json.dumps([row["five_hour"], row["seven_day"], row["seven_day_opus"], row["seven_day_sonnet"],
-                          str(row["five_hour_resets_at"])[:16], str(row["seven_day_resets_at"])[:16]])
-        if key != _last_reading["key"] or time.time() - _last_reading["at"] >= READING_EVERY:
-            sb("POST", "/rest/v1/usage_readings", row, s["access_token"], "return=minimal")
-            _last_reading.update(key=key, at=time.time())
+        sb("POST", "/rest/v1/usage_readings", row, s["access_token"], "return=minimal")
+    _last_sync = time.time()
     state["sync"] = s["email"]
 
 

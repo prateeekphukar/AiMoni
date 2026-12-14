@@ -25,7 +25,7 @@
 
 <br>
 
-Never get surprised by a Claude limit again. 🫶 See how much of your **5-hour session** and **weekly limits** you've used, when each one resets, and whether you're on pace to run out early, on your **Android phone** (with a widget and alerts), your **iPhone**, your **Windows PC** or any browser. It refreshes every minute, and every reading is saved so you can look back at your history.
+Never get surprised by a Claude limit again. 🫶 See how much of your **5-hour session** and **weekly limits** you've used, when each one resets, and whether you're on pace to run out early, on your **Android phone** (with a widget and alerts), your **iPhone**, your **Windows PC** or any browser. Your computer checks every minute and saves a reading to your account every 5 minutes, so you can look back at your history.
 
 > [!NOTE]
 > An unofficial community project, not made by or affiliated with Anthropic.
@@ -79,10 +79,10 @@ Optional: this month's Anthropic API spend, for organization admins.
 
 | | Updates | Extras |
 |---|---|---|
-| 🤖 **Android app** | Every minute while open, every 15 minutes in the background | Home-screen widget, limit alerts |
-| 📱 **iPhone and iPad** (home-screen web app) | Every minute while open | Full-screen app icon, works offline |
+| 🤖 **Android app** | The latest reading your PC saved (every 5 minutes), with its time; tap ↻ for newer. Widget: every 15 minutes | Home-screen widget, limit alerts |
+| 📱 **iPhone and iPad** (home-screen web app) | The latest reading your PC saved (every 5 minutes), with its time; tap ↻ for newer | Full-screen app icon, works offline |
 | 🪟 **Windows app** | Every minute | Start-menu app in its own window, limit notifications |
-| 🌐 **Any browser** | Every minute | Nothing to install on that device |
+| 🌐 **Any browser** | The latest reading your PC saved (every 5 minutes), with its time; tap ↻ for newer | Nothing to install on that device |
 
 These are the same numbers you see with `/usage` in Claude Code or under **Settings → Usage** on claude.ai. Your limits are shared across all the Claude apps, so it doesn't matter where you used them.
 
@@ -268,7 +268,7 @@ Long-press an empty spot on your home screen → **Widgets** → **Claude Usage*
 New versions appear on the [releases page](https://github.com/prateeekphukar/claude-usage-monitor/releases). Download the new APK and install it over the old one; you stay signed in. If Android says **App not installed**, see [Troubleshooting](#-troubleshooting).
 
 > **Good to know**
-> - Android limits background work, so the widget and alerts refresh **every 15 minutes**, not every minute. Open the app to see the latest numbers right away.
+> - Android limits background work, so the widget and alerts refresh **every 15 minutes**, not every 5 minutes. Open the app, or tap ↻ in it, to see the latest saved numbers.
 > - Some phones (Xiaomi, Oppo, Vivo, OnePlus, Samsung) stop background apps to save battery. If the widget stops updating, set **Claude Usage → Battery** to **Unrestricted** in your phone's settings.
 
 ---
@@ -282,7 +282,7 @@ Apple only allows apps from the App Store, which needs a paid developer account.
 3. Tap **Share** (the square with an arrow) → **Add to Home Screen** → **Add**.
 4. Open it from the home screen and sign in with the same account as your computer.
 
-The iPhone version updates every minute while it's open. It has no widget or alerts: iOS only allows those for App Store apps or with a push server, which this project doesn't have.
+The iPhone version shows the latest reading your computer saved, with the time it was saved; tap ↻ or pull down to get a newer one. It has no widget or alerts: iOS only allows those for App Store apps or with a push server, which this project doesn't have.
 
 ---
 
@@ -519,8 +519,8 @@ Each reading is stored in Supabase, a hosted Postgres database:
 
 | Table | What's in it | How often |
 |---|---|---|
-| `usage_latest` | One row per account: the current snapshot (all limits, reset times, API spend, service status) | Overwritten every minute |
-| `usage_readings` | Every reading: 5-hour %, weekly %, Opus and Sonnet weekly %, reset times, and the full raw usage response | Whenever the numbers change, and at least every 5 minutes |
+| `usage_latest` | One row per account: the current snapshot (all limits, reset times, API spend, service status) | Overwritten every 5 minutes |
+| `usage_readings` | Every reading: 5-hour %, weekly %, Opus and Sonnet weekly %, reset times, and the full raw usage response | One row every 5 minutes |
 
 `usage_readings` is never trimmed, so your history grows forever: about 300 rows, roughly 100 KB, a day. The chart shows the last 24 hours or 7 days.
 

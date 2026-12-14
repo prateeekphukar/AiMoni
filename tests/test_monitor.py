@@ -141,5 +141,55 @@ class Server(unittest.TestCase):
         self.assertEqual(self.request("/api/session", method="POST", body=body, origin="https://evil.example")[0], 403)
 
 
+
+class Sync(TempFiles):
+    """The PC saves to the database every 5 minutes, and retries a failed save the next minute."""
+
+    def setUp(self):
+        super().setUp()
+        self.calls, self.fail = [], False
+        self.clock = 1_000_000.0
+        self.patch("SESSION_FILE", Path(self.dir.name) / "session.json")
+        monitor.SESSION_FILE.write_text("{}")
+        self.patch("session", lambda: {"user_id": "u1", "email": "a@example.com", "access_token": "t"})
+        self.patch("sb", self.fake_sb)
+        self.patch("_last_sync", 0.0)
+        real_time = monitor.time.time
+        monitor.time.time = lambda: self.clock
+        self.addCleanup(setattr, monitor.time, "time", real_time)
+        monitor.state.update(updated="2026-12-14T12:00:00+00:00",
+                             subscription={"five_hour": {"utilization": 40, "resets_at": "x"}})
+        monitor.state.pop("subscription_error", None)
+
+    def patch(self, name, value):
+        self.addCleanup(setattr, monitor, name, getattr(monitor, name))
+        setattr(monitor, name, value)
+
+    def fake_sb(self, method, path, body=None, token=None, prefer=None):
+        if self.fail:
+            raise RuntimeError("network down")
+        self.calls.append(path.split("?")[0])
+
+    def run_minutes(self, n):
+        for _ in range(n):
+            try:
+                monitor.sync()
+            except RuntimeError:
+                pass
+            self.clock += 60
+
+    def test_saves_latest_and_a_reading_every_5_minutes(self):
+        self.run_minutes(11)   # minutes 0..10: saves at 0, 5 and 10
+        self.assertEqual(self.calls.count("/rest/v1/usage_latest"), 3)
+        self.assertEqual(self.calls.count("/rest/v1/usage_readings"), 3)
+
+    def test_failed_save_is_retried_next_minute(self):
+        self.fail = True
+        self.run_minutes(2)
+        self.fail = False
+        self.run_minutes(1)
+        self.assertEqual(self.calls, ["/rest/v1/usage_latest", "/rest/v1/usage_readings"])
+
+
 if __name__ == "__main__":
     unittest.main()

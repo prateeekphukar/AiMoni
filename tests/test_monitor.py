@@ -190,6 +190,14 @@ class Sync(TempFiles):
         self.run_minutes(1)
         self.assertEqual(self.calls, ["/rest/v1/usage_latest", "/rest/v1/usage_readings"])
 
+    def test_rate_limited_save_waits_for_fresh_numbers(self):
+        monitor.state["subscription_error"] = "rate-limited"
+        self.run_minutes(2)    # latest row kept current, but no history row of old numbers
+        self.assertEqual(self.calls, ["/rest/v1/usage_latest"] * 2)
+        monitor.state.pop("subscription_error")
+        self.run_minutes(1)    # fresh numbers: the history row is saved straight away
+        self.assertEqual(self.calls.count("/rest/v1/usage_readings"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

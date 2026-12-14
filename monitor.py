@@ -146,7 +146,8 @@ _last_sync = 0.0  # when the last save to the database succeeded
 
 
 def sync():
-    """Every 5 minutes, save the latest snapshot and one history row to Supabase. A failed save is retried next minute."""
+    """Every 5 minutes, save the latest snapshot and one history row to Supabase. A failed save, or one without fresh
+    numbers (for example while Anthropic is rate-limiting), is retried the next minute."""
     global _last_sync
     if not SESSION_FILE.exists():
         raise RuntimeError("Not signed in to Supabase. Run: python monitor.py login")
@@ -168,7 +169,7 @@ def sync():
                "seven_day": pct("seven_day"), "seven_day_resets_at": reset("seven_day"),
                "seven_day_opus": pct("seven_day_opus"), "seven_day_sonnet": pct("seven_day_sonnet")}
         sb("POST", "/rest/v1/usage_readings", row, s["access_token"], "return=minimal")
-    _last_sync = time.time()
+        _last_sync = time.time()   # only a fresh history row counts as this 5 minutes' save
     state["sync"] = s["email"]
 
 

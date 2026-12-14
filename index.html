@@ -76,7 +76,18 @@
   /* A limit: name and % on one line, the bar, then when it resets and how the pace looks */
   .limit + .limit { border-top: 1px solid var(--hair); margin-top: 16px; padding-top: 16px; }
   .limit-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .limit-name { font-weight: 500; }
+  .limit-name { font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .q { width: 20px; height: 20px; padding: 0; border-radius: 50%; font-size: 12px; font-weight: 600; line-height: 1;
+    color: var(--ink-2); background: none; border: 1px solid var(--hair); }
+  .q[aria-expanded="true"] { color: var(--ink); border-color: var(--ink-2); }
+  .explain { font-size: 13px; color: var(--ink-2); margin: 8px 0 0; line-height: 1.5; }
+  .checks { margin: 6px 0 0; padding-left: 18px; } .checks li { margin: 2px 0; }
+  .setup ol { margin: 10px 0 0; padding-left: 0; list-style: none; counter-reset: s; }
+  .setup li { counter-increment: s; position: relative; padding: 0 0 16px 34px; }
+  .setup li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--hair); }
+  .setup li > b { display: block; }
+  .setup .cmd { margin: 8px 0 0; white-space: pre-wrap; word-break: break-all; }
   .limit-val { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
   .limit-val small { font-size: 15px; font-weight: 500; color: var(--ink-2); margin-left: 1px; }
   .limit-meta { margin-bottom: 4px; }
@@ -446,7 +457,7 @@ async function load() {
     return r.json();
   }
   const rows = await sb("/rest/v1/usage_latest?select=updated_at,data");
-  if (!rows.length) throw new Error(`No usage yet for ${sess.email}. On your PC, run python monitor.py login and sign in with this account.`);
+  if (!rows.length) return { empty: true };   // signed in, but no computer has saved anything for this account yet
   const d = { ...rows[0].data, updated: rows[0].updated_at, history: data?.history };
   if (Date.now() - histAt > 5 * 60e3 || histRange !== range) await loadHistory(d);
   return d;
@@ -546,17 +557,45 @@ function logo(cls) {
   return `<svg class="${cls} gauge" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#141416"/>${arc(27.3, .72, "#d4704a", 7.4)}${arc(15.8, .46, "#16a37d", 7.4)}</svg>`;
 }
 
+// Signed in on a phone or browser, but no computer has saved usage for this account yet.
+function setupHtml() {
+  return `<div class="prov-head"><h2>Connect your computer</h2></div><section class="card setup">
+    <p class="muted flush">Your usage is read on a computer that's logged in to Claude Code, and saved to this account. Three steps on that computer:</p>
+    <ol>
+      <li><b>Log in to Claude Code</b><span class="muted">With your Pro or Max plan. <a href="https://docs.claude.com/en/docs/claude-code/setup" target="_blank" rel="noopener">How to install it</a>.</span></li>
+      <li><b>Install Usage Monitor</b><span class="muted">On Windows, in PowerShell:</span>
+        <pre class="cmd">irm https://raw.githubusercontent.com/prateeekphukar/claude-usage-monitor/main/install.ps1 | iex</pre>
+        <span class="muted">On a Mac or Linux, see the <a href="https://github.com/prateeekphukar/claude-usage-monitor/blob/main/docs/setup-mac-linux.md" target="_blank" rel="noopener">guide</a>.</span></li>
+      <li><b>Sign in there with ${esc(sess?.email || "this account")}</b><span class="muted">In the Usage Monitor window, under <b>Sync to your phone</b>. Your numbers appear here within 5 minutes; tap ↻ to check.</span></li>
+    </ol></section>`;
+}
+
 // ---------- render ----------
 const PROV = { claude: "Claude", chatgpt: "ChatGPT" };
 const plan = p => p ? p.charAt(0).toUpperCase() + p.slice(1).replace(/_/g, " ") : "";
 const order = ([a], [b]) => (a === "five_hour" ? 0 : a === "seven_day" ? 1 : 2) - (b === "five_hour" ? 0 : b === "seven_day" ? 1 : 2);
 const openState = {};   // which collapsible lists the person opened or closed, kept across re-renders
 const provHead = (pv, name, extra = "") => `<div class="prov-head"><span class="mark ${pv}" aria-hidden="true"></span><h2>${esc(name)}</h2>${extra ? `<span class="muted">${esc(extra)}</span>` : ""}</div>`;
+// What each limit means, shown under it when you tap "?"
+function explain(pv, k) {
+  const who = PROV[pv];
+  if (k === "five_hour") return `Starts with your first ${who} message and lasts 5 hours. When it ends, this goes back to 0%, and the next message starts a new window.`;
+  if (k === "seven_day") return `Everything you use in ${who} over 7 days, from the reset time shown. Busy 5-hour windows add up here, so this is what stops you if you're heavy every day.`;
+  if (k.startsWith("seven_day_")) return `A separate weekly limit that counts only ${esc(label(k).replace("Weekly · ", ""))} use. You can hit it before the main weekly limit.`;
+  if (k === "extra_usage") return "Paid usage beyond your plan this month, if you've turned it on in Claude's settings.";
+  return "A limit this dashboard doesn't know yet. The number is still correct.";
+}
+const qBtn = (id) => `<button class="q" type="button" data-q="${id}" aria-expanded="${!!openState["q:" + id]}" aria-label="What is this?">?</button>`;
+const qText = (id, pv, k) => openState["q:" + id] ? `<p class="explain">${explain(pv, k)}</p>` : "";
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-q]");
+  if (b) { openState["q:" + b.dataset.q] = !openState["q:" + b.dataset.q]; render(); }
+});
 function limitRow(pv, k, u) {
   const id = pv + ":" + k;
-  return `<div class="limit"><div class="limit-top"><span class="limit-name">${esc(label(k))}</span>
+  return `<div class="limit"><div class="limit-top"><span class="limit-name">${esc(label(k))} ${qBtn(id)}</span>
     <span class="limit-val num">${count(id, Math.round(u.utilization ?? 0))}<small>%</small></span></div>
-    ${meter(id, k, u, PROV[pv] + " " + label(k))}
+    ${qText(id, pv, k)}${meter(id, k, u, PROV[pv] + " " + label(k))}
     <div class="limit-meta muted num">${resetText(u)}</div>${dollars(u)}${paceLine(pace(k, u))}</div>`;
 }
 const fold = (id, title, n, hot, body) => `<details class="more" id="${id}" ${(openState[id] ?? hot) ? "open" : ""}>
@@ -571,6 +610,7 @@ function render() {
     : !local ? `Saved ${fmtDur(age)} ago`
     : stale ? `Updated ${fmtDur(age)} ago` : age < 60e3 ? "Live" : `Live · ${fmtDur(age)} ago`;
   if (!data && !fetchError) return;
+  if (s.empty) { $("fresh-text").textContent = "Waiting for your PC"; $("fresh").className = "pill stale"; patch([["setup", setupHtml()]]); return; }
 
   const sub = s.subscription || {};
   if (sub.meter?.warning && sub.meter?.critical) METER = { warning: sub.meter.warning, critical: sub.meter.critical };
@@ -580,9 +620,11 @@ function render() {
 
   if (local && pcNote) add("pcnote", `<div class="note">${esc(pcNote)}</div>`);
   // The website and app don't update by themselves: say exactly when these numbers were saved, and how to get newer ones.
-  if (!local && s.updated) add("saved", `<p class="saved">Saved by your PC <b class="num">${new Date(s.updated).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</b> · ${fmtDur(age)} ago. Tap ↻ or pull down for newer numbers.</p>`);
+  if (!local && s.updated) add("saved", `<p class="saved">Saved by ${s.pc ? `<b>${esc(s.pc)}</b>` : "your PC"} · <b class="num">${new Date(s.updated).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</b> · ${fmtDur(age)} ago. Tap ↻ or pull down for newer numbers.</p>`);
   add("err", fetchError ? `<div class="note crit">${esc(fetchError)}${data ? " Showing the last numbers received." : ""}</div>` : "");
-  add("stale", s.updated && stale ? `<div class="note">No update from your PC for ${fmtDur(age)}. Is the PC on and the monitor running?</div>` : "");
+  add("stale", s.updated && stale ? `<div class="note"><b>No update from ${s.pc ? esc(s.pc) : "your PC"} for ${fmtDur(age)}.</b> Check that:
+    <ul class="checks"><li>the computer is on and not asleep,</li><li>the monitor is running: open <b>Usage Monitor</b> from its Start menu,</li>
+    <li>it's signed in with <b>${esc(sess?.email || "this account")}</b>, under <b>Sync to your phone</b>.</li></ul></div>` : "");
 
   // Claude: the 5-hour and weekly limits up front; per-model and extra limits folded away unless they need attention.
   if (limits.length || s.subscription_error) {

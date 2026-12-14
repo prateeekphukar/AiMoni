@@ -194,6 +194,7 @@ def sync():
     snapshot = {k: state[k] for k in ("updated", "subscription", "subscription_at", "api", "status",
                                       "subscription_error", "api_error", "openai", "openai_at", "openai_error")
                 if k in state}
+    snapshot["pc"] = socket.gethostname()   # so phones can say which computer saved the numbers
     sb("POST", "/rest/v1/usage_latest?on_conflict=user_id",
        {"user_id": s["user_id"], "updated_at": state["updated"], "data": snapshot},
        s["access_token"], "resolution=merge-duplicates,return=minimal")

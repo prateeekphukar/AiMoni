@@ -31,5 +31,7 @@ jobs:
           python3 -c "import re; s=open('index.html',encoding='utf-8').read(); open('page.js','w',encoding='utf-8').write('\n'.join(re.findall(r'<script>(.*?)</script>', s, re.S)))"
           node --check page.js
           node --check sw.js
+      - name: Dashboard logic (pace, windows, patterns)
+        run: node tests/dashboard.test.js
       - name: manifest.json is valid
         run: python3 -m json.tool manifest.json > /dev/null

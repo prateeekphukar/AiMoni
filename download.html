@@ -13,6 +13,15 @@
 <link rel="icon" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Download · Usage Monitor</title>
+<script>
+// At the home address, send people who are really after the dashboard straight to it: signed in already, the Android
+// app, a home-screen icon added before the dashboard moved to app/, or a sign-in link coming back with its result.
+try {
+  if (location.pathname.endsWith("/") && (localStorage.getItem("sb_session") || window.AndroidApp || navigator.standalone
+      || matchMedia("(display-mode: standalone)").matches || /access_token|error|type=|code=/.test(location.hash + location.search)))
+    location.replace("app/" + location.search + location.hash);
+} catch {}
+</script>
 <style>
   :root { color-scheme: light; --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --hair: #e7e7e7; --ring: rgba(11,11,11,.10);
     --accent: #257de0; --claude: #c15f3c; --chatgpt: #0f8f6e; --code: #f3f3f3; }
@@ -108,7 +117,7 @@
       <a class="opt" href="#download">Download</a>
       <a class="opt" href="#how">How it works</a>
       <a class="opt" href="https://github.com/prateeekphukar/claude-usage-monitor">GitHub</a>
-      <a href="./">Open dashboard</a>
+      <a href="app/">Open dashboard</a>
     </div>
   </div>
 </nav>
@@ -121,7 +130,7 @@
     <div class="who"><span><i class="mark claude"></i>Claude Pro and Max</span><span><i class="mark chatgpt"></i>ChatGPT Plus and Pro</span></div>
     <div class="btns">
       <a class="btn primary" id="heroBtn" href="#download">Download</a>
-      <a class="btn" href="./">Open the web dashboard</a>
+      <a class="btn" href="app/">Open the web dashboard</a>
     </div>
     <p class="meta">Free and open source · <span id="ver">Android, iPhone, Windows, macOS, Linux</span></p>
   </div>
@@ -193,7 +202,7 @@ python3 monitor.py</div>
           <li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
           <li>Open it from your home screen and sign in.</li>
         </ol>
-        <a class="btn primary" href="./">Open the dashboard</a>
+        <a class="btn primary" href="app/">Open the dashboard</a>
         <p class="tiny">No widget or alerts on iPhone: iOS only allows those for App Store apps.</p>
       </article>
 
@@ -201,7 +210,7 @@ python3 monitor.py</div>
         <div class="head"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg></div>
           <div><h3>Any browser</h3><div class="kind">Nothing to install</div></div></div>
         <p>Open the dashboard on any device and sign in. Chrome and Edge can also install it as an app.</p>
-        <a class="btn" href="./">Open the dashboard</a>
+        <a class="btn" href="app/">Open the dashboard</a>
       </article>
 
       <article class="card" data-os="docker">
@@ -246,7 +255,7 @@ python3 monitor.py</div>
 
 <footer>
   <div class="wrap">
-    <a href="./">Dashboard</a><a href="https://github.com/prateeekphukar/claude-usage-monitor">GitHub</a><a href="https://github.com/prateeekphukar/claude-usage-monitor/releases">Releases</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.buymeacoffee.com/peedeefff">Support this project</a>
+    <a href="app/">Dashboard</a><a href="https://github.com/prateeekphukar/claude-usage-monitor">GitHub</a><a href="https://github.com/prateeekphukar/claude-usage-monitor/releases">Releases</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.buymeacoffee.com/peedeefff">Support this project</a>
     <p class="fine">An independent project, not affiliated with Anthropic or OpenAI. MIT license.</p>
   </div>
 </footer>

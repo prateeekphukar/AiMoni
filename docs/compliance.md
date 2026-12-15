@@ -1,6 +1,6 @@
 # Store and platform compliance
 
-Where Claude Usage Monitor stands against Google Play, Apple, Google sign-in and privacy-law requirements, and the
+Where AiMoni stands against Google Play, Apple, Google sign-in and privacy-law requirements, and the
 answers to paste into the store forms. Last checked: 14 December 2026.
 
 **Public URLs**
@@ -86,6 +86,6 @@ The iPhone version is a home-screen web app, not an App Store app, so App Review
 ## What's left (needs the owner)
 
 1. **Back up the signing key.** It's in the gitignored `signing/` folder (`release.p12` and `keystore-password.txt`) and in the GitHub secrets. Copy the folder somewhere safe, such as a password manager: if it's lost, the app can never be updated. On Play, also enrol in Play App Signing.
-2. **App name and trademark.** "Claude" is Anthropic's trademark. Store reviewers can reject names that look like they're from the trademark owner. A descriptive name such as *"Usage Monitor for Claude"* (with "unofficial" in the description) is the usual safe pattern. Renaming changes the app name, icon label, page titles and store listing.
+2. **App name and trademark.** "Claude" is Anthropic's trademark. Store reviewers can reject names that look like they're from the trademark owner. A descriptive name such as *"AiMoni for Claude"* (with "unofficial" in the description) is the usual safe pattern. Renaming changes the app name, icon label, page titles and store listing.
 3. **Anthropic's terms.** The PC monitor reads usage with Claude Code's saved login, through an endpoint Anthropic doesn't document. It only reads usage (no chats, no model calls), but Anthropic could treat use of that login outside Claude Code as against its terms, or change the endpoint. Read Anthropic's current consumer terms before promoting the app widely.
 

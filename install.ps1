@@ -1,4 +1,4 @@
-# Usage Monitor: one-line install and update for Windows. In PowerShell:
+# AiMoni: one-line install and update for Windows. In PowerShell:
 #
 #   irm https://raw.githubusercontent.com/prateeekphukar/claude-usage-monitor/main/install.ps1 | iex
 #
@@ -25,7 +25,7 @@ function Find-Python {
 }
 
 Write-Host ""
-Write-Host "Usage Monitor installer" -ForegroundColor Cyan
+Write-Host "AiMoni installer" -ForegroundColor Cyan
 
 # 1. Python 3.10 or newer
 if (-not (Find-Python)) {
@@ -65,8 +65,9 @@ try {
     Expand-Archive "$tmp\pc.zip" -DestinationPath $tmp -Force
     New-Item -ItemType Directory $dir -Force | Out-Null
     # Moving from a git copy? Bring its sign-in and history along.
-    $lnk = Join-Path ([Environment]::GetFolderPath("Startup")) "Usage Monitor.lnk"
-    if (Test-Path $lnk) {
+    $lnk = @("AiMoni.lnk", "Usage Monitor.lnk") | ForEach-Object { Join-Path ([Environment]::GetFolderPath("Startup")) $_ } |
+        Where-Object { Test-Path $_ } | Select-Object -First 1   # "Usage Monitor" is the name before AiMoni
+    if ($lnk) {
         $old = Split-Path ((New-Object -ComObject WScript.Shell).CreateShortcut($lnk).Arguments.Trim('"'))
         if ($old -and (Test-Path $old) -and ((Resolve-Path $old).Path -ne (Resolve-Path $dir).Path)) {
             foreach ($f in "supabase_session.json", "history.json", "last_usage.json", "alerts.json") {
@@ -83,5 +84,5 @@ try {
 # 5. Start with Windows, Start-menu app, alerts. This also restarts a running monitor on the new version.
 & powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\install-startup.ps1"
 Write-Host ""
-Say "Next: in the Usage Monitor window, sign in under 'Sync to your phone', then sign in with the same account on your phone."
+Say "Next: in the AiMoni window, sign in under 'Sync to your phone', then sign in with the same account on your phone."
 Say "To update later, run the same command again."

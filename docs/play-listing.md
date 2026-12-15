@@ -4,7 +4,7 @@
 
 The text and assets to use when the app is submitted to Google Play. The app bundle (`UsageMonitor.aab`) is attached to every [release](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest).
 
-**App name:** Usage Monitor
+**App name:** AiMoni
 
 **Short description** (80 characters at most):
 
@@ -12,7 +12,7 @@ The text and assets to use when the app is submitted to Google Play. The app bun
 
 **Full description:**
 
-> Usage Monitor shows how much of your Claude and ChatGPT plan limits you have used: the 5-hour window and the weekly limit, when each resets, and whether you're on pace to run out.
+> AiMoni shows how much of your Claude and ChatGPT plan limits you have used: the 5-hour window and the weekly limit, when each resets, and whether you're on pace to run out.
 >
 > • A home-screen widget in two sizes that follows light and dark mode
 > • Alerts at the levels you choose, with quiet hours
@@ -21,7 +21,7 @@ The text and assets to use when the app is submitted to Google Play. The app bun
 >
 > The numbers come from a small free program on your computer, which reads them from your own Claude Code and Codex logins. Those logins never leave your computer: only the percentages and reset times are saved to your account.
 >
-> Usage Monitor is an independent project, not made by Anthropic or OpenAI.
+> AiMoni is an independent project, not made by Anthropic or OpenAI.
 
 **Category:** Tools · **Contains ads:** No · **In-app purchases:** No
 

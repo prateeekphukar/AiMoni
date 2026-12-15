@@ -393,9 +393,10 @@ APP_ID = "prateeekphukar.UsageMonitor"   # set on the Start-menu shortcut by ins
 
 def toast(title, text):
     """Show a Windows notification (no extra packages). Once install-startup.ps1 has registered the app, it shows as
-    Usage Monitor with its icon; before that, Windows only lets it show as PowerShell."""
-    shortcut = Path(os.environ.get("APPDATA", "")) / r"Microsoft\Windows\Start Menu\Programs\Usage Monitor.lnk"
-    app = APP_ID if shortcut.is_file() else "{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe"
+    AiMoni with its icon; before that, Windows only lets it show as PowerShell."""
+    programs = Path(os.environ.get("APPDATA", "")) / r"Microsoft\Windows\Start Menu\Programs"
+    registered = any((programs / n).is_file() for n in ("AiMoni.lnk", "Usage Monitor.lnk"))  # the name before AiMoni
+    app = APP_ID if registered else "{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe"
     ps = ("[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null;"
           "$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent("
           "[Windows.UI.Notifications.ToastTemplateType]::ToastText02);"

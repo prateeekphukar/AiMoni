@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">Usage Monitor</string>
+    <string name="app_name">AiMoni</string>
     <string name="widget_desc">Your Claude and ChatGPT 5-hour and weekly limits</string>
 </resources>

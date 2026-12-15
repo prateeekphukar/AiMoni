@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="Usage Monitor: your Claude and ChatGPT 5-hour and weekly limits, on your phone and computer" width="100%">
+<img src="docs/banner.svg" alt="AiMoni: your Claude and ChatGPT 5-hour and weekly limits, on your phone and computer" width="100%">
 
 [![Latest release](https://img.shields.io/github/v/release/prateeekphukar/claude-usage-monitor?label=release&style=flat-square&color=338ced)](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)
 [![Checks](https://img.shields.io/github/actions/workflow/status/prateeekphukar/claude-usage-monitor/checks.yml?branch=main&label=checks&style=flat-square)](https://github.com/prateeekphukar/claude-usage-monitor/actions/workflows/checks.yml)
@@ -12,7 +12,7 @@
 
 </div>
 
-Usage Monitor shows how much of your **Claude** plan you've used, and optionally your **ChatGPT** plan: each 5-hour and weekly limit, when it resets, and whether you'll run out first. It works on Android (with a widget and alerts), iPhone, Windows, macOS, Linux and any browser. Free and open source.
+AiMoni shows how much of your **Claude** plan you've used, and optionally your **ChatGPT** plan: each 5-hour and weekly limit, when it resets, and whether you'll run out first. It works on Android (with a widget and alerts), iPhone, Windows, macOS, Linux and any browser. Free and open source.
 
 > [!NOTE]
 > An independent project, not made by or affiliated with Anthropic or OpenAI.

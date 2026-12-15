@@ -12,7 +12,7 @@ This stops the monitor and removes it from startup, the Start menu and the deskt
 
 **macOS/Linux:** `pkill -f monitor.py`, and remove the `crontab` line if you added one.
 
-**Android app:** long-press **Usage Monitor → App info → Uninstall**.
+**Android app:** long-press **AiMoni → App info → Uninstall**.
 
 **Stop syncing from this computer:** delete `supabase_session.json` from the project folder.
 

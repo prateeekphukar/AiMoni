@@ -41,7 +41,7 @@ The app shows the full dashboard, plus two things a web page can't do:
 2. On your phone, open the **[latest release](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** and tap **UsageMonitor.apk** to download it.
 3. Open the downloaded file. If Android asks, allow your browser to **install unknown apps**, then tap **Install**.
    The app isn't on the Play Store, which is why Android asks. If Play Protect warns about an unknown developer, tap **More details → Install anyway**.
-4. Open **Usage Monitor** and allow notifications when asked.
+4. Open **AiMoni** and allow notifications when asked.
 
 ### Sign in
 
@@ -49,7 +49,7 @@ Open the app and sign in with **the same account as your computer**. **Continue 
 
 ### Add the widget
 
-Long-press an empty spot on your home screen → **Widgets** → **Usage Monitor**, then drag it onto the home screen. Tap the widget to open the app.
+Long-press an empty spot on your home screen → **Widgets** → **AiMoni**, then drag it onto the home screen. Tap the widget to open the app.
 
 ### Updates
 
@@ -57,7 +57,7 @@ New versions appear on the [releases page](https://github.com/prateeekphukar/cla
 
 > **Good to know**
 > - Android limits background work, so the widget and alerts refresh **every 15 minutes**, not every 5 minutes. Open the app, or tap ↻ in it, to see the latest saved numbers.
-> - Some phones (Xiaomi, Oppo, Vivo, OnePlus, Samsung) stop background apps to save battery. If the widget stops updating, set **Usage Monitor → Battery** to **Unrestricted** in your phone's settings.
+> - Some phones (Xiaomi, Oppo, Vivo, OnePlus, Samsung) stop background apps to save battery. If the widget stops updating, set **AiMoni → Battery** to **Unrestricted** in your phone's settings.
 
 ## iPhone and iPad
 

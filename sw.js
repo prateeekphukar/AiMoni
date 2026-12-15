@@ -28,7 +28,7 @@ self.addEventListener("fetch", e => {
 // Alerts pushed by the server (supabase/functions/push) when a limit passes one of your levels.
 self.addEventListener("push", e => {
   const m = e.data ? e.data.json() : {};
-  e.waitUntil(self.registration.showNotification(m.title || "Usage Monitor",
+  e.waitUntil(self.registration.showNotification(m.title || "AiMoni",
     { body: m.body || "", tag: m.tag, icon: "icons/icon-192.png", badge: "icons/favicon.png", data: { url: m.url || "./" } }));
 });
 self.addEventListener("notificationclick", e => {

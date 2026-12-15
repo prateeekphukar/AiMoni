@@ -1,6 +1,6 @@
 {
-  "name": "Usage Monitor",
-  "short_name": "Usage Monitor",
+  "name": "AiMoni",
+  "short_name": "AiMoni",
   "description": "Your Claude and ChatGPT 5-hour and weekly limits",
   "start_url": "./",
   "scope": "./",

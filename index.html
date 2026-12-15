@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Usage Monitor">
-<title>Usage Monitor</title>
+<meta name="apple-mobile-web-app-title" content="AiMoni">
+<title>AiMoni</title>
 <style>
   :root {
     color-scheme: light;
@@ -573,10 +573,10 @@ function setupHtml() {
     <p class="muted flush">Your usage is read on a computer that's logged in to Claude Code, and saved to this account. Three steps on that computer:</p>
     <ol>
       <li><b>Log in to Claude Code</b><span class="muted">With your Pro or Max plan. <a href="https://docs.claude.com/en/docs/claude-code/setup" target="_blank" rel="noopener">How to install it</a>.</span></li>
-      <li><b>Install Usage Monitor</b><span class="muted">On Windows, in PowerShell:</span>
+      <li><b>Install AiMoni</b><span class="muted">On Windows, in PowerShell:</span>
         <pre class="cmd">irm https://raw.githubusercontent.com/prateeekphukar/claude-usage-monitor/main/install.ps1 | iex</pre>
         <span class="muted">On a Mac or Linux, see the <a href="https://github.com/prateeekphukar/claude-usage-monitor/blob/main/docs/setup-mac-linux.md" target="_blank" rel="noopener">guide</a>.</span></li>
-      <li><b>Sign in there with ${esc(sess?.email || "this account")}</b><span class="muted">In the Usage Monitor window, under <b>Sync to your phone</b>. Your numbers appear here within 5 minutes; tap ↻ to check.</span></li>
+      <li><b>Sign in there with ${esc(sess?.email || "this account")}</b><span class="muted">In the AiMoni window, under <b>Sync to your phone</b>. Your numbers appear here within 5 minutes; tap ↻ to check.</span></li>
     </ol></section>`;
 }
 
@@ -712,7 +712,7 @@ function render() {
   if (!local && s.updated) add("saved", `<p class="saved">Saved by ${s.pc ? `<b>${esc(s.pc)}</b>` : "your PC"} · <b class="num">${new Date(s.updated).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</b> · ${fmtDur(age)} ago. Tap ↻ or pull down for newer numbers.</p>`);
   add("err", fetchError ? `<div class="note crit">${esc(fetchError)}${data ? " Showing the last numbers received." : ""}</div>` : "");
   add("stale", s.updated && stale ? `<div class="note"><b>No update from ${s.pc ? esc(s.pc) : "your PC"} for ${fmtDur(age)}.</b> Check that:
-    <ul class="checks"><li>the computer is on and not asleep,</li><li>the monitor is running: open <b>Usage Monitor</b> from its Start menu,</li>
+    <ul class="checks"><li>the computer is on and not asleep,</li><li>the monitor is running: open <b>AiMoni</b> from its Start menu,</li>
     <li>it's signed in with <b>${esc(sess?.email || "this account")}</b>, under <b>Sync to your phone</b>.</li></ul></div>` : "");
 
   // Claude: the 5-hour and weekly limits up front; per-model and extra limits folded away unless they need attention.

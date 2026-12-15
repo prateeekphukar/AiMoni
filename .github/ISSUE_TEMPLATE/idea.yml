@@ -1,5 +1,5 @@
 name: Idea
-description: Something Usage Monitor could do.
+description: Something AiMoni could do.
 labels: [idea]
 body:
   - type: textarea

@@ -1,7 +1,7 @@
-# Installs Usage Monitor on Windows:
+# Installs AiMoni on Windows:
 #  - starts the monitor in the background now and at every login (no console window)
-#  - adds a "Usage Monitor" app to the Start menu and desktop, which opens the dashboard in its own window
-#  - registers the app with Windows, so its alerts show as "Usage Monitor" with its icon
+#  - adds a "AiMoni" app to the Start menu and desktop, which opens the dashboard in its own window
+#  - registers the app with Windows, so its alerts show as "AiMoni" with its icon
 # Run with -Uninstall to stop the monitor and remove all of these.
 param([switch]$Uninstall)
 
@@ -9,13 +9,16 @@ $pythonw = Join-Path (Split-Path (Get-Command python).Source) "pythonw.exe"
 $script  = Join-Path $PSScriptRoot "monitor.py"
 $icon    = Join-Path $PSScriptRoot "icons\app.ico"
 $appId   = "prateeekphukar.UsageMonitor"   # must match APP_ID in monitor.py
-$startup = Join-Path ([Environment]::GetFolderPath("Startup")) "Usage Monitor.lnk"
-$menu    = Join-Path ([Environment]::GetFolderPath("Programs")) "Usage Monitor.lnk"
-$desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "Usage Monitor.lnk"
+$startup = Join-Path ([Environment]::GetFolderPath("Startup")) "AiMoni.lnk"
+$menu    = Join-Path ([Environment]::GetFolderPath("Programs")) "AiMoni.lnk"
+$desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "AiMoni.lnk"
 # Shortcuts from versions before the rename
 $old = @((Join-Path ([Environment]::GetFolderPath("Startup")) "Claude Usage Monitor.lnk"),
          (Join-Path ([Environment]::GetFolderPath("Programs")) "Claude Usage.lnk"),
-         (Join-Path ([Environment]::GetFolderPath("Desktop")) "Claude Usage.lnk"))
+         (Join-Path ([Environment]::GetFolderPath("Desktop")) "Claude Usage.lnk"),
+         (Join-Path ([Environment]::GetFolderPath("Startup")) "Usage Monitor.lnk"),
+         (Join-Path ([Environment]::GetFolderPath("Programs")) "Usage Monitor.lnk"),
+         (Join-Path ([Environment]::GetFolderPath("Desktop")) "Usage Monitor.lnk"))
 
 # Stop any running monitor, this copy or another one (say, a git folder), so this one can start on port 8765.
 Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" |
@@ -73,4 +76,4 @@ New-Shortcut $desktop "`"$script`" open" "Your Claude and ChatGPT 5-hour and wee
 Start-Process $pythonw -ArgumentList "`"$script`"" -WorkingDirectory $PSScriptRoot
 Start-Sleep -Seconds 2
 Start-Process $pythonw -ArgumentList "`"$script`" open" -WorkingDirectory $PSScriptRoot
-Write-Host "Installed. Open 'Usage Monitor' from the Start menu or desktop any time."
+Write-Host "Installed. Open 'AiMoni' from the Start menu or desktop any time."

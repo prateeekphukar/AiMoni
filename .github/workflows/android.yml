@@ -106,4 +106,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v$VERSION_NAME" out/* --target "$GITHUB_SHA" \
-            --title "Usage Monitor $VERSION_NAME" --notes-file notes.md
+            --title "AiMoni $VERSION_NAME" --notes-file notes.md

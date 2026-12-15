@@ -66,8 +66,8 @@ You need a membership of the [Apple Developer Program](https://developer.apple.c
 The confirmation and password-reset emails Supabase sends are plain by default. This repo has branded ones in [`supabase/email-templates/`](../supabase/email-templates/).
 
 1. In Supabase: **Authentication → Emails** (or **Email Templates**).
-2. **Confirm signup:** set the subject to `Confirm your email for Usage Monitor`, and paste the whole of [`confirm-signup.html`](../supabase/email-templates/confirm-signup.html) as the body.
-3. **Reset password:** set the subject to `Reset your Usage Monitor password`, and paste [`reset-password.html`](../supabase/email-templates/reset-password.html).
+2. **Confirm signup:** set the subject to `Confirm your email for AiMoni`, and paste the whole of [`confirm-signup.html`](../supabase/email-templates/confirm-signup.html) as the body.
+3. **Reset password:** set the subject to `Reset your AiMoni password`, and paste [`reset-password.html`](../supabase/email-templates/reset-password.html).
 4. Save, then create a test account to see it.
 
 After confirming, people land on an **Email confirmed** page that takes them to sign in after 10 seconds (or straight away with **Sign in now**). For that page to be allowed, add the `/**` redirect URL in step 1.

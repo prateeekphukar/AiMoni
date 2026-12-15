@@ -1,4 +1,4 @@
-# The Claude Usage Monitor website, served by nginx as a non-root user on port 8080.
+# The AiMoni website, served by nginx as a non-root user on port 8080.
 #   docker run -d -p 8080:8080 ghcr.io/prateeekphukar/claude-usage-monitor
 # Then open http://localhost:8080 and sign in. Only the public website files are inside.
 
@@ -11,7 +11,7 @@ COPY scripts/build-site.sh ./scripts/
 RUN sh scripts/build-site.sh && rm dist/_headers
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine
-LABEL org.opencontainers.image.title="Claude Usage Monitor" \
+LABEL org.opencontainers.image.title="AiMoni" \
       org.opencontainers.image.description="See your Claude 5-hour and weekly limits live: the dashboard website, ready to self-host." \
       org.opencontainers.image.source="https://github.com/prateeekphukar/claude-usage-monitor" \
       org.opencontainers.image.url="https://aimoni.dpdns.org/" \

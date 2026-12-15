@@ -1,4 +1,4 @@
-# Run the Usage Monitor website:  docker compose up -d   →  http://localhost:8080
+# Run the AiMoni website:  docker compose up -d   →  http://localhost:8080
 services:
   web:
     image: ghcr.io/prateeekphukar/claude-usage-monitor:latest

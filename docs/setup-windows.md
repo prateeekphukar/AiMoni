@@ -26,7 +26,7 @@ irm https://claude.ai/install.ps1 | iex
 
 Close and reopen PowerShell, then run `claude` and log in with your Claude account (choose your Pro or Max subscription, not the API). Once you're logged in, type `/exit`. For other install options, see the [Claude Code setup docs](https://docs.claude.com/en/docs/claude-code/setup).
 
-### 2. Install Usage Monitor
+### 2. Install AiMoni
 
 ```powershell
 irm https://raw.githubusercontent.com/prateeekphukar/claude-usage-monitor/main/install.ps1 | iex
@@ -39,14 +39,14 @@ This installer:
 - puts it in `%LOCALAPPDATA%\UsageMonitor`, with no git or administrator rights needed,
 - and sets it up as a Windows app:
   - The monitor runs in the background with no console window, now and every time you log in to Windows.
-  - **Usage Monitor** appears in the **Start menu** and on the **desktop**. It opens the dashboard in its own window and starts the monitor first if it isn't running. To pin it, right-click its taskbar icon → **Pin to taskbar**.
-  - **Windows notifications** tell you when a limit passes **80%** and **95%**, and when a limit you'd used heavily resets. To mute them, open **Settings → System → Notifications → Usage Monitor**.
+  - **AiMoni** appears in the **Start menu** and on the **desktop**. It opens the dashboard in its own window and starts the monitor first if it isn't running. To pin it, right-click its taskbar icon → **Pin to taskbar**.
+  - **Windows notifications** tell you when a limit passes **80%** and **95%**, and when a limit you'd used heavily resets. To mute them, open **Settings → System → Notifications → AiMoni**.
 
 **To update,** run the same command again. Your sign-in and history are kept.
 
 ### 3. Sign in to sync
 
-The **Usage Monitor** window opens by itself. Under **Sync to your phone**, sign in with Google, GitHub or email. Then sign in with the same account on your phone: see [Phones and other devices](phone.md).
+The **AiMoni** window opens by itself. Under **Sync to your phone**, sign in with Google, GitHub or email. Then sign in with the same account on your phone: see [Phones and other devices](phone.md).
 
 <details>
 <summary><b>Install from a git copy instead</b> (for developers)</summary>

@@ -1,4 +1,4 @@
--- Claude Usage Monitor: run this in your Supabase project's SQL Editor to host your own copy.
+-- AiMoni: run this in your Supabase project's SQL Editor to host your own copy.
 
 -- Latest snapshot per user: overwritten every minute by the PC monitor, read by the phone apps.
 create table public.usage_latest (

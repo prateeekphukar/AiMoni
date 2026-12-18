@@ -38,7 +38,7 @@ The app shows the full dashboard, plus two things a web page can't do:
 ### Install
 
 1. Finish the computer setup above, including [Sign in and sync](#sign-in-and-sync). The app shows what your computer syncs.
-2. On your phone, open the **[latest release](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)** and tap **UsageMonitor.apk** to download it.
+2. On your phone, open the **[latest release](https://github.com/prateeekphukar/AiMoni/releases/latest)** and tap **UsageMonitor.apk** to download it.
 3. Open the downloaded file. If Android asks, allow your browser to **install unknown apps**, then tap **Install**.
    The app isn't on the Play Store, which is why Android asks. If Play Protect warns about an unknown developer, tap **More details → Install anyway**.
 4. Open **AiMoni** and allow notifications when asked.
@@ -53,7 +53,7 @@ Long-press an empty spot on your home screen → **Widgets** → **AiMoni**, the
 
 ### Updates
 
-New versions appear on the [releases page](https://github.com/prateeekphukar/claude-usage-monitor/releases). Download the new APK and install it over the old one; you stay signed in. If Android says **App not installed**, see [Troubleshooting](troubleshooting.md).
+New versions appear on the [releases page](https://github.com/prateeekphukar/AiMoni/releases). Download the new APK and install it over the old one; you stay signed in. If Android says **App not installed**, see [Troubleshooting](troubleshooting.md).
 
 > **Good to know**
 > - Android limits background work, so the widget and alerts refresh **every 15 minutes**, not every 5 minutes. Open the app, or tap ↻ in it, to see the latest saved numbers.

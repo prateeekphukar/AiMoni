@@ -8,8 +8,8 @@ You need the same things as on Windows: a Claude Pro or Max plan, a computer you
 2. **Claude Code:** run `curl -fsSL https://claude.ai/install.sh | bash`, then `claude` to log in.
 3. **Download and run:**
    ```bash
-   git clone https://github.com/prateeekphukar/claude-usage-monitor.git
-   cd claude-usage-monitor
+   git clone https://github.com/prateeekphukar/AiMoni.git
+   cd AiMoni
    python3 monitor.py
    ```
 4. Open **http://localhost:8765**.
@@ -17,6 +17,6 @@ You need the same things as on Windows: a Claude Pro or Max plan, a computer you
 
 To keep it running after you close the terminal: `nohup python3 monitor.py >/dev/null 2>&1 &`
 To start it at boot on Linux, add this line with `crontab -e`:
-`@reboot cd /path/to/claude-usage-monitor && python3 monitor.py >/dev/null 2>&1`
+`@reboot cd /path/to/AiMoni && python3 monitor.py >/dev/null 2>&1`
 
 > **macOS note:** Claude Code saves its login in the macOS Keychain. The monitor reads it from there. The first time, macOS may ask whether to allow access; click **Always Allow**. The macOS path hasn't been tested yet; please open an issue if it doesn't work.

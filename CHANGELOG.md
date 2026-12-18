@@ -1,6 +1,6 @@
 # Changelog
 
-What changed, newest first. Every release, with downloads and the full list of changes, is on the [releases page](https://github.com/prateeekphukar/claude-usage-monitor/releases).
+What changed, newest first. Every release, with downloads and the full list of changes, is on the [releases page](https://github.com/prateeekphukar/AiMoni/releases).
 
 ## 1.10 and later
 

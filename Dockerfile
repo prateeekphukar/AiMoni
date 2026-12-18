@@ -13,7 +13,7 @@ RUN sh scripts/build-site.sh && rm dist/_headers
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 LABEL org.opencontainers.image.title="AiMoni" \
       org.opencontainers.image.description="See your Claude 5-hour and weekly limits live: the dashboard website, ready to self-host." \
-      org.opencontainers.image.source="https://github.com/prateeekphukar/claude-usage-monitor" \
+      org.opencontainers.image.source="https://github.com/prateeekphukar/AiMoni" \
       org.opencontainers.image.url="https://aimoni.dpdns.org/" \
       org.opencontainers.image.licenses="MIT"
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf

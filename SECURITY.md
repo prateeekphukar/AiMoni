@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Report it privately through [GitHub's security advisories](https://github.com/prateeekphukar/claude-usage-monitor/security/advisories/new), not in a public issue. You'll get an answer within a week.
+Report it privately through [GitHub's security advisories](https://github.com/prateeekphukar/AiMoni/security/advisories/new), not in a public issue. You'll get an answer within a week.
 
 ## What AiMoni keeps where
 

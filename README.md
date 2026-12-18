@@ -8,7 +8,7 @@
 
 **[Download](https://aimoni.dpdns.org/download.html)** · **[Open the dashboard](https://aimoni.dpdns.org/app/)** · **[Guides](docs/README.md)** · **[Help](docs/troubleshooting.md)**
 
-<img src="docs/screens.png" alt="Three phones: the dashboard in dark mode with Claude and ChatGPT limits, the history charts in light mode, and the weekly patterns with an hour-by-day heatmap" width="100%">
+<img src="docs/demo.gif" alt="The dashboard on a phone, with demo data: Claude and ChatGPT 5-hour and weekly limits filling in, then the 24-hour history charts and the weekly patterns with an hour-by-day heatmap" width="320">
 
 </div>
 

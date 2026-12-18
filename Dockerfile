@@ -10,7 +10,7 @@ COPY docs/screens.png ./docs/
 COPY scripts/build-site.sh ./scripts/
 RUN sh scripts/build-site.sh && rm dist/_headers
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 LABEL org.opencontainers.image.title="AiMoni" \
       org.opencontainers.image.description="See your Claude 5-hour and weekly limits live: the dashboard website, ready to self-host." \
       org.opencontainers.image.source="https://github.com/prateeekphukar/AiMoni" \

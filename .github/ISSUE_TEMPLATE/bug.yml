@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check [Troubleshooting](https://github.com/prateeekphukar/claude-usage-monitor/blob/main/docs/troubleshooting.md) first: most problems are covered there.
+        Check [Troubleshooting](https://github.com/prateeekphukar/AiMoni/blob/main/docs/troubleshooting.md) first: most problems are covered there.
         **Never paste tokens, passwords, or the contents of `.credentials.json`, `auth.json` or `supabase_session.json`.**
   - type: dropdown
     id: where

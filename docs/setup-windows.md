@@ -29,7 +29,7 @@ Close and reopen PowerShell, then run `claude` and log in with your Claude accou
 ### 2. Install AiMoni
 
 ```powershell
-irm https://raw.githubusercontent.com/prateeekphukar/claude-usage-monitor/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/prateeekphukar/AiMoni/main/install.ps1 | iex
 ```
 
 This installer:
@@ -53,8 +53,8 @@ The **AiMoni** window opens by itself. Under **Sync to your phone**, sign in wit
 
 ```powershell
 winget install Python.Python.3.12
-git clone https://github.com/prateeekphukar/claude-usage-monitor.git
-cd claude-usage-monitor
+git clone https://github.com/prateeekphukar/AiMoni.git
+cd AiMoni
 python monitor.py                     # try it at http://localhost:8765, Ctrl+C to stop
 powershell -ExecutionPolicy Bypass -File install-startup.ps1   # start with Windows
 python monitor.py login               # sign in with email from the terminal

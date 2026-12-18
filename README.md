@@ -2,8 +2,8 @@
 
 <img src="docs/banner.svg" alt="AiMoni: your Claude and ChatGPT 5-hour and weekly limits, on your phone and computer" width="100%">
 
-[![Latest release](https://img.shields.io/github/v/release/prateeekphukar/claude-usage-monitor?label=release&style=flat-square&color=338ced)](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest)
-[![Checks](https://img.shields.io/github/actions/workflow/status/prateeekphukar/claude-usage-monitor/checks.yml?branch=main&label=checks&style=flat-square)](https://github.com/prateeekphukar/claude-usage-monitor/actions/workflows/checks.yml)
+[![Latest release](https://img.shields.io/github/v/release/prateeekphukar/AiMoni?label=release&style=flat-square&color=338ced)](https://github.com/prateeekphukar/AiMoni/releases/latest)
+[![Checks](https://img.shields.io/github/actions/workflow/status/prateeekphukar/AiMoni/checks.yml?branch=main&label=checks&style=flat-square)](https://github.com/prateeekphukar/AiMoni/actions/workflows/checks.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-555?style=flat-square)](LICENSE)
 
 **[Download](https://aimoni.dpdns.org/download.html)** · **[Open the dashboard](https://aimoni.dpdns.org/app/)** · **[Guides](docs/README.md)** · **[Help](docs/troubleshooting.md)**
@@ -34,7 +34,7 @@ A small program on your computer reads your usage with the Claude Code login alr
 
 1. **On your computer**, install the monitor: [Windows](docs/setup-windows.md) (about 5 minutes, one command) or [macOS and Linux](docs/setup-mac-linux.md). You need a Claude Pro or Max plan and Claude Code logged in.
 2. **Sign in** in the monitor's window, with Google, GitHub or email.
-3. **On your phone**, install the [Android app](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest) or add the [dashboard](https://aimoni.dpdns.org/app/) to your iPhone's home screen, and sign in with the same account. See [Phones and other devices](docs/phone.md).
+3. **On your phone**, install the [Android app](https://github.com/prateeekphukar/AiMoni/releases/latest) or add the [dashboard](https://aimoni.dpdns.org/app/) to your iPhone's home screen, and sign in with the same account. See [Phones and other devices](docs/phone.md).
 
 Optional: [add your ChatGPT limits](docs/chatgpt.md).
 
@@ -45,7 +45,7 @@ In PowerShell, log in to Claude Code once, then install:
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex        # then run: claude, log in, type /exit
-irm https://raw.githubusercontent.com/prateeekphukar/claude-usage-monitor/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/prateeekphukar/AiMoni/main/install.ps1 | iex
 ```
 
 Run the second line again any time to update.
@@ -70,7 +70,7 @@ Your Claude and ChatGPT logins stay on your computer and are only used to read y
 
 ## Support
 
-It's free and always will be. If it saves you from a surprise limit, you can [buy me a coffee](https://www.buymeacoffee.com/peedeefff), or star the repo. Bugs and ideas are welcome as [issues](https://github.com/prateeekphukar/claude-usage-monitor/issues).
+It's free and always will be. If it saves you from a surprise limit, you can [buy me a coffee](https://www.buymeacoffee.com/peedeefff), or star the repo. Bugs and ideas are welcome as [issues](https://github.com/prateeekphukar/AiMoni/issues).
 
 ## License
 

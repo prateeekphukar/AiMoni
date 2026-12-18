@@ -2,7 +2,7 @@
 
 # Google Play listing
 
-The text and assets to use when the app is submitted to Google Play. The app bundle (`UsageMonitor.aab`) is attached to every [release](https://github.com/prateeekphukar/claude-usage-monitor/releases/latest).
+The text and assets to use when the app is submitted to Google Play. The app bundle (`UsageMonitor.aab`) is attached to every [release](https://github.com/prateeekphukar/AiMoni/releases/latest).
 
 **App name:** AiMoni
 

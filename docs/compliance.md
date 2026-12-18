@@ -7,7 +7,7 @@ answers to paste into the store forms. Last checked: 14 December 2026.
 - Privacy policy: https://aimoni.dpdns.org/privacy.html
 - Terms of use: https://aimoni.dpdns.org/terms.html
 - Account deletion (web): https://aimoni.dpdns.org/privacy.html#delete
-- Support: https://github.com/prateeekphukar/claude-usage-monitor/issues
+- Support: https://github.com/prateeekphukar/AiMoni/issues
 
 ---
 

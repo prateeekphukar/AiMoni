@@ -116,7 +116,7 @@ try {
     <div class="links">
       <a class="opt" href="#download">Download</a>
       <a class="opt" href="#how">How it works</a>
-      <a class="opt" href="https://github.com/prateeekphukar/claude-usage-monitor">GitHub</a>
+      <a class="opt" href="https://github.com/prateeekphukar/AiMoni">GitHub</a>
       <a href="app/">Open dashboard</a>
     </div>
   </div>
@@ -164,8 +164,8 @@ irm https://claude.ai/install.ps1 | iex
 claude   <span class="c"># log in, then /exit</span>
 
 <span class="c"># Install or update AiMoni</span>
-irm https://raw.githubusercontent.com/prateeekphukar/claude-usage-monitor/main/install.ps1 | iex</div>
-        <a class="btn" href="https://github.com/prateeekphukar/claude-usage-monitor#-setup-on-windows">Step-by-step guide</a>
+irm https://raw.githubusercontent.com/prateeekphukar/AiMoni/main/install.ps1 | iex</div>
+        <a class="btn" href="https://github.com/prateeekphukar/AiMoni#-setup-on-windows">Step-by-step guide</a>
       </article>
 
       <article class="card" data-os="mac">
@@ -176,10 +176,10 @@ irm https://raw.githubusercontent.com/prateeekphukar/claude-usage-monitor/main/i
 curl -fsSL https://claude.ai/install.sh | bash
 claude
 
-git clone https://github.com/prateeekphukar/claude-usage-monitor.git
-cd claude-usage-monitor
+git clone https://github.com/prateeekphukar/AiMoni.git
+cd AiMoni
 python3 monitor.py</div>
-        <a class="btn" href="https://github.com/prateeekphukar/claude-usage-monitor#-setup-on-macos-or-linux">Step-by-step guide</a>
+        <a class="btn" href="https://github.com/prateeekphukar/AiMoni#-setup-on-macos-or-linux">Step-by-step guide</a>
       </article>
 
       <article class="card" data-os="android">
@@ -190,7 +190,7 @@ python3 monitor.py</div>
           <li>If asked, allow your browser to install unknown apps.</li>
           <li>Sign in with the same account as your computer.</li>
         </ol>
-        <a class="btn primary" href="https://github.com/prateeekphukar/claude-usage-monitor/releases/latest/download/UsageMonitor.apk">Download APK</a>
+        <a class="btn primary" href="https://github.com/prateeekphukar/AiMoni/releases/latest/download/UsageMonitor.apk">Download APK</a>
         <p class="tiny" id="apkMeta">Android 8 or newer. Not on the Play Store yet, so Android asks first.</p>
       </article>
 
@@ -219,7 +219,7 @@ python3 monitor.py</div>
         <p>Run your own copy of the website.</p>
         <div class="code"><button class="copy" type="button">Copy</button>docker run -d -p 8080:8080 \
   ghcr.io/prateeekphukar/claude-usage-monitor</div>
-        <a class="btn" href="https://github.com/prateeekphukar/claude-usage-monitor#-self-host-the-website-with-docker">Docker guide</a>
+        <a class="btn" href="https://github.com/prateeekphukar/AiMoni#-self-host-the-website-with-docker">Docker guide</a>
       </article>
     </div>
   </div>
@@ -255,7 +255,7 @@ python3 monitor.py</div>
 
 <footer>
   <div class="wrap">
-    <a href="app/">Dashboard</a><a href="https://github.com/prateeekphukar/claude-usage-monitor">GitHub</a><a href="https://github.com/prateeekphukar/claude-usage-monitor/releases">Releases</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.buymeacoffee.com/peedeefff">Support this project</a>
+    <a href="app/">Dashboard</a><a href="https://github.com/prateeekphukar/AiMoni">GitHub</a><a href="https://github.com/prateeekphukar/AiMoni/releases">Releases</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.buymeacoffee.com/peedeefff">Support this project</a>
     <p class="fine">An independent project, not affiliated with Anthropic or OpenAI. MIT license.</p>
   </div>
 </footer>
@@ -267,7 +267,7 @@ const os = /android/i.test(ua) ? "android"
   : /iphone|ipad|ipod/i.test(ua) || (/mac/i.test(plat) && navigator.maxTouchPoints > 1) ? "ios"
   : /win/i.test(plat) ? "windows" : /mac|linux/i.test(plat) ? "mac" : "";
 const hero = {
-  android: ["Download for Android", "https://github.com/prateeekphukar/claude-usage-monitor/releases/latest/download/UsageMonitor.apk"],
+  android: ["Download for Android", "https://github.com/prateeekphukar/AiMoni/releases/latest/download/UsageMonitor.apk"],
   ios: ["Set up on iPhone", "#download"],
   windows: ["Set up on Windows", "#download"],
   mac: ["Set up on Mac or Linux", "#download"],
@@ -284,7 +284,7 @@ if (hero) {
 }
 
 // Latest release version and APK size, from GitHub.
-fetch("https://api.github.com/repos/prateeekphukar/claude-usage-monitor/releases/latest")
+fetch("https://api.github.com/repos/prateeekphukar/AiMoni/releases/latest")
   .then(r => r.ok ? r.json() : null).then(rel => {
     if (!rel?.tag_name) return;
     document.getElementById("ver").textContent = "Android app " + rel.tag_name;

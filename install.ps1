@@ -1,6 +1,6 @@
 # AiMoni: one-line install and update for Windows. In PowerShell:
 #
-#   irm https://raw.githubusercontent.com/prateeekphukar/claude-usage-monitor/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/prateeekphukar/AiMoni/main/install.ps1 | iex
 #
 # Downloads the latest release, checks it against the published checksum, puts it in
 # %LOCALAPPDATA%\UsageMonitor and sets it up to start with Windows. Run it again to update; your sign-in and
@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"   # the progress bar makes downloads very slow in Windows PowerShell
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$repo = "prateeekphukar/claude-usage-monitor"
+$repo = "prateeekphukar/AiMoni"
 $dir  = if ($env:USAGE_MONITOR_DIR) { $env:USAGE_MONITOR_DIR } else { Join-Path $env:LOCALAPPDATA "UsageMonitor" }
 function Say($text) { Write-Host "  $text" }
 function Find-Python {

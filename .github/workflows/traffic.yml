@@ -1,0 +1,53 @@
+name: Traffic
+
+# GitHub keeps repo views and clones for only 14 days. Once a day, save them to traffic/traffic.csv
+# on the traffic-data branch (kept off main so it doesn't trigger builds), and show the last 14 days
+# in the run's summary.
+#
+# Needs a secret TRAFFIC_TOKEN: a fine-grained personal access token for this repo with
+# "Administration: Read-only" (the built-in GITHUB_TOKEN can't read traffic).
+on:
+  schedule:
+    - cron: "17 0 * * *"   # 00:17 UTC daily, after GitHub closes the previous day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: traffic
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the data branch
+        run: |
+          git fetch origin traffic-data && git worktree add data origin/traffic-data \
+            || git worktree add --orphan -b traffic-data data
+
+      - name: Fetch the last 14 days
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Add a TRAFFIC_TOKEN secret (fine-grained token, Administration: Read-only). See the top of traffic.yml."
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/traffic/views" > views.json
+          gh api "repos/$GITHUB_REPOSITORY/traffic/clones" > clones.json
+
+      - name: Save and summarize
+        run: python3 scripts/traffic.py views.json clones.json data/traffic/traffic.csv >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit
+        working-directory: data
+        run: |
+          git add traffic/traffic.csv
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Traffic for $(date -u +%F)"
+          git push origin HEAD:traffic-data

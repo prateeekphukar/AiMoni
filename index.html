@@ -293,7 +293,7 @@ const windowMs = k => k === "five_hour" ? 5 * 3600e3 : k.startsWith("seven_day")
 const LABELS = { five_hour: "5-hour window", seven_day: "Weekly",
   seven_day_opus: "Weekly · Opus", seven_day_sonnet: "Weekly · Sonnet", seven_day_oauth_apps: "Weekly · apps" };
 // The PC monitor updates every minute; the website and app show what the PC saves to the database every 5 minutes.
-const STALE_MS = (location.protocol === "http:" && !location.hostname.endsWith("github.io") && !document.querySelector('meta[name="hosted"]') ? 3 : 11) * 60e3;
+const STALE_MS = (location.protocol === "http:" && !location.hostname.endsWith(".github.io") && !document.querySelector('meta[name="hosted"]') ? 3 : 11) * 60e3;
 // A limit this page doesn't know yet: "seven_day_x" -> "Weekly · x"; anything else is "Other limit".
 const label = k => LABELS[k] || (k.startsWith("seven_day_") ? "Weekly · " + k.slice(10).replace(/_/g, " ")
   : k.startsWith("window_") ? windowName(parseInt(k.slice(7))) : "Other limit");
@@ -306,7 +306,7 @@ const SB_URL = "https://txrfeuamdnpwnerwbvxk.supabase.co", SB_KEY = "sb_publisha
 const PAGES = "https://aimoni.dpdns.org/app/";
 // The PC monitor serves this page over plain http. Hosted copies (Docker, Vercel, Cloudflare) carry <meta name="hosted">,
 // added by scripts/build-site.sh, so a self-hosted http://localhost site isn't mistaken for the monitor.
-const local = location.protocol === "http:" && !location.hostname.endsWith("github.io") && !document.querySelector('meta[name="hosted"]');
+const local = location.protocol === "http:" && !location.hostname.endsWith(".github.io") && !document.querySelector('meta[name="hosted"]');
 const inApp = !!window.AndroidApp;
 // Where sign-in links come back to: this same website (GitHub Pages, Vercel or Cloudflare), or, from the PC's own
 // dashboard (which can't show the confirmation page), the public website.

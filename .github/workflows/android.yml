@@ -72,7 +72,7 @@ jobs:
           (cd out && sha256sum UsageMonitor.apk UsageMonitor.aab UsageMonitor-pc.zip ClaudeUsage.apk > SHA256SUMS.txt)
           cat out/SHA256SUMS.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: UsageMonitor-${{ env.VERSION_NAME }}
           path: out/

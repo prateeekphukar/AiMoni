@@ -113,6 +113,61 @@ class RateLimit(TempFiles):
         self.assertEqual(saved["subscription"]["five_hour"]["utilization"], 12)
 
 
+class Files(TempFiles):
+    def test_session_file_is_private_and_written_whole(self):
+        monitor.save_session({"access_token": "a", "refresh_token": "r", "expires_in": 3600,
+                              "user": {"id": "u1", "email": "me@example.com"}})
+        self.assertEqual(json.loads(monitor.SESSION_FILE.read_text())["email"], "me@example.com")
+        self.assertFalse(monitor.SESSION_FILE.with_name(monitor.SESSION_FILE.name + ".tmp").exists())
+        if os.name == "posix":
+            self.assertEqual(monitor.SESSION_FILE.stat().st_mode & 0o777, 0o600)
+
+    def test_failed_write_keeps_the_old_file(self):
+        monitor.write_file(monitor.HISTORY_FILE, "[1]")
+        self.addCleanup(setattr, monitor.os, "replace", monitor.os.replace)
+
+        def crash(*_):
+            raise OSError("power cut")
+        monitor.os.replace = crash
+        with self.assertRaises(OSError):
+            monitor.write_file(monitor.HISTORY_FILE, "[2]")
+        self.assertEqual(monitor.HISTORY_FILE.read_text(), "[1]")
+
+
+class Errors(TempFiles):
+    def fail_with(self, exc):
+        def fetch():
+            raise exc
+        self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
+        monitor._usage_retry_at = 0
+        monitor.fetch_subscription = fetch
+        monitor.refresh_usage()
+        return monitor.state.pop("subscription_error")
+
+    def test_expired_claude_login_is_explained(self):
+        msg = self.fail_with(urllib.error.HTTPError("u", 401, "Unauthorized", {}, io.BytesIO()))
+        self.assertIn("login has expired", msg)
+        self.assertNotIn("HTTP", msg)
+
+    def test_missing_login_is_shown_plainly(self):
+        msg = self.fail_with(monitor.NotLoggedIn("Log in to Claude Code first (run: claude)"))
+        self.assertEqual(msg, "Log in to Claude Code first (run: claude)")
+
+
+class QuietHours(unittest.TestCase):
+    def test_uses_the_saved_time_zone(self):
+        try:
+            from zoneinfo import ZoneInfo
+            ZoneInfo("Asia/Tokyo")
+        except Exception:
+            self.skipTest("no time zone database on this computer")
+        self.assertEqual(monitor.local_hour("Asia/Tokyo"), datetime.now(ZoneInfo("Asia/Tokyo")).hour)
+
+    def test_falls_back_to_this_computer(self):
+        self.assertEqual(monitor.local_hour(None), datetime.now().hour)
+        self.assertEqual(monitor.local_hour("Not/AZone"), datetime.now().hour)
+
+
 class Server(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

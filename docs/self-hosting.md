@@ -36,4 +36,6 @@ All settings are optional environment variables.
 | `SUPABASE_KEY` | this project's publishable key | Your own Supabase project's **publishable** key, never the secret one |
 | `ANTHROPIC_ADMIN_KEY` | none | Shows Anthropic API spend |
 | `CLAUDE_CREDENTIALS` | `~/.claude/.credentials.json` | Where Claude Code's login file is |
+| `CODEX_HOME` | `~/.codex` | Where Codex CLI keeps its login (`auth.json`), read for ChatGPT limits |
 | `PAGES_URL` | the hosted dashboard | The dashboard address shown when you run `python monitor.py login` |
+| `USAGE_MONITOR_DIR` | `%LOCALAPPDATA%\UsageMonitor` | Windows installer (`install.ps1`) only: the folder the monitor is installed to |

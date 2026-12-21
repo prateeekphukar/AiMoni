@@ -14,3 +14,4 @@ monitor.log.1
 dist/
 .vercel/
 .wrangler/
+*.json.tmp

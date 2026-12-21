@@ -7,7 +7,7 @@
 You need **all** of these:
 
 - **A Claude Pro or Max subscription.** Free plans and API-only accounts don't have 5-hour or weekly limits. API users can still see their spend; see [Optional: Anthropic API spend](self-hosting.md#anthropic-api-spend-optional).
-- **A Windows, macOS or Linux computer that you leave switched on.** A small program on it fetches your usage every minute. Your phone shows what the computer fetches.
+- **A Windows, macOS or Linux computer that you leave switched on.** A small program on it fetches your usage every 2 minutes. Your phone shows what the computer fetches.
 - **Claude Code installed on that computer and logged in to your Claude account.** The monitor reads your usage with Claude Code's saved login. You don't need to use Claude Code for anything else.
 - **A Google, Apple or GitHub account, or an email address,** to sign in on your computer and phones.
 

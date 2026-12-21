@@ -2,7 +2,7 @@
 
 # How it works
 
-<p align="center"><img src="how-it-works.svg" alt="Your PC asks Anthropic for your usage every minute, sends only the numbers to Supabase, and your phone signs in to read them. Your Claude login stays on your PC." width="100%"></p>
+<p align="center"><img src="how-it-works.svg" alt="Your PC asks Anthropic for your usage every 2 minutes, sends only the numbers to Supabase, and your phone signs in to read them. Your Claude login stays on your PC." width="100%"></p>
 
 **Where the numbers come from:** Claude Code saves a sign-in token on your computer when you log in (in `~/.claude/.credentials.json`, or the Keychain on macOS). Every minute, the monitor uses it to ask Anthropic for your usage, the same request behind Claude Code's `/usage`:
 
@@ -25,17 +25,17 @@ The pace forecast, history and alerts are worked out from those numbers. Only th
 <summary><b>What's in this repo</b></summary>
 <br>
 
-- `monitor.py` uses Python's standard library only, so there's nothing to `pip install`. Every 60 seconds it fetches your usage, serves the dashboard on port 8765, and saves the numbers to Supabase with your dashboard sign-in.
+- `monitor.py` uses Python's standard library only, so there's nothing to `pip install`. Every 2 minutes it fetches your usage, serves the dashboard on port 8765, and saves the numbers to Supabase with your dashboard sign-in.
 - `android/` is the Android app. It shows the hosted dashboard; a background job reads Supabase every 15 minutes to update the widget and send alerts. GitHub Actions builds it and publishes `UsageMonitor.apk`, the PC monitor (`UsageMonitor-pc.zip`) and checksums to Releases whenever the apps change (`.github/workflows/android.yml`).
 - `sw.js` caches the dashboard so it opens offline; the page keeps your last numbers in the browser.
 - `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly, and its **Sync to your phone** buttons sign the monitor in. Anywhere else, you sign in and it reads your rows from Supabase. Google, Apple and GitHub sign-in go through Supabase Auth.
 - `supabase/schema.sql` creates the tables, security rules and history function.
 - `tests/` checks the monitor (alerts, rate limits, and that only this computer's dashboard can use it). Run `python -m unittest discover tests`. GitHub Actions runs them on Windows and Linux on every change (`.github/workflows/checks.yml`).
 - **Security:** the monitor only answers this computer (`127.0.0.1`), and refuses requests that use any other host name, so websites can't read it. Your Claude login never leaves your computer; only the numbers are sent to Supabase.
-- **Hosting your own copy, with your own database:**
+- <a id="host-your-own-copy"></a>**Hosting your own copy, with your own database:**
   1. Create a free project at [supabase.com](https://supabase.com) and run `supabase/schema.sql` in its **SQL Editor**.
   2. Fork this repo. Put your project's URL and **publishable** key in `index.html` (`SB_URL`, `SB_KEY`), `monitor.py` (or the `SUPABASE_URL` / `SUPABASE_KEY` settings) and `android/.../Usage.kt`. Replace `aimoni.dpdns.org` with your own address (your GitHub Pages address works too).
-  3. Enable **Settings → Pages → Deploy from branch → main / (root)**, and set `PAGES_URL=https://<you>.github.io/claude-usage-monitor/`.
+  3. Enable **Settings → Pages → Source: GitHub Actions** (`.github/workflows/pages.yml` builds and publishes the site), and set `PAGES_URL=https://<you>.github.io/AiMoni/`.
   4. In Supabase, set **Authentication → URL Configuration → Site URL** to that address, and follow [Project owner: turn on…](owner-setup.md) with your own project's callback URL.
 
 </details>
@@ -74,7 +74,7 @@ order by r.recorded_at desc;
 - *Project owner:* in the [Supabase dashboard](https://supabase.com/dashboard), open the project → **Table Editor** → `usage_readings`, then **Export → CSV**. Or run SQL in the **SQL Editor**, for example: `select recorded_at, five_hour, seven_day from usage_readings order by recorded_at desc;`
 - *Everyone:* sign in to the dashboard or the Android app, tap **Your data** at the bottom, then **Download my data**. You get every reading as a JSON file.
 
-> **The hosted dashboard stores everyone's data in one Supabase project, owned by this repo's author.** If you'd rather keep your data in your own database, host your own copy (see [How it works](#)).
+> **The hosted dashboard stores everyone's data in one Supabase project, owned by this repo's author.** If you'd rather keep your data in your own database, host your own copy (see [Hosting your own copy](#host-your-own-copy) under **What's in this repo** above).
 
 ## Privacy and security
 

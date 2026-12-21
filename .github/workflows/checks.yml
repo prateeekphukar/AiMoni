@@ -16,7 +16,7 @@ jobs:
         python: ["3.10", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
@@ -25,7 +25,7 @@ jobs:
   dashboard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: JavaScript in index.html and sw.js parses
         run: |
           python3 -c "import re; s=open('index.html',encoding='utf-8').read(); open('page.js','w',encoding='utf-8').write('\n'.join(re.findall(r'<script>(.*?)</script>', s, re.S)))"

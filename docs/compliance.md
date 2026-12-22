@@ -19,6 +19,7 @@ answers to paste into the store forms. Last checked: 14 December 2026.
 | Terms of use | Google sign-in consent screen | ✅ `terms.html` |
 | Delete your account **inside the app** | Google Play (account deletion policy), Apple 5.1.1(v) | ✅ **Your data → Delete account** |
 | Delete your account **on the web**, without the app | Google Play | ✅ the web dashboard has the same option; `privacy.html#delete` explains it, with a fallback by request |
+| Old data deleted automatically | GDPR, India DPDP Act (storage limitation) | ✅ usage readings are deleted after 180 days by a daily database job (`supabase/schema.sql`); `privacy.html` says so |
 | Export your data | GDPR, India DPDP Act | ✅ **Your data → Download my data** (JSON) |
 | Target the latest Android API level | Google Play target API policy | ✅ `targetSdk 36` |
 | Back gesture works with predictive back | Android 16 (API 36) | ✅ `OnBackInvokedCallback` |

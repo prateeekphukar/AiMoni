@@ -4,6 +4,7 @@ What changed, newest first. Every release, with downloads and the full list of c
 
 ## 1.10 and later
 
+- Usage readings older than 180 days are now deleted automatically. Before, they were kept until you deleted your account. To keep older history, use **Your data → Download my data**.
 - Releases include the monitor for Windows, macOS and Linux (`UsageMonitor-pc.zip`), checksums (`SHA256SUMS.txt`) and notes listing what changed.
 - The Android download is now `UsageMonitor.apk`. `ClaudeUsage.apk` is still attached, so old links work.
 - README shortened to one page, with focused guides in [`docs/`](docs/README.md).

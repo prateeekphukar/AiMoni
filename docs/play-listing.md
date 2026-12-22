@@ -28,7 +28,7 @@ The text and assets to use when the app is submitted to Google Play. The app bun
 **Privacy policy:** https://aimoni.dpdns.org/privacy.html
 
 **Data safety:**
-- Collected: email address (account sign-in), app activity (the usage percentages and reset times your computer saves). Both are used for app functionality only, encrypted in transit, and deleted with your account.
+- Collected: email address (account sign-in), app activity (the usage percentages and reset times your computer saves). Both are used for app functionality only, encrypted in transit, and deleted with your account. Usage readings are also deleted automatically after 180 days.
 - Not shared with third parties. No advertising ID, location, contacts or files.
 
 **Assets:** the 512 × 512 icon is `icons/icon-512.png`; a 1024 × 500 feature graphic can be cut from `docs/banner.svg`; phone screenshots can be taken from the app or from `docs/screens.png`.

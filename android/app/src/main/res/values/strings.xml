@@ -2,5 +2,5 @@
     <string name="app_name">AiMoni</string>
     <string name="widget_desc">Your Claude and ChatGPT 5-hour and weekly limits</string>
     <string name="rings_name">AiMoni rings</string>
-    <string name="rings_desc">Your Claude 5-hour and weekly limits as two rings</string>
+    <string name="rings_desc">Your Claude 5-hour and weekly limits, and ChatGPT, as rings</string>
 </resources>

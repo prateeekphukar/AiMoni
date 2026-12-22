@@ -59,6 +59,7 @@ class UsageWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.pct1, u?.limits?.getOrNull(0)?.let { "${it.pct.roundToInt()}%" } ?: "–")
             val gpt = u?.chatgpt?.getOrNull(0)
             v.setViewVisibility(R.id.col2, if (gpt == null) View.GONE else View.VISIBLE)
+            v.setTextViewText(R.id.label3, gpt?.label?.removePrefix("ChatGPT ") ?: "5-hour")
             v.setTextViewText(R.id.pct3, gpt?.let { "${it.pct.roundToInt()}%" } ?: "–")
             return v
         }
@@ -72,6 +73,8 @@ class UsageWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.col2, if (gpt.isEmpty()) View.GONE else View.VISIBLE)
             row(ctx, v, R.id.label3, R.id.pct3, R.id.bar3, R.id.reset3, gpt.getOrNull(0), "5-hour")
             row(ctx, v, R.id.label4, R.id.pct4, R.id.bar4, R.id.reset4, gpt.getOrNull(1), "Weekly")
+            // Some ChatGPT plans have only one limit.
+            for (id in intArrayOf(R.id.label4, R.id.pct4, R.id.bar4, R.id.reset4)) v.setViewVisibility(id, if (gpt.size < 2) View.GONE else View.VISIBLE)
             v.setTextViewText(R.id.footer, status(ctx, u))
             return v
         }

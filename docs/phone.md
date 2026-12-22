@@ -49,7 +49,7 @@ Open the app and sign in with **the same account as your computer**. **Continue 
 
 ### Add the widget
 
-Long-press an empty spot on your home screen → **Widgets** → **AiMoni**, then drag it onto the home screen. Tap the widget to open the app.
+Long-press an empty spot on your home screen → **Widgets** → **AiMoni**, then drag one onto the home screen: **AiMoni** (bars, with ChatGPT when you've added it) or **AiMoni rings** (Claude's 5-hour and weekly limits as circles). Tap the widget to open the app.
 
 ### Updates
 

@@ -281,7 +281,7 @@
     <div class="skeleton" style="margin-top:32px"><i style="width:40%;height:46px"></i><i style="height:10px;margin-top:22px"></i><i style="width:70%;height:12px;margin-top:12px"></i></div>
     <div class="skeleton" style="margin-top:40px"><i style="width:50%;height:14px"></i><i style="height:8px;margin-top:14px"></i><i style="width:50%;height:14px;margin-top:22px"></i><i style="height:8px;margin-top:14px"></i></div>
   </div>
-  <footer class="muted"><a href="https://github.com/prateeekphukar/AiMoni">AiMoni</a> · <span id="cadence">refreshes every minute</span><span id="acct" hidden> · <span id="who"></span> · <a href="#" id="mydata">Your data</a> · <a href="#" id="so">Sign out</a></span><span id="getapp" hidden> · <a href="https://github.com/prateeekphukar/AiMoni/releases/latest">Android app</a></span>
+  <footer class="muted"><a href="https://github.com/prateeekphukar/AiMoni">AiMoni</a> · <span id="cadence">refreshes every 2 minutes</span><span id="acct" hidden> · <span id="who"></span> · <a href="#" id="mydata">Your data</a> · <a href="#" id="so">Sign out</a></span><span id="getapp" hidden> · <a href="https://github.com/prateeekphukar/AiMoni/releases/latest">Android app</a></span>
     <br><a href="https://aimoni.dpdns.org/privacy.html">Privacy</a> · <a href="https://aimoni.dpdns.org/terms.html">Terms</a>
     <br><a class="bmc" href="https://www.buymeacoffee.com/peedeefff" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 7h14l-1.6 12.2A2 2 0 0 1 15.4 21H8.6a2 2 0 0 1-2-1.8z" fill="#FFDD00" stroke="#1f1633" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 11.5c2.2-.9 3.6.9 5.8 0s3.4-.6 4.6-.2l-.9 7.5a1.2 1.2 0 0 1-1.2 1H8.7a1.2 1.2 0 0 1-1.2-1z" fill="#fff"/><rect x="4" y="4.4" width="16" height="3" rx="1.5" fill="#1f1633"/></svg>Support this project</a></footer>
 </main>
@@ -292,7 +292,7 @@ const windowMs = k => k === "five_hour" ? 5 * 3600e3 : k.startsWith("seven_day")
   : k.startsWith("window_") ? parseInt(k.slice(7)) * 6e4 : null;
 const LABELS = { five_hour: "5-hour window", seven_day: "Weekly",
   seven_day_opus: "Weekly · Opus", seven_day_sonnet: "Weekly · Sonnet", seven_day_oauth_apps: "Weekly · apps" };
-// The PC monitor updates every minute; the website and app show what the PC saves to the database every 5 minutes.
+// The PC monitor updates every minute, with Claude's limits every 2 minutes; the website and app show what the PC saves to the database every 5 minutes.
 const STALE_MS = (location.protocol === "http:" && !location.hostname.endsWith(".github.io") && !document.querySelector('meta[name="hosted"]') ? 3 : 11) * 60e3;
 // A limit this page doesn't know yet: "seven_day_x" -> "Weekly · x"; anything else is "Other limit".
 const label = k => LABELS[k] || (k.startsWith("seven_day_") ? "Weekly · " + k.slice(10).replace(/_/g, " ")

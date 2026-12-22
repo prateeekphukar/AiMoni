@@ -4,8 +4,8 @@
 
 | Problem | What to do |
 |---|---|
-| **"Couldn't read plan usage: … 401"** | Your Claude Code login expired. Run `claude` once, or run any command in it, to refresh the login. The dashboard recovers within a minute. |
-| **"… credentials.json not found"** | Claude Code isn't installed or isn't logged in on this computer. Do [step 2](setup-windows.md#2-install-claude-code-and-log-in). |
+| **"The Claude Code login has expired"** | Run `claude` once, or run any command in it, to refresh the login. The dashboard recovers within 2 minutes. |
+| **"… credentials.json not found"** or **"No Claude Code login in the Keychain"** | Claude Code isn't installed or isn't logged in on this computer. Do [step 2](setup-windows.md#2-install-claude-code-and-log-in). |
 | **Plan limits section is empty** | You may be logged in to Claude Code with an API key instead of a Pro or Max subscription. Run `claude`, type `/logout`, then log in again with your Claude account. |
 | **"Not syncing to your phone: Not signed in to Supabase"** | Run `python monitor.py login` in the project folder. |
 | **"Signed out of Supabase"** | Your computer's sign-in expired or was revoked. Run `python monitor.py login` again. |

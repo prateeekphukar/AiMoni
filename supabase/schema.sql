@@ -1,6 +1,6 @@
 -- AiMoni: run this in your Supabase project's SQL Editor to host your own copy.
 
--- Latest snapshot per user: overwritten every minute by the PC monitor, read by the phone apps.
+-- Latest snapshot per user: overwritten every 5 minutes by the PC monitor, read by the phone apps.
 create table public.usage_latest (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
   updated_at timestamptz not null default now(),

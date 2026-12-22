@@ -2,10 +2,13 @@
 import io
 import json
 import os
+import stat
+import subprocess
 import sys
 import tempfile
 import threading
 import unittest
+import unittest.mock
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -95,22 +98,166 @@ class RateLimit(TempFiles):
 
         self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
         monitor.state["subscription"] = {"five_hour": {"utilization": 40}}
-        monitor._usage_retry_at = 0
+        monitor._usage_next = 0
         monitor.fetch_subscription = limited
         monitor.refresh_usage()
         monitor.refresh_usage()   # within the back-off: must not ask again
         self.assertEqual(len(calls), 1)
         self.assertIn("Trying again", monitor.state["subscription_error"])
         self.assertEqual(monitor.state["subscription"]["five_hour"]["utilization"], 40)
-        monitor._usage_retry_at = 0
+        monitor._usage_next = 0
 
     def test_success_is_saved_for_restarts(self):
         self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
-        monitor._usage_retry_at = 0
+        monitor._usage_next = 0
         monitor.fetch_subscription = lambda: {"five_hour": {"utilization": 12}}
         monitor.refresh_usage()
         saved = json.loads(monitor.LAST_FILE.read_text())
         self.assertEqual(saved["subscription"]["five_hour"]["utilization"], 12)
+
+
+class Polling(TempFiles):
+    """Anthropic is asked every 2 minutes, and login problems say what to do."""
+
+    def setUp(self):
+        super().setUp()
+        self.clock, self.asked, self.error = 1_000_000.0, [], None
+        for target, name, value in ((monitor.time, "time", lambda: self.clock), (monitor, "_usage_next", 0.0),
+                                    (monitor, "fetch_subscription", self.fetch), (monitor, "toast", lambda *a: None)):
+            patch = unittest.mock.patch.object(target, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.addCleanup(monitor.state.pop, "subscription_error", None)
+
+    def fetch(self):
+        self.asked.append(self.clock - 1_000_000)
+        if self.error:
+            raise urllib.error.HTTPError("u", *self.error, io.BytesIO())
+        return {"five_hour": {"utilization": 12}}
+
+    def run_minutes(self, n):
+        for _ in range(n):
+            monitor.refresh_usage()
+            self.clock += monitor.INTERVAL
+
+    def test_asks_every_2_minutes(self):
+        self.run_minutes(5)
+        self.assertEqual(self.asked, [0, 120, 240])
+
+    def test_short_rate_limit_still_waits_2_minutes(self):
+        self.error = (429, "Too Many Requests", {"Retry-After": "5"})
+        self.run_minutes(3)
+        self.assertEqual(self.asked, [0, 120])
+
+    def test_expired_login_says_what_to_do_then_recovers(self):
+        self.error = (401, "Unauthorized", {})
+        self.run_minutes(1)
+        self.assertIn("login has expired", monitor.state["subscription_error"])
+        self.assertIn("Run any claude command", monitor.state["subscription_error"])
+        self.error = None
+        self.run_minutes(2)
+        self.assertNotIn("subscription_error", monitor.state)
+
+
+class MacKeychain(TempFiles):
+    def fetch(self, returncode, stdout=""):
+        done = subprocess.CompletedProcess(["security"], returncode, stdout, "")
+        with (unittest.mock.patch.object(monitor, "CREDS", Path(self.dir.name) / "missing.json"),
+              unittest.mock.patch.object(monitor.sys, "platform", "darwin"),
+              unittest.mock.patch.object(monitor.subprocess, "run", return_value=done),
+              unittest.mock.patch.object(monitor, "get_json", side_effect=lambda url, headers: headers)):
+            return monitor.fetch_subscription()
+
+    def test_no_login_says_to_log_in(self):
+        with self.assertRaisesRegex(FileNotFoundError, "Log in to Claude Code first"):
+            self.fetch(44)
+
+    def test_other_keychain_errors_are_not_called_a_missing_login(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.fetch(128)
+
+    def test_login_is_read(self):
+        headers = self.fetch(0, json.dumps({"claudeAiOauth": {"accessToken": "abc"}}))
+        self.assertEqual(headers["Authorization"], "Bearer abc")
+
+
+class SavedFiles(TempFiles):
+    SESSION = {"access_token": "a", "refresh_token": "r", "expires_in": 3600, "user": {"id": "u1", "email": "a@example.com"}}
+
+    @unittest.skipIf(sys.platform == "win32", "Windows doesn't use file modes")
+    def test_session_is_private_even_if_it_was_not_before(self):
+        monitor.SESSION_FILE.write_text("{}")
+        monitor.SESSION_FILE.chmod(0o644)
+        monitor.save_session(self.SESSION)
+        self.assertEqual(stat.S_IMODE(monitor.SESSION_FILE.stat().st_mode), 0o600)
+
+    def test_a_failed_write_keeps_the_old_file(self):
+        """Every file the monitor saves: a crash part-way leaves the previous version, and no leftovers."""
+        limit = {"five_hour": {"utilization": 10, "resets_at": in_hours(2)}}
+        history = unittest.mock.patch.dict(monitor.state, history=[], subscription=limit)
+        history.start()
+        self.addCleanup(history.stop)
+        monitor.state.pop("subscription_error", None)
+        for file, save in ((monitor.SESSION_FILE, lambda: monitor.save_session(self.SESSION)),
+                           (monitor.HISTORY_FILE, monitor.record_history),
+                           (monitor.LAST_FILE, monitor.save_last),
+                           (monitor.ALERTS_FILE, lambda: monitor.check_alerts(limit))):
+            with self.subTest(file.name):
+                file.write_text('{"old": 1}')
+                with unittest.mock.patch.object(monitor.os, "fsync", side_effect=OSError("disk full")):
+                    self.assertRaises(OSError, save)
+                self.assertEqual(file.read_text(), '{"old": 1}')
+                monitor.state["history"] = []
+                save()
+                self.assertNotEqual(file.read_text(), '{"old": 1}')
+        self.assertEqual(list(Path(self.dir.name).glob("*.tmp")), [])
+
+    def test_a_file_in_use_is_tried_again(self):
+        real, tries = os.replace, []
+
+        def busy_once(src, dst):
+            tries.append(1)
+            if len(tries) == 1:
+                raise PermissionError("in use")
+            real(src, dst)
+
+        with unittest.mock.patch.object(monitor.os, "replace", busy_once):
+            monitor.write_file(monitor.LAST_FILE, "new")
+        self.assertEqual(monitor.LAST_FILE.read_text(), "new")
+
+
+class QuietHoursTimeZone(unittest.TestCase):
+    """Also runs on Windows, where Python has no time zone data of its own."""
+
+    def test_uses_the_saved_time_zone(self):
+        for tz, hours in (("Asia/Tokyo", 9), ("Etc/GMT+12", -12), ("UTC", 0)):
+            before, got, after = (datetime.now(timezone.utc), monitor.local_hour(tz), datetime.now(timezone.utc))
+            self.assertIn(got, {(t + timedelta(hours=hours)).hour for t in (before, after)}, tz)
+
+    def test_falls_back_to_the_computers_clock(self):
+        for tz in (None, "", "Not/AZone"):
+            before, got, after = datetime.now().hour, monitor.local_hour(tz), datetime.now().hour
+            self.assertIn(got, (before, after), tz)
+
+    def test_quiet_now_follows_the_time_zone(self):
+        prefs = {"quiet_start": 22, "quiet_end": 7, "tz": "Asia/Tokyo"}
+        with unittest.mock.patch.dict(monitor.alert_prefs, prefs):
+            for hour, quiet in ((21, False), (22, True), (3, True), (7, False)):
+                with unittest.mock.patch.object(monitor, "local_hour", side_effect=lambda tz: hour) as asked:
+                    self.assertEqual(monitor.quiet_now(), quiet, hour)
+                    asked.assert_called_once_with("Asia/Tokyo")
+
+    def test_time_zone_is_read_with_the_alert_settings(self):
+        paths = []
+
+        def sb(method, path, *rest):
+            paths.append(path)
+            return [{"levels": [80], "quiet_start": 22, "quiet_end": 7, "tz": "Asia/Tokyo"}] if method == "GET" else None
+
+        with (unittest.mock.patch.dict(monitor.alert_prefs), unittest.mock.patch.object(monitor, "sb", sb)):
+            monitor.after_save("token")
+            self.assertEqual(monitor.alert_prefs["tz"], "Asia/Tokyo")
+        self.assertRegex(paths[0], r"select=.*\btz\b")
 
 
 class Server(unittest.TestCase):

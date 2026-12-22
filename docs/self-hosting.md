@@ -32,8 +32,15 @@ All settings are optional environment variables.
 |---|---|---|
 | `PORT` | `8765` | Port for the local dashboard |
 | `HOST` | `127.0.0.1` | `0.0.0.0` lets phones on your Wi‑Fi open the dashboard without sign-in. Only on a network you trust. |
-| `SUPABASE_URL` | this project's Supabase | Your own Supabase project's URL (see [How it works](how-it-works.md)) |
+| `SUPABASE_URL` | this project's Supabase | Your own Supabase project's URL (see [Host your own copy](how-it-works.md#host-your-own-copy)) |
 | `SUPABASE_KEY` | this project's publishable key | Your own Supabase project's **publishable** key, never the secret one |
 | `ANTHROPIC_ADMIN_KEY` | none | Shows Anthropic API spend |
 | `CLAUDE_CREDENTIALS` | `~/.claude/.credentials.json` | Where Claude Code's login file is |
+| `CODEX_HOME` | `~/.codex` | The folder with Codex CLI's login file, `auth.json` |
 | `PAGES_URL` | the hosted dashboard | The dashboard address shown when you run `python monitor.py login` |
+
+The Windows installer has one more. Set it before you run the install command, and again each time you update:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `USAGE_MONITOR_DIR` | `%LOCALAPPDATA%\UsageMonitor` | The folder the monitor is installed in |

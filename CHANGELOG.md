@@ -7,6 +7,10 @@ What changed, newest first. Every release, with downloads and the full list of c
 - Releases include the monitor for Windows, macOS and Linux (`UsageMonitor-pc.zip`), checksums (`SHA256SUMS.txt`) and notes listing what changed.
 - The Android download is now `UsageMonitor.apk`. `ClaudeUsage.apk` is still attached, so old links work.
 - README shortened to one page, with focused guides in [`docs/`](docs/README.md).
+- Claude's limits are checked every 2 minutes instead of every minute.
+- Windows alerts use the time zone saved with your quiet hours. Phone alerts name new weekly limits.
+- Clearer messages when the Claude Code login is missing (macOS) or has expired.
+- The monitor's saved files can't be left half-written, and only your user account can read them (macOS and Linux).
 
 ## 1.9: Usage Monitor
 

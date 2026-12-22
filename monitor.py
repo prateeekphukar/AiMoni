@@ -19,6 +19,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -27,11 +28,13 @@ import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 PORT = int(os.environ.get("PORT", "8765"))
 # Only this computer can open the dashboard. HOST=0.0.0.0 also lets phones on your Wi-Fi open it, without sign-in.
 HOST = os.environ.get("HOST", "127.0.0.1")
 INTERVAL = 60
+USAGE_EVERY = 120  # ask Anthropic for your limits this often (seconds)
 CREDS = Path(os.environ.get("CLAUDE_CREDENTIALS", Path.home() / ".claude" / ".credentials.json"))
 CODEX_AUTH = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "auth.json"
 OPENAI_EVERY = 300  # ask ChatGPT for its limits this often (seconds)
@@ -66,8 +69,29 @@ try:
         state["openai"], state["openai_at"] = _last["openai"], _last["openai_at"]
 except (OSError, ValueError, KeyError):
     pass
-_usage_retry_at = 0.0  # when Anthropic says "too many requests", don't ask again before this time
+_usage_next = 0.0      # when to ask Anthropic for your limits next (later when it says "too many requests")
 _openai_next = 0.0     # when to ask ChatGPT for its limits next
+
+
+def write_file(path, text):
+    """Replace a file in one step, so a crash or power cut never leaves it half-written. Only this user can read it."""
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")   # created with mode 0600
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        for attempt in range(5):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:   # Windows: another program (say, antivirus) has the file open for a moment
+                if attempt == 4:
+                    raise
+                time.sleep(0.05)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def get_json(url, headers=None):
@@ -80,8 +104,12 @@ def fetch_subscription():
     if CREDS.exists():
         raw = CREDS.read_text()
     elif sys.platform == "darwin":  # macOS: Claude Code keeps its login in the Keychain
-        raw = subprocess.run(["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"],
-                             capture_output=True, text=True, check=True).stdout
+        found = subprocess.run(["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"],
+                               capture_output=True, text=True)
+        if found.returncode == 44:  # the Keychain has no such item
+            raise FileNotFoundError("No Claude Code login in the Keychain. Log in to Claude Code first (run: claude)")
+        found.check_returncode()
+        raw = found.stdout
     else:
         raise FileNotFoundError(f"{CREDS} not found. Log in to Claude Code first (run: claude)")
     token = json.loads(raw)["claudeAiOauth"]["accessToken"]
@@ -161,7 +189,7 @@ def sb(method, path, body=None, token=None, prefer=None):
 
 def save_session(s):
     user = s["user"]
-    SESSION_FILE.write_text(json.dumps({
+    write_file(SESSION_FILE, json.dumps({
         "access_token": s["access_token"], "refresh_token": s["refresh_token"],
         "expires_at": s.get("expires_at") or time.time() + s["expires_in"],
         "user_id": user["id"], "email": user.get("email") or user.get("user_metadata", {}).get("user_name") or user["id"]}))
@@ -216,7 +244,7 @@ def sync():
 def after_save(token):
     """Load the person's alert settings, and let the push function alert their phones. Neither may stop syncing."""
     try:
-        rows = sb("GET", "/rest/v1/alert_settings?select=levels,quiet_start,quiet_end", None, token)
+        rows = sb("GET", "/rest/v1/alert_settings?select=levels,quiet_start,quiet_end,tz", None, token)
         if rows:
             alert_prefs.update(rows[0], levels=tuple(sorted(rows[0]["levels"])) or THRESHOLDS)
     except Exception as e:
@@ -227,11 +255,51 @@ def after_save(token):
         log.warning("push alerts: %s", e)
 
 
+def icu_hour(tz, icu):
+    """The hour now in a time zone, from the ICU library, or None if ICU doesn't know the zone."""
+    import ctypes as c
+    icu.ucal_open.restype = c.c_void_p
+    icu.ucal_open.argtypes = [c.c_void_p, c.c_int32, c.c_char_p, c.c_int, c.POINTER(c.c_int)]
+    icu.ucal_getTimeZoneID.argtypes = [c.c_void_p, c.c_void_p, c.c_int32, c.POINTER(c.c_int)]
+    icu.ucal_get.argtypes = [c.c_void_p, c.c_int, c.POINTER(c.c_int)]
+    icu.ucal_close.argtypes = [c.c_void_p]
+    err = c.c_int(0)   # above 0 means a call failed
+    cal = icu.ucal_open(c.create_string_buffer(tz.encode("utf-16-le") + b"\0\0"), -1, b"en", 0, c.byref(err))
+    if not cal:
+        return None
+    try:
+        name = c.create_string_buffer(256)
+        n = icu.ucal_getTimeZoneID(cal, name, 128, c.byref(err))
+        hour = icu.ucal_get(cal, 11, c.byref(err))   # 11: UCAL_HOUR_OF_DAY
+        known = name.raw[:2 * n].decode("utf-16-le") != "Etc/Unknown"   # ICU uses GMT for zones it doesn't know
+        return hour if err.value <= 0 and known else None
+    finally:
+        icu.ucal_close(cal)
+
+
+def local_hour(tz):
+    """The hour now in the time zone saved with the alert settings, or on this computer's clock if that isn't known."""
+    if tz:
+        try:
+            return datetime.now(ZoneInfo(tz)).hour
+        except Exception:   # Python on Windows comes without time zone data, but Windows 10 and later have their own
+            pass
+        if sys.platform == "win32":
+            try:
+                import ctypes
+                hour = icu_hour(tz, ctypes.CDLL("icu.dll"))
+                if hour is not None:
+                    return hour
+            except Exception as e:
+                log.warning("time zone %s: %s", tz, e)
+    return datetime.now().hour
+
+
 def quiet_now():
     a, b = alert_prefs["quiet_start"], alert_prefs["quiet_end"]
     if a is None or b is None:
         return False
-    h = datetime.now().hour
+    h = local_hour(alert_prefs["tz"])
     return a <= h < b if a <= b else h >= a or h < b
 
 
@@ -274,14 +342,15 @@ def record_history():
         return
     h.append(row)
     state["history"] = [x for x in h if x[0] > now - HISTORY_DAYS * 1440]
-    HISTORY_FILE.write_text(json.dumps(state["history"], separators=(",", ":")))
+    write_file(HISTORY_FILE, json.dumps(state["history"], separators=(",", ":")))
 
 
 def refresh_usage():
-    """Plan usage, keeping the last good numbers (also across restarts) and backing off when rate-limited."""
-    global _usage_retry_at
-    if time.time() < _usage_retry_at:
-        return  # still waiting out a rate limit; the error from then stays on show
+    """Plan usage every 2 minutes, keeping the last good numbers (also across restarts) and backing off when rate-limited."""
+    global _usage_next
+    if time.time() < _usage_next:
+        return  # not due yet, or waiting out a rate limit; an error from the last try stays on show
+    _usage_next = time.time() + USAGE_EVERY
     try:
         state["subscription"] = fetch_subscription()
         state["subscription_at"] = datetime.now(timezone.utc).isoformat()
@@ -296,10 +365,13 @@ def refresh_usage():
     except urllib.error.HTTPError as e:
         if e.code == 429:
             wait = int(e.headers.get("Retry-After") or 0) or 300
-            _usage_retry_at = time.time() + wait
-            at = datetime.fromtimestamp(_usage_retry_at).strftime("%H:%M")
+            _usage_next = time.time() + max(wait, USAGE_EVERY)
+            at = datetime.fromtimestamp(_usage_next).strftime("%H:%M")
             state["subscription_error"] = f"Anthropic is limiting how often usage can be checked. Trying again at {at}."
             log.warning("usage: rate-limited until %s", at)
+        elif e.code == 401:
+            state["subscription_error"] = "The Claude Code login has expired. Run any claude command on this PC to refresh it."
+            log.warning("usage: %s", state["subscription_error"])
         else:
             state["subscription_error"] = f"HTTP {e.code}: {e.reason}"
             log.warning("usage: %s", state["subscription_error"])
@@ -310,8 +382,8 @@ def refresh_usage():
 
 def save_last():
     """Remember the last good numbers, so they show straight away after a restart."""
-    LAST_FILE.write_text(json.dumps({"subscription": state.get("subscription"), "at": state.get("subscription_at"),
-                                     "openai": state.get("openai"), "openai_at": state.get("openai_at")}))
+    write_file(LAST_FILE, json.dumps({"subscription": state.get("subscription"), "at": state.get("subscription_at"),
+                                      "openai": state.get("openai"), "openai_at": state.get("openai_at")}))
 
 
 def refresh_openai():
@@ -373,7 +445,7 @@ _refresh_lock = threading.Lock()
 # ---------- Windows notifications: once per window at 80% and 95%, and when a heavily used limit resets ----------
 ALERTS_FILE = HERE / "alerts.json"  # {limit: {"reset": unix seconds, "level": 0/80/95}} (gitignored)
 THRESHOLDS = (80, 95)   # default alert levels; the person can choose others on the dashboard (alert_settings)
-alert_prefs = {"levels": THRESHOLDS, "quiet_start": None, "quiet_end": None}
+alert_prefs = {"levels": THRESHOLDS, "quiet_start": None, "quiet_end": None, "tz": None}
 LABELS = {"five_hour": "5-hour session", "seven_day": "Weekly · all models", "seven_day_opus": "Weekly · Opus",
           "seven_day_sonnet": "Weekly · Sonnet", "seven_day_oauth_apps": "Weekly · apps"}
 
@@ -438,7 +510,7 @@ def check_alerts(sub, name=""):
                 toast(f"{what} usage at {round(pct)}%", f"Resets in {fmt_dur(reset - time.time())}, at {at}")
             level = crossed
         seen[store] = {"reset": old["reset"], "level": level}
-    ALERTS_FILE.write_text(json.dumps(seen))
+    write_file(ALERTS_FILE, json.dumps(seen))
 
 
 def refresh_now():

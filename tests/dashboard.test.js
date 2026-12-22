@@ -1,4 +1,5 @@
-// Tests for the dashboard's own logic (pace, 5-hour windows, patterns), taken straight out of index.html.
+// Tests for the dashboard's own logic (pace, 5-hour windows, patterns), taken straight out of index.html,
+// and for how the push function names limits, taken out of supabase/functions/push/index.ts.
 // Run: node tests/dashboard.test.js
 const fs = require("fs"), path = require("path"), assert = require("assert");
 
@@ -73,6 +74,17 @@ test("patterns: windows, average peak, near-limit windows and weekly use a day",
   assert(Math.abs(p.perDay - 10) < .5, `weekly use a day ${p.perDay}`);
   assert.strictEqual(p.grid.length, 7);
   assert.strictEqual(page.patterns(rows.slice(0, 5), 1, 2, end), null, "too few readings to say anything");
+});
+
+test("push alerts name weekly limits the way monitor.py does", () => {
+  const ts = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "push", "index.ts"), "utf8");
+  const labels = ts.match(/const LABELS[^=]*= (\{[^}]*\});/)[1], body = ts.match(/function label\(key: string\) (\{[^}]*\})/)[1];
+  const label = new Function(`const LABELS = ${labels}; return function (key) ${body};`)();
+  assert.strictEqual(label("five_hour"), "5-hour");
+  assert.strictEqual(label("seven_day"), "weekly");
+  assert.strictEqual(label("seven_day_oauth_apps"), "weekly apps");
+  assert.strictEqual(label("seven_day_new_model"), "weekly new model");
+  assert.strictEqual(label("harbor_lantern"), "limit");
 });
 
 let failed = 0;

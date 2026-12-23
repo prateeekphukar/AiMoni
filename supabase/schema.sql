@@ -7,7 +7,7 @@ create table public.usage_latest (
   data jsonb not null
 );
 
--- Every reading, kept for history: one row every 5 minutes.
+-- Every reading, kept 180 days for history: one row every 5 minutes. The daily job at the end of this file trims it.
 create table public.usage_readings (
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -148,3 +148,15 @@ grant select, insert, update, delete on public.push_subscriptions to authenticat
 grant select on public.usage_latest, public.alert_settings to service_role;
 grant select, delete on public.push_subscriptions to service_role;
 grant select, insert, update on public.push_state to service_role;
+
+-- Deletes readings older than 180 days, every day at 03:17 UTC. Deleted readings can't be recovered.
+-- privacy.html promises this period: change both together.
+-- To add it to a project that already has the tables, run only the lines below. Running them again is safe.
+create extension if not exists pg_cron with schema pg_catalog;
+grant usage on schema cron to postgres;
+grant all privileges on all tables in schema cron to postgres;
+select cron.schedule(
+  'trim-usage-readings',
+  '17 3 * * *',
+  $$delete from public.usage_readings where recorded_at < now() - interval '180 days'$$
+);

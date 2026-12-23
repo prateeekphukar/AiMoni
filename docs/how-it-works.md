@@ -29,7 +29,7 @@ The pace forecast, history and alerts are worked out from those numbers. Only th
 - `android/` is the Android app. It shows the hosted dashboard; a background job reads Supabase every 15 minutes to update the widget and send alerts. GitHub Actions builds it and publishes `UsageMonitor.apk`, the PC monitor (`UsageMonitor-pc.zip`) and checksums to Releases whenever the apps change (`.github/workflows/android.yml`).
 - `sw.js` caches the dashboard so it opens offline; the page keeps your last numbers in the browser.
 - `index.html` is the whole dashboard. When it's opened from `localhost` it reads the monitor directly, and its **Sync to your phone** buttons sign the monitor in. Anywhere else, you sign in and it reads your rows from Supabase. Google, Apple and GitHub sign-in go through Supabase Auth.
-- `supabase/schema.sql` creates the tables, security rules and history function.
+- `supabase/schema.sql` creates the tables, security rules, history function and the daily job that deletes readings older than 180 days.
 - `tests/` checks the monitor (alerts, rate limits, and that only this computer's dashboard can use it). Run `python -m unittest discover tests`. GitHub Actions runs them on Windows and Linux on every change (`.github/workflows/checks.yml`).
 - **Security:** the monitor only answers this computer (`127.0.0.1`), and refuses requests that use any other host name, so websites can't read it. Your Claude login never leaves your computer; only the numbers are sent to Supabase.
 - <a id="host-your-own-copy"></a>**Hosting your own copy, with your own database:**
@@ -49,7 +49,7 @@ Each reading is stored in Supabase, a hosted Postgres database:
 | `usage_latest` | One row per account: the current snapshot (all limits, reset times, API spend, service status) | Overwritten every 5 minutes |
 | `usage_readings` | Every reading: 5-hour %, weekly %, Opus and Sonnet weekly %, reset times, and the full raw usage response | One row every 5 minutes |
 
-`usage_readings` is never trimmed, so your history grows forever: about 300 rows, roughly 100 KB, a day. The chart shows the last 24 hours or 7 days.
+Readings older than 180 days are deleted by a daily job in the database (`trim-usage-readings`, run by `pg_cron`) and can't be recovered. At about 300 rows, roughly 100 KB, a day, an account levels off near 18 MB. To keep older history, download it first (see below). The chart shows the last 24 hours or 7 days.
 
 **Who can see it:** row-level security limits every account to its own rows. Nobody else who signs in can read or change your data. The project owner can see everything in the Supabase dashboard.
 
@@ -63,7 +63,7 @@ select u.email, u.raw_app_meta_data->>'provider' as signed_in_with, l.updated_at
 from usage_latest l join auth.users u on u.id = l.user_id
 order by l.updated_at desc;
 
--- One person's full history
+-- One person's history (the last 180 days)
 select r.recorded_at, r.five_hour, r.seven_day
 from usage_readings r join auth.users u on u.id = r.user_id
 where u.email = 'someone@example.com'
@@ -72,7 +72,7 @@ order by r.recorded_at desc;
 
 **Looking at or exporting your data:**
 - *Project owner:* in the [Supabase dashboard](https://supabase.com/dashboard), open the project → **Table Editor** → `usage_readings`, then **Export → CSV**. Or run SQL in the **SQL Editor**, for example: `select recorded_at, five_hour, seven_day from usage_readings order by recorded_at desc;`
-- *Everyone:* sign in to the dashboard or the Android app, tap **Your data** at the bottom, then **Download my data**. You get every reading as a JSON file.
+- *Everyone:* sign in to the dashboard or the Android app, tap **Your data** at the bottom, then **Download my data**. You get every stored reading as a JSON file.
 
 > **The hosted dashboard stores everyone's data in one Supabase project, owned by this repo's author.** If you'd rather keep your data in your own database, host your own copy (see [Hosting your own copy](#host-your-own-copy) under **What's in this repo** above).
 

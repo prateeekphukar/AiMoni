@@ -31,7 +31,7 @@ answers to paste into the store forms. Last checked: 14 December 2026.
 | Sign-in tokens not backed up to the cloud or copied to a new phone | Play security best practice | ✅ `allowBackup=false` + `data_extraction_rules.xml` |
 | Native bridge only callable by the app's own page | Play WebView security | ✅ every bridge call checks the page is the app's own site |
 | HTTPS only, no cleartext traffic | Play, Apple ATS | ✅ |
-| No ads, analytics, trackers or third-party scripts | Data safety / privacy labels | ✅ |
+| No ads, analytics, trackers or third-party scripts in the app and dashboard | Data safety / privacy labels | ✅ The public website pages (home, blog, status, contact, policies) load Microsoft Clarity only after the visitor taps Allow; `site.js` never loads it on `/app/` or `app.` |
 | Row-level security on all user data | Good practice | ✅ Supabase security advisor: no issues |
 | Release signed with a permanent key | Google Play | ✅ since v1.6 (RSA 4096, valid until 2054); key in GitHub secrets, backup in `signing/` |
 | App bundle (AAB) instead of APK | Google Play uploads | ✅ every release includes `ClaudeUsage.aab` |

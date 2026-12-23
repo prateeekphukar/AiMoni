@@ -1,6 +1,6 @@
 -- AiMoni: run this in your Supabase project's SQL Editor to host your own copy.
 
--- Latest snapshot per user: overwritten every minute by the PC monitor, read by the phone apps.
+-- Latest snapshot per user: overwritten every 5 minutes by the PC monitor, read by the phone apps.
 create table public.usage_latest (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
   updated_at timestamptz not null default now(),
@@ -74,6 +74,33 @@ $$;
 
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- Totals for the public "AiMoni in numbers" blog post (blog/aimoni-in-numbers/). Counts only: no emails, ids, names or
+-- usage values. Callable without signing in, on purpose; Supabase's advisor warns about that, which is expected here.
+create or replace function public.public_stats()
+returns json
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select json_build_object(
+    'accounts', (select count(*) from auth.users),
+    'signed_in_30d', (select count(*) from auth.users where last_sign_in_at > now() - interval '30 days'),
+    'new_30d', (select count(*) from auth.users where created_at > now() - interval '30 days'),
+    'sign_in_methods', (select coalesce(json_object_agg(p, n), '{}'::json) from
+        (select coalesce(raw_app_meta_data->>'provider', 'email') p, count(*) n from auth.users group by 1) m),
+    'computers_24h', (select count(*) from public.usage_latest where updated_at > now() - interval '24 hours'),
+    'chatgpt_connected', (select count(*) from public.usage_latest where data ? 'openai' and data->'openai' <> 'null'::jsonb),
+    'readings', (select count(*) from public.usage_readings),
+    'weekly_signups', (select coalesce(json_agg(json_build_object('week', w, 'n', n) order by w), '[]'::json) from
+        (select date_trunc('week', created_at)::date w, count(*) n from auth.users
+         where created_at > now() - interval '12 weeks' group by 1) s),
+    'as_of', now()
+  )
+$$;
+revoke all on function public.public_stats() from public;
+grant execute on function public.public_stats() to anon, authenticated;
 
 -- Alert levels and quiet hours, chosen on any device and used by all of them.
 create table if not exists public.alert_settings (

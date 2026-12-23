@@ -6,9 +6,13 @@ import webpush from "npm:web-push@3.6.7";
 
 const VAPID_PUBLIC = "BOePOHHnIdtTtmpGb-mN1yPHYpLVL_LakhHPVHmBrQLIFhlVE_A9stZGQ7_i4M_aobNCoYtptISFtolaJSfVQVE";
 const SITE = "https://aimoni.dpdns.org/";
+// Same names as monitor.py's label(), so phone and Windows alerts read alike.
 const LABELS: Record<string, string> = {
   five_hour: "5-hour", seven_day: "weekly", seven_day_opus: "weekly Opus", seven_day_sonnet: "weekly Sonnet",
+  seven_day_oauth_apps: "weekly apps",
 };
+const label = (key: string) =>
+  LABELS[key] ?? (key.startsWith("seven_day_") ? "weekly " + key.slice(10).replaceAll("_", " ") : "limit");
 const NEW_WINDOW_MS = 10 * 60e3;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -54,7 +58,7 @@ Deno.serve(async (req) => {
   const updates = [];
   for (const [key, who, u] of limits) {
     if (!u || u.utilization == null || !u.resets_at) continue;
-    const name = `${who} ${LABELS[key.replace("chatgpt:", "")] ?? "limit"}`;
+    const name = `${who} ${label(key.replace("chatgpt:", ""))}`;
     const reset = new Date(u.resets_at).getTime(), old = seen.get(key);
     let level = old?.level ?? 0;
     const oldReset = old?.reset_at ? new Date(old.reset_at).getTime() : 0;

@@ -27,7 +27,7 @@ jobs:
       VERSION_CODE: ${{ github.run_number }}
       VERSION_NAME: 1.${{ github.run_number }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # the whole history, for the release notes
 
@@ -72,7 +72,7 @@ jobs:
           (cd out && sha256sum UsageMonitor.apk UsageMonitor.aab UsageMonitor-pc.zip ClaudeUsage.apk > SHA256SUMS.txt)
           cat out/SHA256SUMS.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: UsageMonitor-${{ env.VERSION_NAME }}
           path: out/
@@ -80,11 +80,28 @@ jobs:
       - name: Release notes
         run: |
           prev=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          range=${prev:+$prev..}HEAD
+          # Commits that change what people install (the same files that trigger this workflow) are "in the app";
+          # the rest (dependency bumps, CI, docs) go in a folded Maintenance list.
+          app_paths="android monitor.py index.html manifest.json sw.js icons install.ps1 install-startup.ps1"
+          git log --no-merges --format=%H $range -- $app_paths > app-commits.txt
+          app=$(git log --no-merges --format='- %s' $range -- $app_paths | head -40)
+          other=$(git log --no-merges --format='%H %s' $range | grep -vFf app-commits.txt | cut -d' ' -f2- | sed 's/^/- /' | head -40)
           {
-            echo "## What's new"
+            echo "**[Download AiMoni for Android](https://github.com/${{ github.repository }}/releases/download/v$VERSION_NAME/UsageMonitor.apk)** (UsageMonitor.apk). Windows, macOS, Linux and iPhone are under [Download](#download) below."
             echo
-            git log --no-merges --pretty='- %s' ${prev:+$prev..}HEAD | head -40
+            echo "## What's new in the app"
             echo
+            if [ -n "$app" ]; then echo "$app"; else echo "No changes to the app in this release, only to how it's built and published. You don't need to update."; fi
+            echo
+            if [ -n "$other" ]; then
+              echo "<details><summary>Maintenance ($(echo "$other" | wc -l) changes)</summary>"
+              echo
+              echo "$other"
+              echo
+              echo "</details>"
+              echo
+            fi
             echo "## Download"
             echo
             echo "| | File | How |"

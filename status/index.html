@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Is AiMoni working? Live checks of the website, sign-in and sync, and Claude.">
+<link rel="icon" href="https://aimoni.dpdns.org/icons/favicon.png">
+<title>Status · AiMoni</title>
+<style>
+  :root { color-scheme: light; --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --hair: #e7e7e7; --accent: #257de0;
+          --ok: #0a8a1d; --warn: #b26a00; --bad: #c62828; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --accent: #338ced;
+          --ok: #3fbf55; --warn: #e0a030; --bad: #ef5350; } }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 20px 48px; }
+  h1 { font-size: 28px; letter-spacing: -.02em; margin: 8px 0 4px; }
+  a { color: var(--accent); }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  .banner { border-radius: 14px; padding: 14px 20px; margin: 20px 0; font-weight: 600; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
+  .card { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--hair); margin: 16px 0; }
+  .row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 20px; border-top: 1px solid var(--hair); }
+  .row:first-child { border-top: 0; }
+  .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; margin-top: 6px; background: var(--hair); }
+  .ok .dot { background: var(--ok); } .warn .dot { background: var(--warn); } .bad .dot { background: var(--bad); }
+  .name { font-weight: 600; }
+  .detail { color: var(--ink-2); font-size: 14px; }
+  @media (prefers-reduced-motion: no-preference) { .checking .dot { animation: pulse 1s ease-in-out infinite alternate; } }
+  @keyframes pulse { to { opacity: .3; } }
+</style>
+</head>
+<body>
+<main>
+<p><a href="https://aimoni.dpdns.org/">← AiMoni</a></p>
+<h1>Status</h1>
+<p class="muted">Is AiMoni working? These checks run live in your browser. <span id="checked"></span></p>
+
+<div class="banner" id="banner" role="status">Checking…</div>
+
+<div class="card" id="checks"></div>
+
+<p class="muted">If a check fails only here, your network may be blocking that service. For Claude itself, see
+<a href="https://status.claude.com">status.claude.com</a>. Something wrong that this page doesn't show?
+<a href="https://aimoni.dpdns.org/contact.html">Tell me</a>.</p>
+
+<p class="muted" style="margin-top:32px"><a href="https://aimoni.dpdns.org/">AiMoni</a> · <a href="https://blog.aimoni.dpdns.org/">Blog</a> ·
+<a href="https://github.com/prateeekphukar/AiMoni">GitHub</a></p>
+</main>
+<script>
+// The same Supabase project and publishable key as the dashboard (index.html). The publishable key is safe to share.
+const SB_URL = "https://txrfeuamdnpwnerwbvxk.supabase.co", SB_KEY = "sb_publishable_bxI7pkqh6zHMkxrZWdBFhA_PLPYag7D";
+
+async function timed(url, opts = {}) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+  try { return await fetch(url, { cache: "no-store", ...opts, signal: ctl.signal }); } finally { clearTimeout(t); }
+}
+
+// Each check returns [state, detail]: state is "ok", "warn" or "bad".
+const CHECKS = [
+  ["Website and dashboard", async () => {
+    await timed("https://aimoni.dpdns.org/app/manifest.json", { mode: "no-cors" });   // resolves only if the site answered
+    return ["ok", "aimoni.dpdns.org is up."];
+  }],
+  ["Sign-in and sync", async () => {
+    const r = await timed(SB_URL + "/auth/v1/health", { headers: { apikey: SB_KEY } });
+    return r.ok ? ["ok", "Signing in, and saving and reading your numbers, work."]
+                : ["bad", `The database answered with an error (${r.status}). Phones may show old numbers.`];
+  }],
+  ["Claude", async () => {
+    const s = await (await timed("https://status.claude.com/api/v2/summary.json")).json();
+    const ind = s.status?.indicator;
+    const incidents = (s.incidents || []).map(i => i.name);
+    const text = s.status?.description + (incidents.length ? ": " + incidents.join("; ") : "") + ".";
+    return [ind === "none" ? "ok" : ind === "minor" ? "warn" : "bad",
+            text + (ind === "none" ? "" : " AiMoni may show errors until Anthropic fixes it.")];
+  }],
+  ["Latest release", async () => {
+    const r = await (await timed("https://api.github.com/repos/prateeekphukar/AiMoni/releases/latest")).json();
+    const date = new Date(r.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    return ["ok", `${r.name}, published ${date}.`];
+  }],
+];
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function row(name, state, detail) {
+  return `<div class="row ${state}"><span class="dot" aria-hidden="true"></span><div><div class="name">${esc(name)}</div>` +
+         `<div class="detail">${esc(detail)}</div></div></div>`;
+}
+
+let running = false;
+async function run() {
+  if (running) return;
+  running = true;
+  const box = document.getElementById("checks");
+  if (!box.children.length) box.innerHTML = CHECKS.map(([n]) => row(n, "checking", "Checking…")).join("");
+  const results = await Promise.all(CHECKS.map(async ([name, fn]) => {
+    try { return [name, ...(await fn())]; }
+    catch { return [name, "bad", "Couldn't reach it from your browser."]; }
+  }));
+  box.innerHTML = results.map(r => row(...r)).join("");
+  const own = results.slice(0, 2), claude = results[2];
+  const banner = document.getElementById("banner");
+  banner.textContent = own.some(r => r[1] === "bad") ? "AiMoni has a problem right now."
+    : claude[1] !== "ok" ? "AiMoni is working. Claude has a problem, so your numbers may not update."
+    : "Everything is working.";
+  banner.style.color = own.some(r => r[1] === "bad") ? "var(--bad)" : claude[1] !== "ok" ? "var(--warn)" : "var(--ok)";
+  document.getElementById("checked").textContent = "Last checked " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ".";
+  running = false;
+}
+run();
+setInterval(() => { if (!document.hidden) run(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) run(); });
+</script>
+<script src="https://aimoni.dpdns.org/site.js" defer></script>
+</body>
+</html>

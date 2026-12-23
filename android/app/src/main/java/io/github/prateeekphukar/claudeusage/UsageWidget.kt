@@ -36,6 +36,7 @@ class UsageWidget : AppWidgetProvider() {
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, UsageWidget::class.java))
             if (ids.isNotEmpty()) render(ctx, mgr, ids)
+            RingsWidget.updateAll(ctx)
         }
 
         fun render(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
@@ -48,7 +49,7 @@ class UsageWidget : AppWidgetProvider() {
             }
         }
 
-        private fun open(ctx: Context) = PendingIntent.getActivity(ctx, 0,
+        fun open(ctx: Context) = PendingIntent.getActivity(ctx, 0,
             Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
         /** One row high: each plan's 5-hour use. */
@@ -58,6 +59,7 @@ class UsageWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.pct1, u?.limits?.getOrNull(0)?.let { "${it.pct.roundToInt()}%" } ?: "–")
             val gpt = u?.chatgpt?.getOrNull(0)
             v.setViewVisibility(R.id.col2, if (gpt == null) View.GONE else View.VISIBLE)
+            v.setTextViewText(R.id.label3, gpt?.label?.removePrefix("ChatGPT ") ?: "5-hour")
             v.setTextViewText(R.id.pct3, gpt?.let { "${it.pct.roundToInt()}%" } ?: "–")
             return v
         }
@@ -71,17 +73,23 @@ class UsageWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.col2, if (gpt.isEmpty()) View.GONE else View.VISIBLE)
             row(ctx, v, R.id.label3, R.id.pct3, R.id.bar3, R.id.reset3, gpt.getOrNull(0), "5-hour")
             row(ctx, v, R.id.label4, R.id.pct4, R.id.bar4, R.id.reset4, gpt.getOrNull(1), "Weekly")
+            // Some ChatGPT plans have only one limit.
+            for (id in intArrayOf(R.id.label4, R.id.pct4, R.id.bar4, R.id.reset4)) v.setViewVisibility(id, if (gpt.size < 2) View.GONE else View.VISIBLE)
+            v.setTextViewText(R.id.footer, status(ctx, u))
+            return v
+        }
+
+        fun status(ctx: Context, u: Usage?): String {
             val updated = u?.updated
-            v.setTextViewText(R.id.footer, when {
+            return when {
                 !UsageRepo.signedIn(ctx) -> "Tap to sign in"
                 updated == null -> "Loading…"
                 System.currentTimeMillis() - updated > UsageRepo.STALE_MS -> "⚠ PC offline · last update ${Format.time(ctx, updated)}"
                 else -> "Updated ${Format.time(ctx, updated)}"
-            })
-            return v
+            }
         }
 
-        private fun row(ctx: Context, v: RemoteViews, label: Int, pct: Int, bar: Int, reset: Int, l: Limit?, fallback: String) {
+        fun row(ctx: Context, v: RemoteViews, label: Int, pct: Int, bar: Int, reset: Int, l: Limit?, fallback: String) {
             v.setTextViewText(label, l?.label?.removePrefix("ChatGPT ") ?: fallback)   // the column already says which
             v.setTextViewText(pct, l?.let { "${it.pct.roundToInt()}%" } ?: "–")
             v.setProgressBar(bar, 100, l?.pct?.roundToInt()?.coerceIn(0, 100) ?: 0, false)

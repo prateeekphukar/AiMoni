@@ -2,10 +2,12 @@
 #   docker run -d -p 8080:8080 ghcr.io/prateeekphukar/claude-usage-monitor
 # Then open http://localhost:8080 and sign in. Only the public website files are inside.
 
-FROM --platform=$BUILDPLATFORM alpine:3.24 AS build
+FROM --platform=$BUILDPLATFORM alpine:3.25 AS build
 WORKDIR /src
-COPY index.html confirmed.html download.html privacy.html terms.html manifest.json sw.js ./
+COPY index.html confirmed.html download.html privacy.html terms.html contact.html site.js manifest.json sw.js ./
 COPY icons ./icons
+COPY blog ./blog
+COPY status ./status
 COPY docs/screens.png ./docs/
 COPY scripts/build-site.sh ./scripts/
 RUN sh scripts/build-site.sh && rm dist/_headers

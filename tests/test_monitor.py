@@ -95,22 +95,75 @@ class RateLimit(TempFiles):
 
         self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
         monitor.state["subscription"] = {"five_hour": {"utilization": 40}}
-        monitor._usage_retry_at = 0
+        monitor._usage_next = 0
         monitor.fetch_subscription = limited
         monitor.refresh_usage()
         monitor.refresh_usage()   # within the back-off: must not ask again
         self.assertEqual(len(calls), 1)
         self.assertIn("Trying again", monitor.state["subscription_error"])
         self.assertEqual(monitor.state["subscription"]["five_hour"]["utilization"], 40)
-        monitor._usage_retry_at = 0
+        monitor._usage_next = 0
 
     def test_success_is_saved_for_restarts(self):
         self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
-        monitor._usage_retry_at = 0
+        monitor._usage_next = 0
         monitor.fetch_subscription = lambda: {"five_hour": {"utilization": 12}}
         monitor.refresh_usage()
         saved = json.loads(monitor.LAST_FILE.read_text())
         self.assertEqual(saved["subscription"]["five_hour"]["utilization"], 12)
+
+
+class Files(TempFiles):
+    def test_session_file_is_private_and_written_whole(self):
+        monitor.save_session({"access_token": "a", "refresh_token": "r", "expires_in": 3600,
+                              "user": {"id": "u1", "email": "me@example.com"}})
+        self.assertEqual(json.loads(monitor.SESSION_FILE.read_text())["email"], "me@example.com")
+        self.assertFalse(monitor.SESSION_FILE.with_name(monitor.SESSION_FILE.name + ".tmp").exists())
+        if os.name == "posix":
+            self.assertEqual(monitor.SESSION_FILE.stat().st_mode & 0o777, 0o600)
+
+    def test_failed_write_keeps_the_old_file(self):
+        monitor.write_file(monitor.HISTORY_FILE, "[1]")
+        self.addCleanup(setattr, monitor.os, "replace", monitor.os.replace)
+
+        def crash(*_):
+            raise OSError("power cut")
+        monitor.os.replace = crash
+        with self.assertRaises(OSError):
+            monitor.write_file(monitor.HISTORY_FILE, "[2]")
+        self.assertEqual(monitor.HISTORY_FILE.read_text(), "[1]")
+
+
+class Errors(TempFiles):
+    def fail_with(self, exc):
+        def fetch():
+            raise exc
+        self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
+        monitor._usage_next = 0
+        monitor.fetch_subscription = fetch
+        monitor.refresh_usage()
+        return monitor.state.pop("subscription_error")
+
+    def test_expired_claude_login_is_explained(self):
+        msg = self.fail_with(urllib.error.HTTPError("u", 401, "Unauthorized", {}, io.BytesIO()))
+        self.assertIn("login has expired", msg)
+        self.assertNotIn("HTTP", msg)
+
+    def test_missing_login_is_shown_plainly(self):
+        msg = self.fail_with(monitor.NotLoggedIn("Log in to Claude Code first (run: claude)"))
+        self.assertEqual(msg, "Log in to Claude Code first (run: claude)")
+
+
+class QuietHours(unittest.TestCase):
+    def test_uses_the_saved_time_zone(self):
+        """Also on Windows, where Python has no time zone data of its own."""
+        for tz, hours in (("Asia/Tokyo", 9), ("Etc/GMT+12", -12), ("UTC", 0)):
+            before, got, after = datetime.now(timezone.utc), monitor.local_hour(tz), datetime.now(timezone.utc)
+            self.assertIn(got, {(t + timedelta(hours=hours)).hour for t in (before, after)}, tz)
+
+    def test_falls_back_to_this_computer(self):
+        self.assertEqual(monitor.local_hour(None), datetime.now().hour)
+        self.assertEqual(monitor.local_hour("Not/AZone"), datetime.now().hour)
 
 
 class Server(unittest.TestCase):
@@ -194,6 +247,24 @@ class Sync(TempFiles):
         self.run_minutes(11)   # minutes 0..10: saves at 0, 5 and 10
         self.assertEqual(self.calls.count("/rest/v1/usage_latest"), 3)
         self.assertEqual(self.calls.count("/rest/v1/usage_readings"), 3)
+
+    def test_loop_saves_every_5_minutes_and_asks_anthropic_every_2(self):
+        start, asked, saved = self.clock, [], []
+
+        def fetch():
+            asked.append((self.clock - start) / 60)
+            return {"five_hour": {"utilization": 40, "resets_at": "x"}}
+        self.patch("fetch_subscription", fetch)
+        self.patch("_usage_next", 0.0)
+        while self.clock <= start + 600:
+            monitor.refresh_usage()
+            before = len(self.calls)
+            monitor.sync()
+            if len(self.calls) > before:
+                saved.append((self.clock - start) / 60)
+            self.clock += monitor.INTERVAL
+        self.assertEqual(asked, [0, 2, 4, 6, 8, 10])
+        self.assertEqual(saved, [0, 5, 10])
 
     def test_failed_save_is_retried_next_minute(self):
         self.fail = True

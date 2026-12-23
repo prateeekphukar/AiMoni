@@ -5,9 +5,13 @@
 !docs/screens.png
 !privacy.html
 !terms.html
+!contact.html
+!site.js
 !manifest.json
 !sw.js
 !icons/
+!blog/
+!status/
 !scripts/build-site.sh
 !docker/nginx.conf
 !docker/security-headers.inc

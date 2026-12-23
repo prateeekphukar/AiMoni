@@ -41,6 +41,11 @@ class UsageParseTest {
         assertEquals(3, u.limits.size)
     }
 
+    @Test fun chatgptLimitsOfOtherLengthsAreNamed() {
+        val u = UsageRepo.parse("""{"openai":{"limits":{"window_43200m":{"utilization":9.0},"window_180m":{"utilization":1.0}}}}""")
+        assertEquals(setOf("ChatGPT 30-day", "ChatGPT 3-hour"), u.chatgpt.map { it.label }.toSet())
+    }
+
     @Test fun emptySnapshot() {
         val u = UsageRepo.parse("{}")
         assertEquals(0, u.limits.size)

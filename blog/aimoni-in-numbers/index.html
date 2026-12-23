@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Live, public numbers for AiMoni: accounts, sign-ins, computers reporting, downloads and GitHub stars, straight from the database and GitHub.">
+<meta property="og:title" content="AiMoni in numbers">
+<meta property="og:description" content="Live, public numbers for AiMoni: accounts, sign-ins, computers reporting, downloads and GitHub stars, straight from the database and GitHub.">
+<meta property="og:url" content="https://blog.aimoni.dpdns.org/aimoni-in-numbers/">
+<meta property="og:image" content="https://aimoni.dpdns.org/docs/screens.png">
+<link rel="canonical" href="https://blog.aimoni.dpdns.org/aimoni-in-numbers/">
+<link rel="icon" href="https://aimoni.dpdns.org/icons/favicon.png">
+<title>AiMoni in numbers · AiMoni blog</title>
+<style>
+  :root { color-scheme: light; --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --hair: #e7e7e7; --accent: #257de0; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --accent: #338ced; } }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 20px 48px; }
+  h1 { font-size: 30px; line-height: 1.25; letter-spacing: -.02em; margin: 8px 0 4px; }
+  h2 { font-size: 20px; margin: 32px 0 8px; }
+  a { color: var(--accent); }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 6px 0; }
+  code { font-size: 15px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 5px; padding: 1px 5px; }
+  pre { background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  pre code { box-shadow: none; padding: 0; background: none; }
+  .cta { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--hair); padding: 16px 20px; margin: 28px 0; }
+  .next { border-top: 1px solid var(--hair); margin-top: 32px; padding-top: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+  .stat { background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 12px; padding: 12px 14px; }
+  .stat b { display: block; font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--ink-2); font-size: 14px; line-height: 1.4; display: block; }
+  .weeks { display: flex; align-items: flex-end; gap: 4px; height: 90px; margin: 12px 0 4px; }
+  .weeks div { flex: 1; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 2px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">← All posts</a></p>
+<h1>AiMoni in numbers</h1>
+<p class="muted">23 December 2026 · Pratik</p>
+<p>I want AiMoni to be open about more than its code. This page shows how many people use it, live: every number below is fetched
+the moment you open it, straight from AiMoni's database and from GitHub. Nothing here is typed in by hand.</p>
+<p class="muted" id="asof">Loading the latest numbers…</p>
+
+<h2>People using AiMoni</h2>
+<div class="stats">
+  <div class="stat"><b data-k="accounts">–</b><span>accounts in total</span></div>
+  <div class="stat"><b data-k="signed_in_30d">–</b><span>signed in during the last 30 days</span></div>
+  <div class="stat"><b data-k="new_30d">–</b><span>new accounts in the last 30 days</span></div>
+  <div class="stat"><b data-k="computers_24h">–</b><span>computers that sent numbers in the last 24 hours</span></div>
+  <div class="stat"><b data-k="chatgpt_connected">–</b><span>accounts with ChatGPT connected</span></div>
+  <div class="stat"><b data-k="readings">–</b><span>usage readings stored</span></div>
+</div>
+<p class="muted" id="methods"></p>
+
+<h2>New accounts per week</h2>
+<div class="weeks" id="weeks" role="img" aria-label="New accounts per week for the last 12 weeks"></div>
+<p class="muted" id="weeks-note">The last 12 weeks, oldest on the left.</p>
+
+<h2>On GitHub</h2>
+<div class="stats">
+  <div class="stat"><b data-g="stars">–</b><span>stars</span></div>
+  <div class="stat"><b data-g="forks">–</b><span>forks</span></div>
+  <div class="stat"><b data-g="releases">–</b><span>releases published</span></div>
+  <div class="stat"><b data-g="android">–</b><span>Android app downloads</span></div>
+  <div class="stat"><b data-g="pc">–</b><span>computer monitor downloads</span></div>
+</div>
+<p class="muted">Downloads are counted by GitHub for every release, added up. One person can download more than once, and someone who
+installs the monitor with <code>git clone</code> isn't counted.</p>
+
+<h2>How these are counted</h2>
+<ul>
+  <li><b>Accounts and sign-ins</b> come from a database function, <code>public_stats</code>, that returns totals only: never an email,
+  a name, an ID or anyone's usage. You can read it in <a href="https://github.com/prateeekphukar/AiMoni/blob/main/supabase/schema.sql">schema.sql</a>.</li>
+  <li><b>An account</b> is anyone who signed up, me included. <b>A computer</b> counts if its monitor sent numbers in the last 24 hours.</li>
+  <li><b>GitHub numbers</b> come from GitHub's public API, the same numbers anyone can see on the repository.</li>
+</ul>
+
+<h2>What isn't here yet</h2>
+<p><b>Page views and repository visits.</b> GitHub only shows repository traffic to its owner, for the last 14 days, and the website's analytics
+only count visitors who agree to them. I'd rather show nothing than a number that's misleading.</p>
+
+<script>
+(function () {
+  var SB = "https://txrfeuamdnpwnerwbvxk.supabase.co", KEY = "sb_publishable_bxI7pkqh6zHMkxrZWdBFhA_PLPYag7D";
+  var REPO = "https://api.github.com/repos/prateeekphukar/AiMoni";
+  var nf = new Intl.NumberFormat();
+  function set(attr, k, v) { var el = document.querySelector("[" + attr + '="' + k + '"]'); if (el) el.textContent = v == null ? "–" : nf.format(v); }
+  function names(p) { return { email: "Email", google: "Google", github: "GitHub", apple: "Apple" }[p] || p; }
+  var asof = document.getElementById("asof");
+
+  fetch(SB + "/rest/v1/rpc/public_stats", { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: "{}" })
+    .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+    .then(function (s) {
+      ["accounts", "signed_in_30d", "new_30d", "computers_24h", "chatgpt_connected", "readings"].forEach(function (k) { set("data-k", k, s[k]); });
+      var m = Object.keys(s.sign_in_methods || {}).sort(function (a, b) { return s.sign_in_methods[b] - s.sign_in_methods[a]; })
+        .map(function (p) { return names(p) + ": " + nf.format(s.sign_in_methods[p]); });
+      document.getElementById("methods").textContent = m.length ? "How people sign in: " + m.join(" · ") + "." : "";
+      // 12 weekly bars, Monday-based like the database's date_trunc('week').
+      var byWeek = {}; (s.weekly_signups || []).forEach(function (w) { byWeek[w.week] = w.n; });
+      var now = new Date(s.as_of), d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+      d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) - 7 * 11);
+      var weeks = [];
+      for (var i = 0; i < 12; i++) { var key = d.toISOString().slice(0, 10); weeks.push([key, byWeek[key] || 0]); d.setUTCDate(d.getUTCDate() + 7); }
+      var max = Math.max.apply(null, weeks.map(function (w) { return w[1]; }).concat([1]));
+      var box = document.getElementById("weeks");
+      weeks.forEach(function (w) { var bar = document.createElement("div"); bar.style.height = (w[1] / max * 100) + "%";
+        bar.title = "Week of " + w[0] + ": " + w[1]; box.appendChild(bar); });
+      document.getElementById("weeks-note").textContent = "The last 12 weeks, oldest on the left: " +
+        weeks.map(function (w) { return w[1]; }).join(", ") + " new accounts.";
+      asof.textContent = "Live numbers, as of " + now.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) + ".";
+    })
+    .catch(function () { asof.textContent = "The account numbers couldn't load right now. Try again in a minute."; });
+
+  fetch(REPO).then(function (r) { return r.json(); }).then(function (g) { set("data-g", "stars", g.stargazers_count); set("data-g", "forks", g.forks_count); }).catch(function () {});
+  fetch(REPO + "/releases?per_page=100").then(function (r) { return r.json(); }).then(function (rs) {
+    var android = 0, pc = 0;
+    rs.forEach(function (r) { r.assets.forEach(function (a) {
+      if (/[.]apk$/i.test(a.name)) android += a.download_count;
+      else if (/[.]zip$/i.test(a.name)) pc += a.download_count; }); });
+    set("data-g", "releases", rs.length); set("data-g", "android", android); set("data-g", "pc", pc);
+  }).catch(function () {});
+})();
+</script>
+
+<div class="cta">
+  <p style="margin:0 0 6px"><b>Try AiMoni</b>: free and open source. You need a Claude Pro or Max plan and Claude Code.</p>
+  <p style="margin:0"><a href="https://aimoni.dpdns.org/">Download</a> · <a href="https://github.com/prateeekphukar/AiMoni">Source on GitHub</a> ·
+  <a href="https://aimoni.dpdns.org/contact.html">Send feedback</a></p>
+</div>
+
+<p class="muted next">Read next: <a href="../why-i-built-aimoni/">Why I built AiMoni</a> · <a href="../your-login-stays-on-your-computer/">Your Claude login never leaves your computer</a> · <a href="../plan-around-claude-limits/">How to plan your work around Claude&#x27;s limits</a></p>
+<p class="muted">AiMoni is an independent project, not made by or affiliated with Anthropic or OpenAI.</p>
+</main>
+<script src="https://aimoni.dpdns.org/analytics.js" defer></script>
+</body>
+</html>

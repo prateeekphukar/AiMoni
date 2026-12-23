@@ -25,7 +25,7 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: docker/setup-qemu-action@v4      # lets one runner build for ARM too
       - uses: docker/setup-buildx-action@v3

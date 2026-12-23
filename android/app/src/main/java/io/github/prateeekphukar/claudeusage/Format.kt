@@ -12,6 +12,13 @@ object Format {
         return DateUtils.formatDateTime(ctx, ms, flags)
     }
 
+    /** Like [time], but with the weekday on its own line, for narrow columns. */
+    fun stacked(ctx: Context, ms: Long): String {
+        val time = DateUtils.formatDateTime(ctx, ms, DateUtils.FORMAT_SHOW_TIME)
+        if (Math.abs(ms - System.currentTimeMillis()) <= 20 * 3_600_000L) return time
+        return DateUtils.formatDateTime(ctx, ms, DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY) + "\n" + time
+    }
+
     /** "2h 15m", "3d 4h", "12m". */
     fun duration(ms: Long): String {
         if (ms <= 0) return "now"

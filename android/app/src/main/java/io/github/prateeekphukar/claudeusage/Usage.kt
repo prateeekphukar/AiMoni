@@ -127,7 +127,7 @@ object UsageRepo {
         oa?.keys()?.forEach { k ->
             val v = oa.optJSONObject(k)
             if (v != null && v.has("utilization") && !v.isNull("utilization"))
-                chatgpt += Limit("chatgpt_$k", "ChatGPT " + (LABELS[k] ?: "limit"), v.getDouble("utilization"), time(v.optString("resets_at")))
+                chatgpt += Limit("chatgpt_$k", "ChatGPT " + (LABELS[k] ?: window(k)), v.getDouble("utilization"), time(v.optString("resets_at")))
         }
         chatgpt.sortBy { ORDER.indexOf(it.key.removePrefix("chatgpt_")).let { i -> if (i < 0) 99 else i } }
         return Usage(limits, time(o.optString("updated")), chatgpt)
@@ -136,6 +136,12 @@ object UsageRepo {
     /** A limit the app doesn't know yet: "seven_day_x" -> "Weekly · x"; anything else is "Other limit". */
     private fun label(k: String): String = LABELS[k]
         ?: if (k.startsWith("seven_day_")) "Weekly · " + k.removePrefix("seven_day_").replace('_', ' ') else "Other limit"
+
+    /** ChatGPT limits of other lengths: "window_43200m" -> "30-day". */
+    private fun window(k: String): String {
+        val m = k.removePrefix("window_").removeSuffix("m").toIntOrNull() ?: return "limit"
+        return if (m >= 1440) "${Math.round(m / 1440.0)}-day" else "${Math.round(m / 60.0)}-hour"
+    }
 
     private fun time(s: String?): Long? =
         if (s.isNullOrEmpty() || s == "null") null

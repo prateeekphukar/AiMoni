@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="description" content="I kept hitting Claude's limit in the middle of work, with no warning. So I built a way to see it coming.">
+<link rel="icon" href="https://aimoni.dpdns.org/icons/favicon.png">
+<title>Why I built AiMoni · AiMoni blog</title>
+<style>
+  :root { color-scheme: light; --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --hair: #e7e7e7; --accent: #257de0; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --accent: #338ced; } }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 20px 48px; }
+  h1 { font-size: 30px; line-height: 1.25; letter-spacing: -.02em; margin: 8px 0 4px; }
+  h2 { font-size: 20px; margin: 32px 0 8px; }
+  a { color: var(--accent); }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  .cta { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--hair); padding: 16px 20px; margin: 28px 0; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">← All posts</a></p>
+<h1>Why I built AiMoni</h1>
+<p class="muted">23 December 2026 · Pratik</p>
+
+<p>I use Claude Code on the Claude Pro plan. And I kept hitting the limit in the middle of work, with no warning.</p>
+
+<p>Claude's plans have two limits: a 5-hour window and a weekly one. When you reach either, you stop until it resets. The numbers exist,
+but you have to go and look for them, and I never looked at the right moment. I only found out when I was already cut off.</p>
+
+<p>What I wanted was simple: see where I stand at a glance, on my phone as well as my computer, and get a warning <em>before</em> I run out.</p>
+
+<h2>What AiMoni does</h2>
+<ul>
+  <li>Shows each 5-hour and weekly limit, and when it resets.</li>
+  <li>Forecasts when you'll run out at your current pace, like <em>"At this pace you'll hit the limit in ~1h 10m"</em>.</li>
+  <li>Alerts you as you get close, and again when your limit is back, on Android and Windows.</li>
+  <li>Keeps a history, so you can see your patterns: which hours you use it most, and how often you get near the limit.</li>
+  <li>Shows your ChatGPT limits too, if you want.</li>
+</ul>
+<p>It works on Android (with a widget), iPhone, Windows, macOS, Linux and any browser.</p>
+
+<h2>Your login stays on your computer</h2>
+<p>This was the rule I didn't want to break. A small program on your computer reads your usage with the Claude Code login that's already there,
+and sends only the numbers to your account. Your phone signs in to that account to show them. Your Claude and ChatGPT logins never leave your computer,
+and each account can only read its own data.</p>
+
+<h2>How it's built</h2>
+<p>I built it on my own, with a lot of help from Claude Code. The monitor is Python, the Android app is Kotlin, the data lives in Supabase,
+and the dashboard is a web app you can add to your home screen. It's free and open source under the MIT license.</p>
+
+<div class="cta">
+  <p style="margin:0 0 6px"><b>Try it</b>: you need a Claude Pro or Max plan and Claude Code.</p>
+  <p style="margin:0"><a href="https://aimoni.dpdns.org/">Download AiMoni</a> · <a href="https://github.com/prateeekphukar/AiMoni">Source on GitHub</a> ·
+  <a href="https://aimoni.dpdns.org/contact.html">Send me feedback</a></p>
+</div>
+
+<p class="muted">AiMoni is an independent project, not made by or affiliated with Anthropic or OpenAI.</p>
+</main>
+</body>
+</html>

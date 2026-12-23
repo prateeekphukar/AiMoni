@@ -33,5 +33,7 @@ jobs:
           node --check sw.js
       - name: Dashboard logic (pace, windows, patterns)
         run: node tests/dashboard.test.js
+      - name: Subdomain Worker (app, blog, status)
+        run: node tests/subdomains.test.mjs
       - name: manifest.json is valid
         run: python3 -m json.tool manifest.json > /dev/null

@@ -10,6 +10,8 @@ mkdir -p dist/app
 cp download.html dist/index.html
 cp download.html confirmed.html privacy.html terms.html contact.html dist/
 cp -R icons dist/icons
+# Served at blog.aimoni.dpdns.org and status.aimoni.dpdns.org by the Cloudflare Worker in cloudflare/subdomains.js.
+cp -R blog status dist/
 mkdir -p dist/docs && cp docs/screens.png dist/docs/
 cp index.html confirmed.html privacy.html terms.html contact.html manifest.json sw.js dist/app/
 cp -R icons dist/app/icons

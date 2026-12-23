@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Notes on building AiMoni, a free, open-source monitor for Claude and ChatGPT usage limits.">
+<link rel="icon" href="https://aimoni.dpdns.org/icons/favicon.png">
+<title>Blog · AiMoni</title>
+<style>
+  :root { color-scheme: light; --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --hair: #e7e7e7; --accent: #257de0; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --accent: #338ced; } }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 20px 48px; }
+  h1 { font-size: 28px; letter-spacing: -.02em; margin: 8px 0 4px; }
+  a { color: var(--accent); }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  .post { display: block; background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--hair); padding: 16px 20px; margin: 16px 0;
+          color: inherit; text-decoration: none; }
+  .post:hover { box-shadow: 0 0 0 2px var(--accent); }
+  .post h2 { font-size: 19px; margin: 2px 0 4px; color: var(--accent); }
+  .post p { margin: 0; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="https://aimoni.dpdns.org/">← AiMoni</a></p>
+<h1>Blog</h1>
+<p class="muted">Notes on building AiMoni, a free, open-source monitor for Claude and ChatGPT usage limits.</p>
+
+<!-- Newest first. To add a post: copy why-i-built-aimoni/ to a new folder, then add a card here. -->
+<a class="post" href="why-i-built-aimoni/">
+  <p class="muted">23 December 2026</p>
+  <h2>Why I built AiMoni</h2>
+  <p>I kept hitting Claude's limit in the middle of work, with no warning. So I built a way to see it coming.</p>
+</a>
+
+<p class="muted" style="margin-top:32px"><a href="https://aimoni.dpdns.org/">AiMoni</a> · <a href="https://status.aimoni.dpdns.org/">Status</a> ·
+<a href="https://github.com/prateeekphukar/AiMoni">GitHub</a> · <a href="https://aimoni.dpdns.org/contact.html">Contact</a></p>
+</main>
+</body>
+</html>

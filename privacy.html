@@ -28,7 +28,7 @@
 <main>
 <p><a href="./">← Back to the dashboard</a></p>
 <h1>Privacy policy</h1>
-<p class="muted">AiMoni · last updated 23 December 2026 (contact form added)</p>
+<p class="muted">AiMoni · last updated 23 December 2026 (contact form and website analytics added)</p>
 
 <p>AiMoni ("the app") shows how much of your Claude plan, and optionally your ChatGPT plan, you've used. It's a free, open-source community project by
 <a href="https://github.com/prateeekphukar">prateeekphukar</a>, not made by or affiliated with Anthropic or OpenAI. This policy covers the website, the Android app,
@@ -45,17 +45,30 @@ and you can download or delete it at any time.</b></p>
 </table></div>
 
 <h2>What we don't collect</h2>
-<p>We never collect your Claude or ChatGPT login or token (they stay on your computer), your conversations, prompts or files, your location, contacts, photos, or device identifiers.
-There are no ads, no analytics and no tracking cookies. The dashboard stores your sign-in and last numbers in your browser's local storage, only so it keeps you signed in and works offline.</p>
+<p>We never collect your Claude or ChatGPT login or token (they stay on your computer), your conversations, prompts or files, your location, contacts or photos.
+There are no ads. The dashboard and the apps have no analytics and no tracking cookies: the dashboard stores your sign-in and last numbers in your browser's local storage,
+only so it keeps you signed in and works offline. The public pages of the website use analytics only if you allow it (below).</p>
+
+<h2 id="analytics">Website analytics (only if you allow it)</h2>
+<p>On the public pages (the home page, blog, status, contact and these policies) we ask before using <b>Microsoft Clarity</b> to see how the site is used.
+If you tap <b>Allow</b>, Clarity records page visits, clicks, scrolling and mouse movement as heatmaps and session replays, along with your browser, device type,
+screen size and approximate location from your IP address. It sets cookies (<code>_clck</code>, <code>_clsk</code>) to recognize repeat visits.
+What you type in the contact form is hidden from recordings. The dashboard and the apps are never recorded.</p>
+<p>If you tap <b>No thanks</b>, or ignore the question, Clarity doesn't load. Your choice is kept for 180 days in a cookie named <code>aimoni_analytics</code>.
+Microsoft processes Clarity data under the <a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>.</p>
+<p><button type="button" onclick="window.aimoniAnalytics ? aimoniAnalytics.reset() : alert('Analytics are only used on aimoni.dpdns.org.')"
+style="font:inherit;font-size:15px;padding:6px 14px;border-radius:8px;border:1px solid var(--hair);background:var(--surface);color:var(--ink);cursor:pointer">Change your analytics choice</button></p>
 
 <h2>How it's used</h2>
-<p>Only to show you your own usage, history and alerts on your devices. Nothing is used for advertising, profiling or training AI models, and nothing is sold or shared with anyone.</p>
+<p>Your account and readings are used only to show you your own usage, history and alerts on your devices. Website analytics, if you allow them, are used only to improve the website.
+Nothing is used by us for advertising, profiling or training AI models, and nothing is sold. Data is shared only with the services listed below, which run the project for us.</p>
 
 <h2>Where it's stored and who processes it</h2>
 <ul>
 <li><b>Supabase</b> stores your account and readings in its Mumbai, India region (AWS ap-south-1). Row-level security means each account can read and change only its own rows. All traffic is encrypted (HTTPS).</li>
 <li><b>GitHub Pages</b> serves the website and may log your IP address like any web host.</li>
 <li><b>Pageclip</b> receives and stores messages sent with the <a href="contact.html">contact form</a>: your email address and what you write. They're used only to reply to you. Emails to support@aimoni.dpdns.org are forwarded by Cloudflare to the project owner's inbox.</li>
+<li><b>Microsoft Clarity</b> records how the public pages are used, only if you allow it (see <a href="#analytics">Website analytics</a>).</li>
 <li><b>Google, Apple or GitHub</b> handle sign-in if you choose them, under their own privacy policies.</li>
 <li><b>The project owner</b> can see stored data in the Supabase dashboard, only to run and fix the service.</li>
 </ul>
@@ -89,5 +102,6 @@ There are no ads, no analytics and no tracking cookies. The dashboard stores you
 
 <p class="muted" style="margin-top:32px"><a href="terms.html">Terms of use</a> · <a href="contact.html">Contact</a> · <a href="./">Dashboard</a></p>
 </main>
+<script src="https://aimoni.dpdns.org/analytics.js" defer></script>
 </body>
 </html>

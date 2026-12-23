@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="description" content="If you pay for both Claude and ChatGPT, AiMoni can show both plans&#x27; 5-hour and weekly limits side by side, on your phone, your computer and an Android widget.">
+<meta property="og:title" content="Claude and ChatGPT limits on one screen">
+<meta property="og:description" content="If you pay for both Claude and ChatGPT, AiMoni can show both plans&#x27; 5-hour and weekly limits side by side, on your phone, your computer and an Android widget.">
+<meta property="og:url" content="https://blog.aimoni.dpdns.org/chatgpt-limits-next-to-claude/">
+<meta property="og:image" content="https://aimoni.dpdns.org/docs/screens.png">
+<link rel="canonical" href="https://blog.aimoni.dpdns.org/chatgpt-limits-next-to-claude/">
+<link rel="icon" href="https://aimoni.dpdns.org/icons/favicon.png">
+<title>Claude and ChatGPT limits on one screen · AiMoni blog</title>
+<style>
+  :root { color-scheme: light; --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --hair: #e7e7e7; --accent: #257de0; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --accent: #338ced; } }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 20px 48px; }
+  h1 { font-size: 30px; line-height: 1.25; letter-spacing: -.02em; margin: 8px 0 4px; }
+  h2 { font-size: 20px; margin: 32px 0 8px; }
+  a { color: var(--accent); }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 6px 0; }
+  code { font-size: 15px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 5px; padding: 1px 5px; }
+  pre { background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  pre code { box-shadow: none; padding: 0; background: none; }
+  .cta { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--hair); padding: 16px 20px; margin: 28px 0; }
+  .next { border-top: 1px solid var(--hair); margin-top: 32px; padding-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">← All posts</a></p>
+<h1>Claude and ChatGPT limits on one screen</h1>
+<p class="muted">23 December 2026 · Pratik</p>
+<p>Plenty of people pay for both Claude and ChatGPT and switch between them. If one is nearly out, the other might have room. AiMoni can show both, side by side.</p>
+
+<h2>What you see</h2>
+<ul>
+  <li>Your ChatGPT Plus or Pro <b>5-hour and weekly limits</b>, next to Claude's, with their reset times.</li>
+  <li>ChatGPT in the <b>history charts</b> too, so you can compare how you use each over the week.</li>
+  <li>An <b>Android widget</b> with Claude and ChatGPT in two columns.</li>
+  <li><b>Alerts</b> for ChatGPT's limits on Android and Windows, kept separate from Claude's.</li>
+</ul>
+
+<h2>How it gets the numbers</h2>
+<p>The same way it gets Claude's. OpenAI's <a href="https://github.com/openai/codex">Codex CLI</a> saves a login on your computer when you sign in with your ChatGPT account.
+AiMoni's monitor uses that login to make the same request as Codex's <code>/status</code> command, and reads your limits from the answer.</p>
+<p>As with Claude, only the usage numbers and your plan name are saved to your account. The ChatGPT login never leaves your computer.</p>
+
+<h2>Set it up in three steps</h2>
+<ol>
+  <li>Install Node.js, then Codex CLI: <code>npm install -g @openai/codex</code></li>
+  <li>Run <code>codex login</code> and sign in with your ChatGPT account.</li>
+  <li>Wait up to 5 minutes. A <b>ChatGPT</b> section appears on the dashboard, in the history charts and on your phone.</li>
+</ol>
+<p>If the dashboard later says the ChatGPT login has expired, run any <code>codex</code> command on that computer to refresh it.</p>
+
+<h2>Good to know</h2>
+<ul>
+  <li><b>It's optional.</b> If Codex isn't installed, or is logged in with an API key instead of a ChatGPT account, AiMoni simply shows Claude on its own.</li>
+  <li><b>You still sign in to AiMoni with Google, GitHub or email.</b> OpenAI doesn't offer a "Sign in with OpenAI" button to other apps.</li>
+  <li><b>Like Claude's, this request isn't documented</b> by OpenAI and could change. If it does, the ChatGPT section will most likely show an error until AiMoni is updated, while Claude's keeps working.</li>
+</ul>
+<p>The setup guide is <a href="https://github.com/prateeekphukar/AiMoni/blob/main/docs/chatgpt.md">Add your ChatGPT limits</a>.</p>
+
+<div class="cta">
+  <p style="margin:0 0 6px"><b>Try AiMoni</b>: free and open source. You need a Claude Pro or Max plan and Claude Code.</p>
+  <p style="margin:0"><a href="https://aimoni.dpdns.org/">Download</a> · <a href="https://github.com/prateeekphukar/AiMoni">Source on GitHub</a> ·
+  <a href="https://aimoni.dpdns.org/contact.html">Send feedback</a></p>
+</div>
+
+<p class="muted next">Read next: <a href="../why-i-built-aimoni/">Why I built AiMoni</a> · <a href="../your-login-stays-on-your-computer/">Your Claude login never leaves your computer</a> · <a href="../plan-around-claude-limits/">How to plan your work around Claude&#x27;s limits</a></p>
+<p class="muted">AiMoni is an independent project, not made by or affiliated with Anthropic or OpenAI.</p>
+</main>
+<script src="https://aimoni.dpdns.org/analytics.js" defer></script>
+</body>
+</html>

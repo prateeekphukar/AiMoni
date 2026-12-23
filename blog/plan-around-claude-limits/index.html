@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Claude&#x27;s 5-hour and weekly limits, and practical ways to use AiMoni&#x27;s pace line, history and alerts so you don&#x27;t run out halfway through a task.">
+<meta property="og:title" content="How to plan your work around Claude&#x27;s limits">
+<meta property="og:description" content="Claude&#x27;s 5-hour and weekly limits, and practical ways to use AiMoni&#x27;s pace line, history and alerts so you don&#x27;t run out halfway through a task.">
+<meta property="og:url" content="https://blog.aimoni.dpdns.org/plan-around-claude-limits/">
+<meta property="og:image" content="https://aimoni.dpdns.org/docs/screens.png">
+<link rel="canonical" href="https://blog.aimoni.dpdns.org/plan-around-claude-limits/">
+<link rel="icon" href="https://aimoni.dpdns.org/icons/favicon.png">
+<title>How to plan your work around Claude&#x27;s limits · AiMoni blog</title>
+<style>
+  :root { color-scheme: light; --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --hair: #e7e7e7; --accent: #257de0; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --accent: #338ced; } }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 20px 48px; }
+  h1 { font-size: 30px; line-height: 1.25; letter-spacing: -.02em; margin: 8px 0 4px; }
+  h2 { font-size: 20px; margin: 32px 0 8px; }
+  a { color: var(--accent); }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 6px 0; }
+  code { font-size: 15px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 5px; padding: 1px 5px; }
+  pre { background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  pre code { box-shadow: none; padding: 0; background: none; }
+  .cta { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--hair); padding: 16px 20px; margin: 28px 0; }
+  .next { border-top: 1px solid var(--hair); margin-top: 32px; padding-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">← All posts</a></p>
+<h1>How to plan your work around Claude&#x27;s limits</h1>
+<p class="muted">23 December 2026 · Pratik</p>
+<p>Claude's plans have two limits that matter day to day: a <b>5-hour session</b> and a <b>weekly limit</b>. Running out isn't the real problem.
+Running out <em>halfway through something</em> is. Here's how I use AiMoni to avoid that.</p>
+
+<h2>First, how the two limits work</h2>
+<ul>
+  <li><b>The 5-hour session</b> starts with your first message and resets 5 hours later.</li>
+  <li><b>The weekly limit</b> covers everything you use across the week. Some plans also have separate weekly limits for Opus or Sonnet.</li>
+</ul>
+<p>Whichever runs out first stops you, until it resets.</p>
+
+<h2>Read the pace line, not just the number</h2>
+<p>Each bar in AiMoni has a white tick showing how much of the time window has passed. If the colored fill is left of the tick, you're using it more slowly than time is passing.
+Under the bar, the pace line spells it out:</p>
+<ul>
+  <li><b>✓ On pace:</b> at your current rate, you won't run out before the reset.</li>
+  <li><b>! At this pace you'll hit the limit in ~1h 10m:</b> you will, if you keep going like this.</li>
+</ul>
+<p>That's why the number alone can mislead. 60% that's on pace is fine. 40% that will hit the limit in an hour means slow down, or switch to a lighter model, now.</p>
+
+<h2>Five habits that help</h2>
+<ol>
+  <li><b>Check before a big task.</b> If the 5-hour figure is above about 70% and resets within the hour, wait for the reset and start fresh, rather than running out halfway.</li>
+  <li><b>Start the window early on purpose.</b> Your first message starts the 5-hour window. If a long session is coming at 2 pm, a quick message around 11 am means the window resets at 4 pm, in the middle of your session, giving you a second allowance.</li>
+  <li><b>Find out which limit stops you.</b> The 7-day history shows it. If it's the weekly limit, spread heavy work across the week. If it's the 5-hour one, split long sessions in two.</li>
+  <li><b>Watch your weekly rate.</b> The Patterns section shows how much of the weekly limit you use a day. About 14% a day lasts the whole week.</li>
+  <li><b>Leave alerts on.</b> By default you get one at 80% and one at 95%, and you can pick your own levels and quiet hours. The 80% alert is your cue to wrap up or save your context. The <i>limit has reset</i> alert tells you when you can start again, without checking.</li>
+</ol>
+
+<h2>Use the patterns</h2>
+<p>After a week, the Patterns section sums up how many 5-hour windows you used, your average peak, and how many reached 90%. The heatmap shows which hours you use Claude most.
+Once there are two weeks of readings, each number also says how it compares with the week before, so you can see whether a change in habits actually helped.</p>
+
+<h2>Before you blame your limits</h2>
+<p>If Claude feels slow or keeps failing, check <b>Claude services</b> at the bottom of the dashboard first. During an incident, it's the service, not your usage.</p>
+
+<p>The full guide to every part of the screen is in <a href="https://github.com/prateeekphukar/AiMoni/blob/main/docs/using-the-dashboard.md">Reading the dashboard</a>.</p>
+
+<div class="cta">
+  <p style="margin:0 0 6px"><b>Try AiMoni</b>: free and open source. You need a Claude Pro or Max plan and Claude Code.</p>
+  <p style="margin:0"><a href="https://aimoni.dpdns.org/">Download</a> · <a href="https://github.com/prateeekphukar/AiMoni">Source on GitHub</a> ·
+  <a href="https://aimoni.dpdns.org/contact.html">Send feedback</a></p>
+</div>
+
+<p class="muted next">Read next: <a href="../why-i-built-aimoni/">Why I built AiMoni</a> · <a href="../your-login-stays-on-your-computer/">Your Claude login never leaves your computer</a> · <a href="../chatgpt-limits-next-to-claude/">Claude and ChatGPT limits on one screen</a></p>
+<p class="muted">AiMoni is an independent project, not made by or affiliated with Anthropic or OpenAI.</p>
+</main>
+<script src="https://aimoni.dpdns.org/analytics.js" defer></script>
+</body>
+</html>

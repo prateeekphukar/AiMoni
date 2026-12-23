@@ -4,7 +4,7 @@
 
 <p align="center"><img src="how-it-works.svg" alt="Your PC asks Anthropic for your usage every 2 minutes, sends only the numbers to Supabase, and your phone signs in to read them. Your Claude login stays on your PC." width="100%"></p>
 
-**Where the numbers come from:** Claude Code saves a sign-in token on your computer when you log in (in `~/.claude/.credentials.json`, or the Keychain on macOS). Every minute, the monitor uses it to ask Anthropic for your usage, the same request behind Claude Code's `/usage`:
+**Where the numbers come from:** Claude Code saves a sign-in token on your computer when you log in (in `~/.claude/.credentials.json`, or the Keychain on macOS). Every 2 minutes, the monitor uses it to ask Anthropic for your usage, the same request behind Claude Code's `/usage`:
 
 ```http
 GET https://api.anthropic.com/api/oauth/usage

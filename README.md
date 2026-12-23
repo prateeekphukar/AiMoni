@@ -66,7 +66,7 @@ Run the second line again any time to update.
 
 ## Privacy
 
-Your Claude and ChatGPT logins stay on your computer and are only used to read your usage. Only the numbers are saved, to a database where each account can read only its own rows. No ads, analytics or tracking. You can download or delete your data at any time from the dashboard. Read the [privacy policy](https://aimoni.dpdns.org/privacy.html) and [terms](https://aimoni.dpdns.org/terms.html).
+Your Claude and ChatGPT logins stay on your computer and are only used to read your usage. Only the numbers are saved, to a database where each account can read only its own rows. No ads, and no analytics or tracking in the apps or dashboard (the public website asks before using Microsoft Clarity). You can download or delete your data at any time from the dashboard. Read the [privacy policy](https://aimoni.dpdns.org/privacy.html) and [terms](https://aimoni.dpdns.org/terms.html).
 
 ## Support
 

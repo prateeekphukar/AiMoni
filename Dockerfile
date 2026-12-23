@@ -4,7 +4,7 @@
 
 FROM --platform=$BUILDPLATFORM alpine:3.24 AS build
 WORKDIR /src
-COPY index.html confirmed.html download.html privacy.html terms.html contact.html manifest.json sw.js ./
+COPY index.html confirmed.html download.html privacy.html terms.html contact.html analytics.js manifest.json sw.js ./
 COPY icons ./icons
 COPY blog ./blog
 COPY status ./status

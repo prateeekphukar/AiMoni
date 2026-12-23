@@ -8,10 +8,10 @@ mkdir -p dist/app
 # The home address is the landing page; the dashboard lives in app/. The policy and confirmation pages are in both:
 # app/ for the dashboard's own links, the top level for addresses already given out (store listings, emails).
 cp download.html dist/index.html
-cp download.html confirmed.html privacy.html terms.html contact.html site.js 404.html robots.txt sitemap.xml dist/
+cp download.html confirmed.html privacy.html terms.html contact.html help.html press.html site.js 404.html robots.txt sitemap.xml dist/
 cp -R icons dist/icons
 # Served at blog.aimoni.dpdns.org and status.aimoni.dpdns.org by the Cloudflare Worker in cloudflare/subdomains.js.
-cp -R blog status dist/
+cp -R blog status .well-known dist/
 mkdir -p dist/docs && cp docs/screens.png docs/social-preview.png dist/docs/
 cp index.html confirmed.html privacy.html terms.html contact.html manifest.json sw.js dist/app/
 cp -R icons dist/app/icons

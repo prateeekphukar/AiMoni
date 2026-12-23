@@ -2,7 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://aimoni.dpdns.org/</loc></url>
   <url><loc>https://aimoni.dpdns.org/app/</loc></url>
+  <url><loc>https://aimoni.dpdns.org/help.html</loc></url>
   <url><loc>https://aimoni.dpdns.org/contact.html</loc></url>
+  <url><loc>https://aimoni.dpdns.org/press.html</loc></url>
   <url><loc>https://aimoni.dpdns.org/privacy.html</loc></url>
   <url><loc>https://aimoni.dpdns.org/terms.html</loc></url>
   <url><loc>https://status.aimoni.dpdns.org/</loc></url>

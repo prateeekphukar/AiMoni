@@ -23,14 +23,22 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Lets the phone link from the PC dashboard open in the app -->
+            <!-- Dashboard links (aimoni.dpdns.org/app/...) open straight in the app. autoVerify: Android checks
+                 aimoni.dpdns.org/.well-known/assetlinks.json, which names this app's signing key, so it doesn't ask
+                 which app to use. Only /app/: the home page, blog and policies stay in the browser.
+                 Two filters, because Android combines every <data> line in a filter: one pathPrefix would apply to both hosts. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="aimoni.dpdns.org" android:pathPrefix="/app" />
+            </intent-filter>
+            <!-- The site's first address, which now forwards to aimoni.dpdns.org (old links and older apps) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="aimoni.dpdns.org" />
-                <data android:scheme="https" android:host="prateeekphukar.github.io"
-                    android:pathPrefix="/claude-usage-monitor" />
+                <data android:scheme="https" android:host="prateeekphukar.github.io" android:pathPrefix="/claude-usage-monitor" />
             </intent-filter>
             <!-- Where Google, Apple and GitHub sign-in returns to, via Supabase -->
             <intent-filter>

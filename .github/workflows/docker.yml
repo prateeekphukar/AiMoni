@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths: ["index.html", "confirmed.html", "download.html", "privacy.html", "terms.html", "contact.html", "site.js",
+    paths: ["index.html", "confirmed.html", "download.html", "privacy.html", "terms.html", "contact.html", "help.html", "press.html", ".well-known/**", "site.js",
             "404.html", "robots.txt", "sitemap.xml", "manifest.json", "sw.js", "icons/**", "blog/**", "status/**", "docs/screens.png", "docs/social-preview.png", "scripts/build-site.sh", "Dockerfile", ".dockerignore", "docker/**",
             ".github/workflows/docker.yml"]
   pull_request:

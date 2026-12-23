@@ -1,0 +1,7 @@
+# How to report a security problem in AiMoni (https://securitytxt.org/). Move Expires forward a year every December.
+Contact: https://github.com/prateeekphukar/AiMoni/security/advisories/new
+Contact: mailto:support@aimoni.dpdns.org
+Expires: 2027-12-22T00:00:00.000Z
+Policy: https://github.com/prateeekphukar/AiMoni/blob/main/SECURITY.md
+Preferred-Languages: en
+Canonical: https://aimoni.dpdns.org/.well-known/security.txt

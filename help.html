@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="description" content="How to set up AiMoni on Windows, macOS, Linux, Android and iPhone, and how to fix common problems.">
+<meta property="og:title" content="AiMoni help">
+<meta property="og:description" content="Set up AiMoni and fix common problems.">
+<meta property="og:image" content="https://aimoni.dpdns.org/docs/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://aimoni.dpdns.org/help.html">
+<link rel="icon" href="icons/favicon.png">
+<title>Help · AiMoni</title>
+<style>
+  :root { color-scheme: light; --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --hair: #e7e7e7; --accent: #257de0; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --accent: #338ced; } }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 20px 48px; }
+  h1 { font-size: 30px; letter-spacing: -.02em; margin: 8px 0 4px; }
+  h2 { font-size: 21px; margin: 36px 0 8px; scroll-margin-top: 16px; }
+  h3 { font-size: 17px; margin: 20px 0 4px; }
+  a { color: var(--accent); }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 5px 0; }
+  code { font-size: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+  pre { background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  pre code { box-shadow: none; padding: 0; background: none; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .toc a { display: inline-block; text-decoration: none; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+  details { background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 12px; padding: 0 16px; margin: 8px 0; }
+  summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+  details p, details ul { margin: 0 0 12px; }
+  .card { background: var(--surface); box-shadow: 0 0 0 1px var(--hair); border-radius: 14px; padding: 4px 20px; margin: 16px 0; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← AiMoni</a></p>
+<h1>Help</h1>
+<p class="muted">Set up AiMoni, and fix the problems people run into most.</p>
+<ul class="toc">
+  <li><a href="#need">What you need</a></li><li><a href="#windows">Windows</a></li><li><a href="#mac-linux">macOS and Linux</a></li>
+  <li><a href="#phone">Android and iPhone</a></li><li><a href="#chatgpt">ChatGPT</a></li><li><a href="#problems">Common problems</a></li>
+  <li><a href="#stop">Stop or uninstall</a></li><li><a href="#more">Still stuck?</a></li>
+</ul>
+
+<h2 id="need">What you need</h2>
+<ul>
+  <li><b>A Claude Pro or Max plan.</b> Free plans and API-only accounts don't have 5-hour or weekly limits.</li>
+  <li><b>A computer you leave on</b> (Windows, macOS or Linux). A small program on it, the monitor, checks your usage every 2 minutes. Your phone shows what it saves.</li>
+  <li><b>Claude Code, installed and logged in</b> on that computer. The monitor reads your usage with its login. You don't have to use Claude Code for anything else.</li>
+  <li><b>A Google, Apple or GitHub account, or an email address,</b> to sign in on your computer and phone.</li>
+</ul>
+<p class="muted">Why not just sign in with Claude on the phone? Anthropic doesn't let other apps sign in with a Claude account or read its usage.
+So the computer reads it with Claude Code's own login, and your phone signs in to AiMoni to see the numbers.</p>
+
+<h2 id="windows">Set up on Windows</h2>
+<p>About 5 minutes. Open <b>PowerShell</b> (press the Windows key, type PowerShell, press Enter).</p>
+<ol>
+  <li>Install Claude Code, then close and reopen PowerShell:
+    <pre><code>irm https://claude.ai/install.ps1 | iex</code></pre>
+    Run <code>claude</code>, log in with your Claude account (your Pro or Max plan, not the API), then type <code>/exit</code>.</li>
+  <li>Install AiMoni. This also installs Python if you need it, and checks the download:
+    <pre><code>irm https://raw.githubusercontent.com/prateeekphukar/AiMoni/main/install.ps1 | iex</code></pre></li>
+  <li>The <b>AiMoni</b> window opens. Under <b>Sync to your phone</b>, sign in with Google, GitHub or email.</li>
+</ol>
+<p>AiMoni then starts with Windows, has its own Start menu and desktop shortcut, and shows Windows alerts at 80% and 95%. <b>To update,</b> run the install command again; you stay signed in.
+<a href="https://github.com/prateeekphukar/AiMoni/blob/main/docs/setup-windows.md">Full Windows guide</a></p>
+
+<h2 id="mac-linux">Set up on macOS or Linux</h2>
+<ol>
+  <li><b>Python 3:</b> macOS has it. On Linux, install it with your package manager, for example <code>sudo apt install python3</code>.</li>
+  <li><b>Claude Code:</b> <code>curl -fsSL https://claude.ai/install.sh | bash</code>, then run <code>claude</code> to log in.</li>
+  <li><b>AiMoni:</b>
+    <pre><code>git clone https://github.com/prateeekphukar/AiMoni.git
+cd AiMoni
+python3 monitor.py</code></pre></li>
+  <li>Open <a href="http://localhost:8765">localhost:8765</a> and sign in under <b>Sync to your phone</b>.</li>
+</ol>
+<p>To keep it running after you close the terminal: <code>nohup python3 monitor.py &gt;/dev/null 2&gt;&amp;1 &amp;</code>.
+On a Mac, the first time, macOS may ask whether the monitor can read Claude Code's login from the Keychain: click <b>Always Allow</b>.
+<a href="https://github.com/prateeekphukar/AiMoni/blob/main/docs/setup-mac-linux.md">Full macOS and Linux guide</a></p>
+
+<h2 id="phone">Android and iPhone</h2>
+<p>Set up your computer first. Then sign in on your phone with <b>the same account</b> as your computer.</p>
+<h3>Android (app, widget and alerts)</h3>
+<ol>
+  <li>Download <a href="https://github.com/prateeekphukar/AiMoni/releases/latest/download/UsageMonitor.apk">UsageMonitor.apk</a> on your phone and open it.</li>
+  <li>If Android asks, allow your browser to install unknown apps. AiMoni isn't on the Play Store yet, which is why it asks.
+    If Play Protect warns about an unknown developer, tap <b>More details → Install anyway</b>.</li>
+  <li>Open AiMoni, allow notifications, and sign in.</li>
+  <li>For the widget: long-press your home screen → <b>Widgets</b> → <b>AiMoni</b>.</li>
+</ol>
+<h3>iPhone and iPad</h3>
+<ol>
+  <li>Open <a href="app/">the dashboard</a> in <b>Safari</b> and sign in.</li>
+  <li>Tap <b>Share → Add to Home Screen</b>, and open AiMoni from your home screen.</li>
+  <li>To get alerts, turn them on in the dashboard from the home-screen app (iOS 16.4 or later). iOS doesn't allow widgets for apps outside the App Store.</li>
+</ol>
+<p><a href="https://github.com/prateeekphukar/AiMoni/blob/main/docs/phone.md">Full phone guide</a></p>
+
+<h2 id="chatgpt">Add your ChatGPT limits</h2>
+<p>If you also pay for ChatGPT Plus or Pro, AiMoni can show its limits next to Claude's:</p>
+<ol>
+  <li>Install Node.js, then Codex CLI: <code>npm install -g @openai/codex</code></li>
+  <li>Run <code>codex login</code> and sign in with your ChatGPT account.</li>
+  <li>Within 5 minutes, a ChatGPT section appears on the dashboard and your phone.</li>
+</ol>
+
+<h2 id="problems">Common problems</h2>
+<h3>On your computer</h3>
+<details><summary>"Couldn't read plan usage" or "Your Claude Code login has expired"</summary>
+  <p>Run <code>claude</code> once on that computer to refresh its login. The dashboard recovers within a couple of minutes.</p></details>
+<details><summary>"credentials.json not found" or "Log in to Claude Code first"</summary>
+  <p>Claude Code isn't installed or logged in on this computer. Install it and log in (step 1 above), then wait a couple of minutes.</p></details>
+<details><summary>The plan limits section is empty</summary>
+  <p>Claude Code may be logged in with an API key instead of your Pro or Max plan. Run <code>claude</code>, type <code>/logout</code>, then log in again with your Claude account.</p></details>
+<details><summary>"Anthropic is limiting how often usage can be checked"</summary>
+  <p>This happens after restarting the monitor several times in a row. It tries again at the time shown, and keeps showing your last numbers meanwhile.</p></details>
+<details><summary>localhost:8765 won't open, or "Port 8765 is in use"</summary>
+  <p>If it won't open, the monitor isn't running: on Windows, open <b>AiMoni</b> from the Start menu; elsewhere, run <code>python3 monitor.py</code> and read any error it prints.
+  If the port is in use, the monitor is already running, so just open <a href="http://localhost:8765">localhost:8765</a>.</p></details>
+<details><summary>No Windows notifications</summary>
+  <p>Open <b>Settings → System → Notifications</b>: notifications on, <b>AiMoni</b> allowed, and Do not disturb off.</p></details>
+<details><summary>Something's wrong, but there's no error on screen</summary>
+  <p>The monitor runs in the background, so it writes problems to <code>monitor.log</code> in its folder (on Windows, <code>%LOCALAPPDATA%\UsageMonitor</code>). Send me what it says.</p></details>
+
+<h3>Signing in and syncing</h3>
+<details><summary>My phone says "No usage yet"</summary>
+  <p>Your phone and computer are signed in with different accounts. Sign in with the same one on both. Signing in with Google on one and GitHub on the other makes two separate accounts, unless they use the same email address.</p></details>
+<details><summary>"Email not confirmed"</summary>
+  <p>Click the link in the confirmation email (check your spam folder), then sign in again. If the link opens an error page, your account is still confirmed: go back and sign in.</p></details>
+<details><summary>A sign-in button doesn't work</summary>
+  <p>Use another option, such as email and password, and <a href="contact.html">tell me</a> which one failed.</p></details>
+<details><summary>Android: after signing in, Chrome stays open</summary>
+  <p>Tap <b>Open in app</b>, or switch back to AiMoni. If it keeps happening, update to the latest version.</p></details>
+
+<h3>Phone, widget and alerts</h3>
+<details><summary>The widget shows "Tap to sign in"</summary>
+  <p>Open the app and sign in. The widget fills in within a minute.</p></details>
+<details><summary>The widget or alerts stopped updating</summary>
+  <p>Android limits apps in the background. Set <b>AiMoni → Battery</b> to <b>Unrestricted</b> in your phone's settings, and check that notifications are allowed.
+  The widget refreshes about every 15 minutes; open the app to see the latest numbers.</p></details>
+<details><summary>"Updated 12m ago" instead of "Live"</summary>
+  <p>Your computer has stopped sending numbers. Check that it's on, awake and connected, and that the monitor is running. Setting it not to sleep while plugged in helps.</p></details>
+<details><summary>Android says "App not installed" when updating</summary>
+  <p>Versions before 1.6 were signed with a temporary key. Uninstall the app once, install the latest version, and sign in again. Updates after that install over the old version.</p></details>
+<details><summary>A limit has an odd name</summary>
+  <p>Anthropic added a limit AiMoni doesn't recognize yet. The number is still right. <a href="contact.html">Tell me</a> and I'll give it a proper name.</p></details>
+
+<h2 id="stop">Stop or uninstall</h2>
+<ul>
+  <li><b>Windows:</b> in the AiMoni folder, run <code>powershell -ExecutionPolicy Bypass -File install-startup.ps1 -Uninstall</code>, then delete the folder.</li>
+  <li><b>macOS and Linux:</b> run <code>pkill -f monitor.py</code>, then delete the folder.</li>
+  <li><b>Android:</b> long-press <b>AiMoni → App info → Uninstall</b>.</li>
+  <li><b>Delete your account and data:</b> in the dashboard or app, tap <b>Your data → Delete account</b>. Everything is deleted at once. Your Claude account isn't affected.</li>
+</ul>
+
+<h2 id="more">Still stuck?</h2>
+<div class="card">
+  <p>Check <a href="https://status.aimoni.dpdns.org/">the status page</a> first: if Claude itself is having problems, AiMoni can't read your usage.
+  Then <a href="contact.html">send me a message</a> or <a href="https://github.com/prateeekphukar/AiMoni/issues">open an issue on GitHub</a>, with what you see and on which device.
+  All the detailed guides are <a href="https://github.com/prateeekphukar/AiMoni/blob/main/docs/README.md">on GitHub</a>.</p>
+</div>
+
+<p class="muted" style="margin-top:32px"><a href="./">AiMoni</a> · <a href="https://blog.aimoni.dpdns.org/">Blog</a> · <a href="contact.html">Contact</a> ·
+<a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+</main>
+<script src="https://aimoni.dpdns.org/site.js" defer></script>
+</body>
+</html>

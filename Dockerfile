@@ -4,10 +4,11 @@
 
 FROM --platform=$BUILDPLATFORM alpine:3.25 AS build
 WORKDIR /src
-COPY index.html confirmed.html download.html privacy.html terms.html contact.html site.js 404.html robots.txt sitemap.xml manifest.json sw.js ./
+COPY index.html confirmed.html download.html privacy.html terms.html contact.html help.html press.html site.js 404.html robots.txt sitemap.xml manifest.json sw.js ./
 COPY icons ./icons
 COPY blog ./blog
 COPY status ./status
+COPY .well-known ./.well-known
 COPY docs/screens.png docs/social-preview.png ./docs/
 COPY scripts/build-site.sh ./scripts/
 RUN sh scripts/build-site.sh && rm dist/_headers

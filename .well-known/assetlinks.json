@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.prateeekphukar.claudeusage",
+      "sha256_cert_fingerprints": [
+        "AC:6D:27:B0:07:3C:87:38:75:C5:68:35:EC:7A:07:3F:FA:56:F5:D1:1F:1C:F1:06:59:E8:03:41:64:17:7C:E5"
+      ]
+    }
+  }
+]

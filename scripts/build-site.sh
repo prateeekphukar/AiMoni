@@ -8,10 +8,10 @@ mkdir -p dist/app
 # The home address is the landing page; the dashboard lives in app/. The policy and confirmation pages are in both:
 # app/ for the dashboard's own links, the top level for addresses already given out (store listings, emails).
 cp download.html dist/index.html
-cp download.html confirmed.html privacy.html terms.html dist/
+cp download.html confirmed.html privacy.html terms.html contact.html dist/
 cp -R icons dist/icons
 mkdir -p dist/docs && cp docs/screens.png dist/docs/
-cp index.html confirmed.html privacy.html terms.html manifest.json sw.js dist/app/
+cp index.html confirmed.html privacy.html terms.html contact.html manifest.json sw.js dist/app/
 cp -R icons dist/app/icons
 
 # Mark the page as a hosted website, so it never acts as the PC monitor's dashboard (see "const local" in index.html).

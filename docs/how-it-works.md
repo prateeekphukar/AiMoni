@@ -35,7 +35,7 @@ The pace forecast, history and alerts are worked out from those numbers. Only th
 - <a id="host-your-own-copy"></a>**Hosting your own copy, with your own database:**
   1. Create a free project at [supabase.com](https://supabase.com) and run `supabase/schema.sql` in its **SQL Editor**.
   2. Fork this repo. Put your project's URL and **publishable** key in `index.html` (`SB_URL`, `SB_KEY`), `monitor.py` (or the `SUPABASE_URL` / `SUPABASE_KEY` settings) and `android/.../Usage.kt`. Replace `aimoni.dpdns.org` with your own address (your GitHub Pages address works too).
-  3. Enable **Settings → Pages → Source: GitHub Actions** (`.github/workflows/pages.yml` builds and publishes the site), and set `PAGES_URL=https://<you>.github.io/AiMoni/`.
+  3. Enable **Settings → Pages → Source: GitHub Actions** (`.github/workflows/pages.yml` builds and publishes the site), and set `PAGES_URL=https://<you>.github.io/AiMoni/app/`.
   4. In Supabase, set **Authentication → URL Configuration → Site URL** to that address, and follow [Project owner: turn on…](owner-setup.md) with your own project's callback URL.
 
 </details>

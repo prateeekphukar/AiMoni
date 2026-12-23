@@ -69,6 +69,14 @@ the moment you open it, straight from AiMoni's database and from GitHub. Nothing
   <div class="stat"><b data-g="android">–</b><span>Android app downloads</span></div>
   <div class="stat"><b data-g="pc">–</b><span>computer monitor downloads</span></div>
 </div>
+<h2>Visits to the code on GitHub</h2>
+<div class="stats">
+  <div class="stat"><b data-t="views">–</b><span>repository page views</span></div>
+  <div class="stat"><b data-t="visitors">–</b><span>visitors (each day's unique visitors, added up)</span></div>
+  <div class="stat"><b data-t="clones">–</b><span>times the code was downloaded with git, most of them by AiMoni's own automated builds</span></div>
+</div>
+<p class="muted" id="traffic-note">GitHub only keeps 14 days of visits, so a workflow saves them once a day to
+<a href="https://github.com/prateeekphukar/AiMoni/blob/traffic-data/traffic/traffic.csv">traffic.csv</a>.</p>
 <p class="muted">Downloads are counted by GitHub for every release, added up. One person can download more than once, and someone who
 installs the monitor with <code>git clone</code> isn't counted.</p>
 
@@ -78,11 +86,12 @@ installs the monitor with <code>git clone</code> isn't counted.</p>
   a name, an ID or anyone's usage. You can read it in <a href="https://github.com/prateeekphukar/AiMoni/blob/main/supabase/schema.sql">schema.sql</a>.</li>
   <li><b>An account</b> is anyone who signed up, me included. <b>A computer</b> counts if its monitor sent numbers in the last 24 hours.</li>
   <li><b>GitHub numbers</b> come from GitHub's public API, the same numbers anyone can see on the repository.</li>
+  <li><b>Visits to the code</b> are GitHub's own traffic counts, saved daily. A visitor who comes back on another day is counted again.</li>
 </ul>
 
 <h2>What isn't here yet</h2>
-<p><b>Page views and repository visits.</b> GitHub only shows repository traffic to its owner, for the last 14 days, and the website's analytics
-only count visitors who agree to them. I'd rather show nothing than a number that's misleading.</p>
+<p><b>Visits to this website.</b> The website's analytics only count visitors who agree to them, so their totals would undercount.
+I'd rather show nothing than a number that's misleading.</p>
 
 <script>
 (function () {
@@ -116,6 +125,15 @@ only count visitors who agree to them. I'd rather show nothing than a number tha
     })
     .catch(function () { asof.textContent = "The account numbers couldn't load right now. Try again in a minute."; });
 
+  fetch("https://raw.githubusercontent.com/prateeekphukar/AiMoni/traffic-data/traffic/traffic.csv")
+    .then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (csv) {
+      var rows = csv.trim().split(String.fromCharCode(10)).slice(1).map(function (l) { return l.split(","); });
+      var sum = function (i) { return rows.reduce(function (a, r) { return a + (+r[i] || 0); }, 0); };
+      set("data-t", "views", sum(1)); set("data-t", "visitors", sum(2)); set("data-t", "clones", sum(3));
+      if (rows.length) document.getElementById("traffic-note").insertAdjacentText("afterbegin",
+        "Since " + new Date(rows[0][0] + "T00:00:00Z").toLocaleDateString(undefined, { dateStyle: "medium", timeZone: "UTC" }) +
+        ", " + rows.length + " days recorded. ");
+    }).catch(function () {});
   fetch(REPO).then(function (r) { return r.json(); }).then(function (g) { set("data-g", "stars", g.stargazers_count); set("data-g", "forks", g.forks_count); }).catch(function () {});
   fetch(REPO + "/releases?per_page=100").then(function (r) { return r.json(); }).then(function (rs) {
     var android = 0, pc = 0;

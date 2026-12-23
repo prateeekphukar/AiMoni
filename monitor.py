@@ -31,7 +31,8 @@ from pathlib import Path
 PORT = int(os.environ.get("PORT", "8765"))
 # Only this computer can open the dashboard. HOST=0.0.0.0 also lets phones on your Wi-Fi open it, without sign-in.
 HOST = os.environ.get("HOST", "127.0.0.1")
-INTERVAL = 120  # ask Anthropic for plan usage this often (seconds); its usage endpoint rate-limits frequent checks
+INTERVAL = 60  # look for something to do this often (seconds), so saves land every 5 minutes
+USAGE_EVERY = 120  # ask Anthropic for plan usage this often (seconds); its usage endpoint rate-limits frequent checks
 CREDS = Path(os.environ.get("CLAUDE_CREDENTIALS", Path.home() / ".claude" / ".credentials.json"))
 CODEX_AUTH = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "auth.json"
 OPENAI_EVERY = 300  # ask ChatGPT for its limits this often (seconds)
@@ -66,7 +67,7 @@ try:
         state["openai"], state["openai_at"] = _last["openai"], _last["openai_at"]
 except (OSError, ValueError, KeyError):
     pass
-_usage_retry_at = 0.0  # when Anthropic says "too many requests", don't ask again before this time
+_usage_next = 0.0      # when to ask Anthropic for plan usage next (later when it says "too many requests")
 _openai_next = 0.0     # when to ask ChatGPT for its limits next
 
 
@@ -254,15 +255,45 @@ def after_save(token):
         log.warning("push alerts: %s", e)
 
 
+def icu_hour(tz, icu):
+    """The hour now in a time zone, from the ICU library, or None if ICU doesn't know the zone."""
+    import ctypes as c
+    icu.ucal_open.restype = c.c_void_p
+    icu.ucal_open.argtypes = [c.c_void_p, c.c_int32, c.c_char_p, c.c_int, c.POINTER(c.c_int)]
+    icu.ucal_getTimeZoneID.argtypes = [c.c_void_p, c.c_void_p, c.c_int32, c.POINTER(c.c_int)]
+    icu.ucal_get.argtypes = [c.c_void_p, c.c_int, c.POINTER(c.c_int)]
+    icu.ucal_close.argtypes = [c.c_void_p]
+    err = c.c_int(0)   # above 0 means a call failed
+    cal = icu.ucal_open(c.create_string_buffer(tz.encode("utf-16-le") + b"\0\0"), -1, b"en", 0, c.byref(err))
+    if not cal:
+        return None
+    try:
+        name = c.create_string_buffer(256)
+        n = icu.ucal_getTimeZoneID(cal, name, 128, c.byref(err))
+        hour = icu.ucal_get(cal, 11, c.byref(err))   # 11: UCAL_HOUR_OF_DAY
+        known = name.raw[:2 * n].decode("utf-16-le") != "Etc/Unknown"   # ICU uses GMT for zones it doesn't know
+        return hour if err.value <= 0 and known else None
+    finally:
+        icu.ucal_close(cal)
+
+
 def local_hour(tz):
     """The hour now in the time zone saved with the alert settings, so quiet hours match the phone's push alerts.
-    Falls back to this computer's clock when there's no zone, or Python can't look it up (Windows without tzdata)."""
+    Falls back to this computer's clock when there's no zone, or it isn't known."""
     if tz:
         try:
             from zoneinfo import ZoneInfo
             return datetime.now(ZoneInfo(tz)).hour
-        except Exception:
+        except Exception:   # Python on Windows comes without time zone data, but Windows 10 and later have their own
             pass
+        if sys.platform == "win32":
+            try:
+                import ctypes
+                hour = icu_hour(tz, ctypes.CDLL("icu.dll"))
+                if hour is not None:
+                    return hour
+            except Exception as e:
+                log.warning("time zone %s: %s", tz, e)
     return datetime.now().hour
 
 
@@ -318,9 +349,10 @@ def record_history():
 
 def refresh_usage():
     """Plan usage, keeping the last good numbers (also across restarts) and backing off when rate-limited."""
-    global _usage_retry_at
-    if time.time() < _usage_retry_at:
-        return  # still waiting out a rate limit; the error from then stays on show
+    global _usage_next
+    if time.time() < _usage_next:
+        return  # not due yet, or waiting out a rate limit; an error from the last try stays on show
+    _usage_next = time.time() + USAGE_EVERY
     try:
         state["subscription"] = fetch_subscription()
         state["subscription_at"] = datetime.now(timezone.utc).isoformat()
@@ -335,8 +367,8 @@ def refresh_usage():
     except urllib.error.HTTPError as e:
         if e.code == 429:
             wait = int(e.headers.get("Retry-After") or 0) or 300
-            _usage_retry_at = time.time() + wait
-            at = datetime.fromtimestamp(_usage_retry_at).strftime("%H:%M")
+            _usage_next = time.time() + max(wait, USAGE_EVERY)
+            at = datetime.fromtimestamp(_usage_next).strftime("%H:%M")
             state["subscription_error"] = f"Anthropic is limiting how often usage can be checked. Trying again at {at}."
             log.warning("usage: rate-limited until %s", at)
         elif e.code == 401:

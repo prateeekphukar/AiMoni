@@ -95,18 +95,18 @@ class RateLimit(TempFiles):
 
         self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
         monitor.state["subscription"] = {"five_hour": {"utilization": 40}}
-        monitor._usage_retry_at = 0
+        monitor._usage_next = 0
         monitor.fetch_subscription = limited
         monitor.refresh_usage()
         monitor.refresh_usage()   # within the back-off: must not ask again
         self.assertEqual(len(calls), 1)
         self.assertIn("Trying again", monitor.state["subscription_error"])
         self.assertEqual(monitor.state["subscription"]["five_hour"]["utilization"], 40)
-        monitor._usage_retry_at = 0
+        monitor._usage_next = 0
 
     def test_success_is_saved_for_restarts(self):
         self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
-        monitor._usage_retry_at = 0
+        monitor._usage_next = 0
         monitor.fetch_subscription = lambda: {"five_hour": {"utilization": 12}}
         monitor.refresh_usage()
         saved = json.loads(monitor.LAST_FILE.read_text())
@@ -139,7 +139,7 @@ class Errors(TempFiles):
         def fetch():
             raise exc
         self.addCleanup(setattr, monitor, "fetch_subscription", monitor.fetch_subscription)
-        monitor._usage_retry_at = 0
+        monitor._usage_next = 0
         monitor.fetch_subscription = fetch
         monitor.refresh_usage()
         return monitor.state.pop("subscription_error")
@@ -156,12 +156,10 @@ class Errors(TempFiles):
 
 class QuietHours(unittest.TestCase):
     def test_uses_the_saved_time_zone(self):
-        try:
-            from zoneinfo import ZoneInfo
-            ZoneInfo("Asia/Tokyo")
-        except Exception:
-            self.skipTest("no time zone database on this computer")
-        self.assertEqual(monitor.local_hour("Asia/Tokyo"), datetime.now(ZoneInfo("Asia/Tokyo")).hour)
+        """Also on Windows, where Python has no time zone data of its own."""
+        for tz, hours in (("Asia/Tokyo", 9), ("Etc/GMT+12", -12), ("UTC", 0)):
+            before, got, after = datetime.now(timezone.utc), monitor.local_hour(tz), datetime.now(timezone.utc)
+            self.assertIn(got, {(t + timedelta(hours=hours)).hour for t in (before, after)}, tz)
 
     def test_falls_back_to_this_computer(self):
         self.assertEqual(monitor.local_hour(None), datetime.now().hour)
@@ -249,6 +247,24 @@ class Sync(TempFiles):
         self.run_minutes(11)   # minutes 0..10: saves at 0, 5 and 10
         self.assertEqual(self.calls.count("/rest/v1/usage_latest"), 3)
         self.assertEqual(self.calls.count("/rest/v1/usage_readings"), 3)
+
+    def test_loop_saves_every_5_minutes_and_asks_anthropic_every_2(self):
+        start, asked, saved = self.clock, [], []
+
+        def fetch():
+            asked.append((self.clock - start) / 60)
+            return {"five_hour": {"utilization": 40, "resets_at": "x"}}
+        self.patch("fetch_subscription", fetch)
+        self.patch("_usage_next", 0.0)
+        while self.clock <= start + 600:
+            monitor.refresh_usage()
+            before = len(self.calls)
+            monitor.sync()
+            if len(self.calls) > before:
+                saved.append((self.clock - start) / 60)
+            self.clock += monitor.INTERVAL
+        self.assertEqual(asked, [0, 2, 4, 6, 8, 10])
+        self.assertEqual(saved, [0, 5, 10])
 
     def test_failed_save_is_retried_next_minute(self):
         self.fail = True

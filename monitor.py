@@ -95,7 +95,7 @@ class NotLoggedIn(Exception):
 
 
 def get_json(url, headers=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "claude-usage-monitor", **(headers or {})})
+    req = urllib.request.Request(url, headers={"User-Agent": "aimoni-monitor", **(headers or {})})
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.loads(r.read().decode())
 
@@ -171,7 +171,7 @@ def fetch_status():
 
 def sb(method, path, body=None, token=None, prefer=None):
     """Call the Supabase REST or auth API."""
-    headers = {"apikey": SB_KEY, "Content-Type": "application/json", "User-Agent": "claude-usage-monitor"}
+    headers = {"apikey": SB_KEY, "Content-Type": "application/json", "User-Agent": "aimoni-monitor"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     if prefer:

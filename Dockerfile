@@ -1,10 +1,10 @@
 # The AiMoni website, served by nginx as a non-root user on port 8080.
-#   docker run -d -p 8080:8080 ghcr.io/prateeekphukar/claude-usage-monitor
+#   docker run -d -p 8080:8080 ghcr.io/prateeekphukar/aimoni
 # Then open http://localhost:8080 and sign in. Only the public website files are inside.
 
 FROM --platform=$BUILDPLATFORM alpine:3.25 AS build
 WORKDIR /src
-COPY index.html confirmed.html download.html privacy.html terms.html contact.html site.js manifest.json sw.js ./
+COPY index.html confirmed.html download.html privacy.html terms.html contact.html site.js 404.html robots.txt sitemap.xml manifest.json sw.js ./
 COPY icons ./icons
 COPY blog ./blog
 COPY status ./status

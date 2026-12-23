@@ -7,7 +7,7 @@
 The dashboard website is published as a container image. It runs as a non-root user and holds only the public website files:
 
 ```bash
-docker run -d --name claude-usage -p 8080:8080 --restart unless-stopped ghcr.io/prateeekphukar/claude-usage-monitor:latest
+docker run -d --name claude-usage -p 8080:8080 --restart unless-stopped ghcr.io/prateeekphukar/aimoni:latest
 ```
 
 Open http://localhost:8080 and sign in. Or, from a copy of this repo, `docker compose up -d` runs it read-only with all extra permissions dropped (see [`docker-compose.yml`](../docker-compose.yml)). Images are built for x86 and ARM (Raspberry Pi, Apple silicon servers). To let sign-in links come back to your server, add its address (ending in `/**`) to Supabase's **Redirect URLs**. A new image is published automatically whenever the website changes (`.github/workflows/docker.yml`).

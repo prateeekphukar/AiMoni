@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
   for (const s of subs.data) for (const m of messages) {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        JSON.stringify({ ...m, url: SITE }), { TTL: 3600, urgency: "high" });
+        JSON.stringify({ ...m, url: SITE + "app/" }), { TTL: 3600, urgency: "high" });   // tapping it opens the dashboard
       sent++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;

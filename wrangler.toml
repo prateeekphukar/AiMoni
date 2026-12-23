@@ -1,4 +1,4 @@
 # Cloudflare Pages: the site is built by scripts/build-site.sh into dist/.
-name = "claude-usage-monitor"
+name = "aimoni"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"

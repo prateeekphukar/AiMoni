@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aimoni.dpdns.org/sitemap.xml
+Sitemap: https://blog.aimoni.dpdns.org/sitemap.xml

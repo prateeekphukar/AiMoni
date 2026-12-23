@@ -6,7 +6,7 @@
 [![Checks](https://img.shields.io/github/actions/workflow/status/prateeekphukar/AiMoni/checks.yml?branch=main&label=checks&style=flat-square)](https://github.com/prateeekphukar/AiMoni/actions/workflows/checks.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-555?style=flat-square)](LICENSE)
 
-**[Download](https://aimoni.dpdns.org/download.html)** · **[Open the dashboard](https://aimoni.dpdns.org/app/)** · **[Guides](docs/README.md)** · **[Help](docs/troubleshooting.md)**
+**[Download](https://aimoni.dpdns.org/download.html)** · **[Open the dashboard](https://aimoni.dpdns.org/app/)** · **[Guides](docs/README.md)** · **[Help](docs/troubleshooting.md)** · **[Blog](https://blog.aimoni.dpdns.org/)** · **[Status](https://status.aimoni.dpdns.org/)**
 
 <img src="docs/demo.gif" alt="The dashboard on a phone, with demo data: Claude and ChatGPT 5-hour and weekly limits filling in, then the 24-hour history charts and the weekly patterns with an hour-by-day heatmap" width="320">
 
@@ -70,7 +70,7 @@ Your Claude and ChatGPT logins stay on your computer and are only used to read y
 
 ## Support
 
-It's free and always will be. If it saves you from a surprise limit, you can [buy me a coffee](https://www.buymeacoffee.com/peedeefff), or star the repo. Bugs and ideas are welcome as [issues](https://github.com/prateeekphukar/AiMoni/issues).
+It's free and always will be. If it saves you from a surprise limit, you can [buy me a coffee](https://www.buymeacoffee.com/peedeefff), or star the repo. Bugs and ideas are welcome as [issues](https://github.com/prateeekphukar/AiMoni/issues), or send a message with the [contact form](https://aimoni.dpdns.org/contact.html).
 
 ## License
 

@@ -1273,7 +1273,7 @@ async function downloadMyData(format) {
       ["five_hour_resets_at", "Claude 5-hour resets"], ["seven_day_resets_at", "Claude weekly resets"]];
     const cell = v => v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
     const csv = () => [COLS.map(c => c[1]).join(","), ...readings.map(r => COLS.map(([k]) => cell(r[k])).join(","))].join("\r\n");
-    const name = `usage-monitor-${format === "csv" ? "history" : "data"}-${day}.${format}`,
+    const name = `aimoni-${format === "csv" ? "history" : "data"}-${day}.${format}`,
       text = format === "csv" ? csv() : JSON.stringify(out, null, 2);
     if (inApp) {   // web views can't download files; the app asks where to save
       if (!window.AndroidApp.saveFile) throw new Error("update the Android app to the latest version first.");

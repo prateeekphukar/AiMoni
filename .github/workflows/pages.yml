@@ -30,4 +30,4 @@ jobs:
           path: dist
           include-hidden-files: true   # .well-known/ (security.txt, assetlinks.json)
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
